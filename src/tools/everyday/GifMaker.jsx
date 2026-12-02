@@ -1,3 +1,4 @@
+import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useEffect, useState } from 'react';
 import { Field } from '../../components/tools/ToolFields';
 import { validateGifInputs, FIT_MODES, GIF_LIMITS } from './gifLayout';
@@ -139,6 +140,7 @@ export function GifMaker() {
             className="px-5 py-2.5 min-h-[44px] rounded-xl border border-[var(--orbit-border)] text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800">
             Download GIF
           </button>
+          <ShareGeneratedFileButton key={result.url} blob={result.blob} filename="orbitboard-gif-maker.gif" disabled={busy} />
         </div>
       )}
     </div>
