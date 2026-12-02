@@ -6,7 +6,7 @@ import toolVariants from '../data/toolVariants.json';
 import { loadToolPage } from '../lib/toolPageLoader';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
+
 import NotFound from './NotFound';
 
 const ToolPage = lazy(loadToolPage);
@@ -14,7 +14,6 @@ const ToolPage = lazy(loadToolPage);
 function ToolShell({ tool, info }) {
   return (
     <div className="orbit-light orbit-tool min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
