@@ -49,3 +49,24 @@ describe('advertising CSP isolation and routing', () => {
     expect(new RegExp('^' + rule.source + '$').test('/tools/video-to-gif')).toBe(true);
   });
 });
+
+describe('dedicated advertising origin', () => {
+  const host = 'ads.orbitboard.in';
+  const rules = config.headers;
+  const app = rules.find(r => r.source.startsWith('/((?!ad-frame'));
+  const frame = rules.find(r => r.source.startsWith('/:frame(') && r.has?.some(h => h.type === 'host' && h.value === host));
+  const policy = r => r.headers.find(h => h.key === 'Content-Security-Policy').value;
+  it('allows the separate iframe without granting application scripts vendor access', () => {
+    expect(policy(app)).toContain("frame-src 'self' https://ads.orbitboard.in");
+    expect(policy(app)).not.toContain('6opo.com');
+    expect(app.missing).toContainEqual({type:'host',value:host});
+  });
+  it('limits storage and the new connection to the dedicated frame', () => {
+    expect(policy(frame)).toContain('connect-src https://quge5.com https://acscdn.com https://6opo.com;');
+    expect(policy(frame)).toContain('sandbox allow-scripts allow-same-origin;');
+    expect(policy(frame)).toContain('frame-ancestors https://orbitboard.in;');
+    expect(policy(frame)).not.toContain('allow-popups');
+    expect(policy(frame)).not.toContain('allow-top-navigation');
+    expect(frame.headers.some(h => h.key === 'X-Frame-Options')).toBe(false);
+  });
+});

@@ -15,7 +15,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-fKZEcC922IMO+0G5BkycWTyqRY/A6lttqjgIVNaJfyU=' blob: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://checkout.razorpay.com; script-src-elem 'self' 'sha256-fKZEcC922IMO+0G5BkycWTyqRY/A6lttqjgIVNaJfyU=' blob: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://checkout.razorpay.com; worker-src 'self' blob:; frame-src 'self' blob: data: https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googlesyndication.com https://api.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://*.resend.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://*.google.co.in https://*.doubleclick.net https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.razorpay.com; media-src 'self' data: blob:; connect-src 'self' blob: data: https://*.supabase.co https://*.resend.com https://logs-prod-028.grafana.net https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://*.google.co.in https://*.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com;"
+          "value": "default-src 'self'; script-src 'self' 'sha256-fKZEcC922IMO+0G5BkycWTyqRY/A6lttqjgIVNaJfyU=' blob: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://checkout.razorpay.com; script-src-elem 'self' 'sha256-fKZEcC922IMO+0G5BkycWTyqRY/A6lttqjgIVNaJfyU=' blob: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://checkout.razorpay.com; worker-src 'self' blob:; frame-src 'self' https://ads.orbitboard.in blob: data: https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googlesyndication.com https://api.razorpay.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://*.resend.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.google.com https://*.google.co.in https://*.doubleclick.net https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.razorpay.com; media-src 'self' data: blob:; connect-src 'self' blob: data: https://*.supabase.co https://*.resend.com https://logs-prod-028.grafana.net https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://*.google.co.in https://*.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://api.razorpay.com https://lumberjack.razorpay.com https://*.razorpay.com;"
         },
         {
           "key": "Strict-Transport-Security",
@@ -42,6 +42,10 @@
         {
           "type": "host",
           "value": "discover.orbitboard.in"
+        },
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
         }
       ]
     },
@@ -51,6 +55,10 @@
         {
           "type": "host",
           "value": "discover.orbitboard.in"
+        },
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
         }
       ],
       "headers": [
@@ -81,6 +89,41 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/:frame(ad-frame|ad-frame\\.html)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' https://quge5.com https://acscdn.com; script-src-elem 'self' https://quge5.com https://acscdn.com; style-src 'unsafe-inline'; img-src data: https://quge5.com https://acscdn.com; connect-src https://quge5.com https://acscdn.com https://6opo.com; frame-src https://quge5.com https://acscdn.com; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors https://orbitboard.in; sandbox allow-scripts allow-same-origin;"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
         }
       ]
     },
@@ -256,6 +299,10 @@
         {
           "type": "host",
           "value": "discover.orbitboard.in"
+        },
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
         }
       ]
     },
@@ -266,11 +313,26 @@
         {
           "type": "host",
           "value": "discover.orbitboard.in"
+        },
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
         }
       ]
     }
   ],
   "redirects": [
+    {
+      "source": "/:path((?!ad-frame(?:\\.html|\\.js)?$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.orbitboard.in"
+        }
+      ],
+      "destination": "https://orbitboard.in/:path",
+      "permanent": false
+    },
     {
       "source": "/:path((?!ad-discovery(?:\\.js|\\.html)?$).+)",
       "has": [

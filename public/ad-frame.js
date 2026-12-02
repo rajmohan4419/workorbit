@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  // Never load vendor scripts in a top-level or non-isolated document.
-  if (window.top === window.self || window.origin !== 'null') return;
+  // Vendor scripts may execute only on the dedicated advertising origin inside a frame.
+  if (window.top === window.self || window.location.origin !== 'https://ads.orbitboard.in') return;
   const monetag = document.createElement('script');
   monetag.src = 'https://quge5.com/88/tag.min.js';
   monetag.dataset.zone = '319098';
