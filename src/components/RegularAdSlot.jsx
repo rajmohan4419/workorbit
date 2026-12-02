@@ -19,7 +19,7 @@ export default function RegularAdSlot({ slug }) {
         <button type="button" onClick={openCookiePreferences} className="text-xs text-stone-500 underline">Preferences</button>
       </div>
       {consent === 'granted' ? (
-        <iframe key={slug} title="Isolated advertising" src="/ad-frame.html" sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" className="block w-full h-[250px] border-0" />
+        <iframe key={slug} title="Isolated advertising" src="https://ads.orbitboard.in/ad-frame.html" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" loading="lazy" className="block w-full h-[250px] border-0" />
       ) : (
         <div className="min-h-[100px] p-4 flex items-center justify-center text-center text-xs text-stone-500 dark:text-stone-400">
           Optional advertising is disabled.
