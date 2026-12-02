@@ -29,3 +29,55 @@
 .ob-site :is(a,button,input):focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 @media(max-width:900px){.ob-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ob-container{padding:0 16px 32px}.ob-intro{padding-top:32px}.ob-directory{grid-template-columns:1fr}.ob-tabs{gap:20px}.ob-section{padding-top:24px}}
+
+/* Product accents and motion: restrained, accessible, and CSS-only. */
+.ob-site{--ob-blue:#1d4ed8;--ob-blue-soft:#eff6ff;--ob-accent:#1d4ed8;--ob-accent-soft:#eff6ff}
+.ob-site [data-ob-category="Everyday"]{--ob-accent:#0369a1;--ob-accent-soft:#e0f2fe}
+.ob-site [data-ob-category="Developer"]{--ob-accent:#6d28d9;--ob-accent-soft:#f3e8ff}
+.ob-site [data-ob-category="Finance"]{--ob-accent:#047857;--ob-accent-soft:#d1fae5}
+.ob-site [data-ob-category="Career"]{--ob-accent:#a16207;--ob-accent-soft:#fef3c7}
+.ob-site [data-ob-category="Business"]{--ob-accent:#0f766e;--ob-accent-soft:#ccfbf1}
+.ob-intro h1 span{color:var(--ob-blue)}
+.ob-intro{position:relative}
+.ob-intro::before{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--ob-blue);margin-bottom:20px}
+.ob-search{transition:border-color 160ms ease,box-shadow 160ms ease;background:var(--orbit-surface)}
+.ob-search>svg{color:var(--ob-blue)}
+.ob-search:focus-within{border-color:var(--ob-blue);outline:none;box-shadow:0 0 0 3px var(--ob-blue-soft)}
+.ob-tabs button{position:relative;border-bottom-color:transparent!important;transition:color 160ms ease}
+.ob-tabs button::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ob-accent);transform:scaleX(0);transform-origin:left;transition:transform 180ms ease}
+.ob-tabs button[aria-pressed=true]{color:var(--ob-accent)}
+.ob-tabs button[aria-pressed=true]::after{transform:scaleX(1)}
+.ob-directory-item{position:relative;transition:background-color 160ms ease}
+.ob-directory-item>a{padding-left:12px;transition:color 160ms ease}
+.ob-directory-item>a::before{content:"";position:absolute;left:0;top:20px;width:4px;height:17px;border-radius:2px;background:var(--ob-accent);transition:height 160ms ease}
+.ob-directory-item a:hover strong{color:var(--ob-accent);text-decoration:none}
+.ob-directory-item:focus-within{background:var(--ob-accent-soft)}
+.ob-category h2{color:var(--ob-accent)}
+.ob-save{transition:color 140ms ease,transform 140ms ease}
+.ob-save:active{transform:scale(.88)}
+.ob-section-heading a svg{transition:transform 160ms ease}
+.ob-section-heading a:hover svg{transform:translateX(3px)}
+.ob-header a[aria-current=page]{box-shadow:inset 0 -2px var(--ob-blue,#1d4ed8)}
+.ob-header nav a{transition:color 160ms ease}
+.ob-site:not(.orbit-invoice-page) #tool-workspace{border-top:3px solid var(--ob-blue)}
+@media(hover:hover) and (pointer:fine){
+ .ob-directory-item:hover{background:var(--ob-accent-soft)}
+ .ob-directory-item:hover>a::before{height:24px}
+ .ob-tabs button:hover{color:var(--ob-accent)}
+}
+@keyframes ob-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .ob-intro h1,.ob-intro p,.ob-search{animation:ob-enter 280ms ease-out both}
+ .ob-intro p{animation-delay:35ms}
+ .ob-search{animation-delay:70ms}
+}
+.dark .ob-site{--ob-blue:#93c5fd;--ob-blue-soft:#172554;--ob-accent:#93c5fd;--ob-accent-soft:#172554}
+.dark .ob-site [data-ob-category="Everyday"]{--ob-accent:#7dd3fc;--ob-accent-soft:#082f49}
+.dark .ob-site [data-ob-category="Developer"]{--ob-accent:#c4b5fd;--ob-accent-soft:#2e1065}
+.dark .ob-site [data-ob-category="Finance"]{--ob-accent:#6ee7b7;--ob-accent-soft:#022c22}
+.dark .ob-site [data-ob-category="Career"]{--ob-accent:#fcd34d;--ob-accent-soft:#422006}
+.dark .ob-site [data-ob-category="Business"]{--ob-accent:#5eead4;--ob-accent-soft:#042f2e}
+@media(prefers-reduced-motion:reduce){
+ .ob-site .ob-intro *, .ob-site .ob-directory-item,.ob-site .ob-directory-item>a,.ob-site .ob-directory-item>a::before,.ob-site .ob-tabs button,.ob-site .ob-tabs button::after,.ob-site .ob-save,.ob-site .ob-section-heading a svg,.ob-site .ob-header a{animation:none!important;transition:none!important}
+ .ob-site .ob-save:active,.ob-site .ob-section-heading a:hover svg{transform:none}
+}
