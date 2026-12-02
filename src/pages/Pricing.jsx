@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
 import { PLAN_CATALOG } from '../lib/monetization/planCatalog';
 import { DownloadOffers } from '../components/monetization/DownloadOffers';
 import { Link } from 'react-router-dom';
@@ -268,21 +267,21 @@ export default function Pricing() {
   ];
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
+
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
-          <div className="mx-auto max-w-6xl px-4 pt-6"><p className="text-center text-sm">Use tools free without an account. <Link className="font-semibold text-indigo-700 underline" to="/account">View your download account & usage</Link>.</p><DownloadOffers /></div>
+          <div id="main-content" className="mx-auto max-w-6xl px-4 pt-6"><p className="text-center text-sm">Use tools free without an account. <Link className="font-semibold text-indigo-700 underline" to="/account">View your download account & usage</Link>.</p><DownloadOffers /></div>
 
           {/* Hero Section */}
-          <section className="py-12 sm:py-16 text-center max-w-4xl mx-auto px-4 sm:px-6">
+          <section className="py-8 sm:py-10 text-center max-w-4xl mx-auto px-4 sm:px-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-200 dark:border-accent-800 bg-accent-50 dark:bg-accent-950/60 px-3.5 py-1 text-xs font-semibold text-accent-800 dark:text-accent-300 shadow-2xs mb-4">
               <Sparkles size={14} className="text-accent-600 dark:text-accent-400" />
               <span>Transparent Pricing • Cancel Anytime</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-stone-900 dark:text-stone-100">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
               Pick the Right Plan for Your Workflow
             </h1>
 
@@ -291,7 +290,7 @@ export default function Pricing() {
             </p>
 
             {/* Monthly / Annual Toggle */}
-            <div className="mt-8 inline-flex items-center p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-800/80 border border-[var(--orbit-border)] shadow-xs">
+            <div className="mt-8 inline-flex items-center p-1 rounded-lg bg-stone-200/70 dark:bg-stone-800/80 border border-[var(--orbit-border)] shadow-xs">
               <button
                 type="button"
                 onClick={() => setBillingInterval('monthly')}
@@ -323,7 +322,7 @@ export default function Pricing() {
             {/* Status notification */}
             {statusMessage && (
               <div
-                className={`mt-6 max-w-lg mx-auto p-3.5 rounded-2xl border text-xs sm:text-sm font-medium flex items-center justify-center gap-2 ${
+                className={`mt-6 max-w-lg mx-auto p-3.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-center gap-2 ${
                   statusMessage.type === 'success'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
                     : statusMessage.type === 'error'
@@ -346,7 +345,7 @@ export default function Pricing() {
               {tiers.map((tier) => (
                 <div
                   key={tier.key}
-                  className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 ${
+                  className={`rounded-lg p-6 sm:p-8 flex flex-col justify-between transition-all duration-200  ${
                     tier.highlighted
                       ? 'border-2 border-accent-600 dark:border-accent-500 bg-white dark:bg-stone-900 shadow-xl relative scale-100 sm:scale-105 z-10 ring-4 ring-accent-500/10'
                       : 'border border-[var(--orbit-border)] bg-stone-50/70 dark:bg-stone-900/60 shadow-xs hover:border-accent-300 dark:hover:border-accent-700 hover:shadow-md'
@@ -410,7 +409,7 @@ export default function Pricing() {
                       type="button"
                       disabled={confirmationPending || Boolean(loadingPlan) || tier.buttonDisabled || loadingPlan === `${tier.key}_${billingInterval}`}
                       onClick={() => handleSubscribe(tier.key)}
-                      className={`w-full py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-150 active:scale-[0.98] flex items-center justify-center gap-2 shadow-xs hover:shadow-md ${
+                      className={`w-full py-3 px-4 rounded-lg font-bold text-xs sm:text-sm transition-all duration-150 active:scale-[0.98] flex items-center justify-center gap-2 shadow-xs hover:shadow-md ${
                         tier.highlighted
                           ? 'bg-accent-600 hover:bg-accent-500 text-white disabled:opacity-50'
                           : 'border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50'
@@ -433,8 +432,8 @@ export default function Pricing() {
 
           {/* Privacy & Guarantee Banner */}
           <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
-            <div className="rounded-3xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/40 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-              <div className="h-14 w-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/40 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+              <div className="h-14 w-14 rounded-lg bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
                 <ShieldCheck size={30} />
               </div>
               <div className="text-center sm:text-left">
@@ -455,7 +454,7 @@ export default function Pricing() {
             </h2>
 
             <div className="space-y-4">
-              <div className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
+              <div className="rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
                 <h4 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <HelpCircle size={16} className="text-accent-600 dark:text-accent-400" />
                   What payment methods are supported?
@@ -465,7 +464,7 @@ export default function Pricing() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
+              <div className="rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
                 <h4 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <HelpCircle size={16} className="text-accent-600 dark:text-accent-400" />
                   Can I cancel my subscription anytime?
@@ -475,7 +474,7 @@ export default function Pricing() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
+              <div className="rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5">
                 <h4 className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <HelpCircle size={16} className="text-accent-600 dark:text-accent-400" />
                   Do free calculations require an account?
