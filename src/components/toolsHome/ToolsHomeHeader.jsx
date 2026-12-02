@@ -1,107 +1,42 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, ShieldCheck, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, Search } from 'lucide-react';
 import { useAccountSession } from '../../lib/monetization/useAccountSession';
 import { OrbitBoardIcon } from '../brand/OrbitBoardIcon';
+
+const links = [
+  ['All tools','/tools'],
+  ['File tools','/tools?category=Everyday'],
+  ['Developer','/tools?category=Developer'],
+  ['Calculators','/tools?category=Finance'],
+  ['Business','/tools?category=Business'],
+];
 
 export function ToolsHomeHeader({ visitorCount }) {
   const { session, loading } = useAccountSession();
   const signedIn = session && !session.user?.is_anonymous;
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 24);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const openMobileSidebar = () => {
-    window.dispatchEvent(new CustomEvent('orbitboard:open-mobile-sidebar'));
-  };
-
+  const location = useLocation();
+  const [open,setOpen] = useState(false);
+  const accountLabel = loading || signedIn ? 'Account' : 'Sign up / Sign in';
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-accent-600 focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold shadow-lg"
-      >
-        Skip to content
-      </a>
-
-      <header
-        className={`sticky top-0 z-20 border-b transition-all duration-300 ease-[var(--ease-out-expo)] ${
-          isScrolled
-            ? 'border-[var(--orbit-border)]/90 bg-[var(--orbit-canvas)]/85 backdrop-blur-md shadow-xs'
-            : 'border-[var(--orbit-border)]/60 bg-[var(--orbit-canvas)]/95 backdrop-blur-sm'
-        }`}
-      >
-        <div
-          className={`w-full max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ease-[var(--ease-out-expo)] ${
-            isScrolled ? 'h-12 sm:h-14' : 'h-14 sm:h-16'
-          }`}
-        >
-          {/* Brand & Mobile Hamburger (Left) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Mobile Hamburger toggle to open Sidebar */}
-            <button
-              type="button"
-              onClick={openMobileSidebar}
-              aria-label="Open sidebar menu"
-              className="lg:hidden p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800 min-h-[40px] min-w-[40px] flex items-center justify-center border border-[var(--orbit-border)] transition active:scale-95"
-            >
-              <Menu size={20} />
-            </button>
-
-            {/* Logo */}
-            <Link
-              to="/"
-              aria-label="OrbitBoard home"
-              className="text-lg sm:text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2 sm:gap-2.5 shrink-0 group"
-            >
-              <OrbitBoardIcon size={28} className="sm:w-8 sm:h-8 brand-icon-orbit" />
-              <span className="tracking-tight">
-                Orbit<span className="text-accent-600 dark:text-accent-400">Board</span>
-              </span>
-            </Link>
-          </div>
-
-          {/* Announcements & Status Bar (Center & Right) */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link
-              to="/account"
-              className="px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold text-stone-700 dark:text-stone-200 hover:text-accent-600 dark:hover:text-accent-400 hover:bg-stone-100 dark:hover:bg-stone-800 border border-transparent hover:border-[var(--orbit-border)] transition shrink-0"
-            >
-              {loading || signedIn ? 'Account' : 'Sign up / Sign in'}
-            </Link>
-
-            {/* Info Pill */}
-            <div className="hidden xl:flex items-center gap-1.5 sm:gap-2 rounded-full border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-stone-600 dark:text-stone-300 truncate">
-              <span className="truncate">
-                {signedIn ? 'Free tools · manage download credits' : 'Free · no sign-up needed for most tools'}
-              </span>
-            </div>
-
-            {/* Live Visitor / Privacy Badge */}
-            {typeof visitorCount === 'number' && Number.isFinite(visitorCount) ? (
-              <div className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <Users size={12} className="text-emerald-600 dark:text-emerald-400" />
-                <span>{visitorCount.toLocaleString()} sessions</span>
-              </div>
-            ) : (
-              <div className="hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300 shrink-0">
-                <ShieldCheck size={13} className="text-emerald-600" />
-                <span>Browser-based file processing</span>
-              </div>
-            )}
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-slate-900 focus:p-3">Skip to content</a>
+      <header className="ob-header border-b border-[var(--orbit-border)] bg-[var(--orbit-surface)]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 flex h-16 items-center gap-6">
+          <Link to="/" className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight" aria-label="OrbitBoard home"><OrbitBoardIcon size={27}/><span>OrbitBoard</span></Link>
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 flex-1 text-sm font-medium">
+            {links.map(([name,to]) => <Link key={to} to={to} aria-current={location.pathname+location.search===to?'page':undefined} className="text-stone-600 dark:text-stone-300 hover:text-accent-600 aria-[current=page]:text-accent-700 dark:aria-[current=page]:text-accent-300">{name}</Link>)}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <Link to="/tools" aria-label="Find tools" className="hidden sm:flex items-center justify-center w-10 h-10 hover:bg-stone-100 dark:hover:bg-stone-800"><Search size={19}/></Link>
+            <Link to="/account" className="border border-[var(--orbit-border)] rounded-md px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap">{accountLabel}</Link>
+            <button type="button" className="lg:hidden flex items-center justify-center w-11 h-11" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="ob-mobile-nav" onClick={()=>setOpen(!open)}>{open?<X size={21}/>:<Menu size={21}/>}</button>
           </div>
         </div>
+        {open && <nav id="ob-mobile-nav" aria-label="Mobile navigation" className="lg:hidden border-t border-[var(--orbit-border)] px-4 py-2">{links.map(([name,to])=><Link key={to} to={to} onClick={()=>setOpen(false)} className="block py-3 text-sm border-b border-[var(--orbit-border)] last:border-0">{name}</Link>)}</nav>}
+        {typeof visitorCount==='number' && Number.isFinite(visitorCount) && <span className="sr-only">{visitorCount.toLocaleString()} sessions</span>}
       </header>
     </>
   );
 }
-
 export default ToolsHomeHeader;
