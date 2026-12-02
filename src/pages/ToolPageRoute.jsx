@@ -13,7 +13,7 @@ const ToolPage = lazy(loadToolPage);
 
 function ToolShell({ tool, info }) {
   return (
-    <div className="orbit-light orbit-tool min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
+    <div className="orbit-light orbit-tool ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
@@ -27,7 +27,7 @@ function ToolShell({ tool, info }) {
             </section>
 
             <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-10">
-              <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 shadow-sm transition-colors">
+              <section className="rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 shadow-sm transition-colors">
                 <div className="mb-5 flex flex-wrap gap-2">
                   <div className="h-9 w-24 rounded-xl skeleton-shimmer" />
                   <div className="h-9 w-20 rounded-xl skeleton-shimmer" />
