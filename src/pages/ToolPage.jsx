@@ -24,7 +24,7 @@ import { isRegularAdTool } from '../lib/regularAds';
 import SEO from '../components/layout/SEO';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
+import '../styles/product-site.css';
 import { trackToolUsed } from '../lib/analytics';
 import { ToolShareContext, useToolShareContext } from '../lib/shareResults';
 import { ShareResultModal } from '../components/tools/ShareResultModal';
@@ -156,7 +156,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
             <button
               type="button"
               onClick={() => setCategoryDropdownOpen(prev => !prev)}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 hover:text-accent-700 dark:hover:text-accent-400 transition shadow-2xs"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 hover:text-accent-700 dark:hover:text-accent-400 transition shadow-2xs"
               aria-expanded={categoryDropdownOpen}
               aria-haspopup="true"
             >
@@ -166,7 +166,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
             </button>
 
             {categoryDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-2 shadow-2xl ring-1 ring-black/5 z-40 animate-in fade-in duration-150">
+              <div className="absolute right-0 mt-2 w-64 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-2 shadow-2xl ring-1 ring-black/5 z-40 animate-in fade-in duration-150">
                 <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-[var(--orbit-border)] mb-1">
                   Browse by Category
                 </div>
@@ -224,7 +224,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
           <div className="flex min-w-0 flex-wrap items-center gap-2 pt-3 border-t border-[var(--orbit-border)]">
             <button
               onClick={share}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
             >
               <Share2 size={15} />
               <span>{shared ? 'Link copied!' : 'Share tool'}</span>
@@ -232,7 +232,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
 
             <button
               onClick={reset}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
             >
               <RotateCcw size={15} />
               <span>Reset</span>
@@ -240,7 +240,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
 
             <button
               onClick={toggleFullscreen}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
             >
               <Maximize2 size={15} />
               <span>Fullscreen</span>
@@ -296,7 +296,7 @@ function VariantEmi({ params }) {
         <button
           type="button"
           onClick={() => openShareModal()}
-          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
         >
           <Share2 size={14} className="text-stone-400" />
           <span>Share Result Scorecard</span>
@@ -434,7 +434,7 @@ function VariantSalaryCalculator({ params }) {
             <select
               value={regime}
               onChange={(e) => setRegime(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
+              className="mt-1.5 w-full rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
             >
               <option value="new">New regime (default)</option>
               <option value="old">Old regime</option>
@@ -448,7 +448,7 @@ function VariantSalaryCalculator({ params }) {
           <select
             value={state}
             onChange={(e) => setState(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
+            className="mt-1.5 w-full rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
           >
             <option>Karnataka</option>
             <option value="none">Other / calculate separately</option>
@@ -478,7 +478,7 @@ function VariantSalaryCalculator({ params }) {
           <button
             type="button"
             onClick={() => openShareModal()}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
           >
             <Share2 size={14} className="text-stone-400" />
             <span>Share Result Scorecard</span>
@@ -774,14 +774,14 @@ export default function ToolPage() {
   const related = LISTED_TOOLS.filter(t => t.category === tool.category && t.slug !== tool.slug).slice(0, 4);
 
   return (
-    <div className={`${slug === 'gst-invoice-generator' ? 'orbit-invoice-page ' : ''}orbit-light orbit-tool min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex`}>
+    <div className={`${slug === 'gst-invoice-generator' ? 'orbit-invoice-page ' : ''}orbit-light orbit-tool ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex`}>
       <SEO
         title={pageTitle}
         description={pageDescription}
         canonical={canonicalUrl}
         schema={structuredData}
       />
-      {slug === 'gst-invoice-generator' ? <aside className="invoice-app-nav"><Link to="/" className="invoice-app-brand">Orbit<span>Board</span></Link><nav aria-label="Invoicing navigation"><a href="#tool-workspace" aria-current="page">▤ Invoicing</a><Link to="/account">Business settings</Link><a href="mailto:support@orbitboard.in">Support</a></nav><Link className="invoice-back" to="/tools">← Back to tools</Link></aside> : <QuickAccessLeftSidebar />}
+      {slug === 'gst-invoice-generator' ? <aside className="invoice-app-nav"><Link to="/" className="invoice-app-brand">Orbit<span>Board</span></Link><nav aria-label="Invoicing navigation"><a href="#tool-workspace" aria-current="page">▤ Invoicing</a><Link to="/account">Business settings</Link><a href="mailto:support@orbitboard.in">Support</a></nav><Link className="invoice-back" to="/tools">← Back to tools</Link></aside> : null}
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <a href="#tool-workspace" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-accent-600 focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">Skip to tool</a>
         <div>
@@ -819,7 +819,7 @@ export default function ToolPage() {
           </div>
 
           </div>
-          {regularAds && <div className="min-w-0 space-y-4 @min-[1080px]:sticky @min-[1080px]:top-20"><RegularAdSlot slug={slug} /><nav aria-label="Related utilities" className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4"><h2 className="text-sm font-semibold mb-2">Explore related tools</h2><div className="divide-y divide-[var(--orbit-border)]">{related.map(r => <Link key={r.slug} to={`/tools/${r.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-accent-700 dark:hover:text-accent-400"><span>{r.name}</span><ArrowRight size={14} className="shrink-0" /></Link>)}</div><Link to="/tools" className="mt-2 inline-flex text-sm font-semibold text-accent-700 dark:text-accent-400">Browse all tools →</Link></nav></div>}
+          {regularAds && <div className="min-w-0 space-y-4 @min-[1080px]:sticky @min-[1080px]:top-20"><RegularAdSlot slug={slug} /><nav aria-label="Related utilities" className="rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4"><h2 className="text-sm font-semibold mb-2">Explore related tools</h2><div className="divide-y divide-[var(--orbit-border)]">{related.map(r => <Link key={r.slug} to={`/tools/${r.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-accent-700 dark:hover:text-accent-400"><span>{r.name}</span><ArrowRight size={14} className="shrink-0" /></Link>)}</div><Link to="/tools" className="mt-2 inline-flex text-sm font-semibold text-accent-700 dark:text-accent-400">Browse all tools →</Link></nav></div>}
           </div>
           </div>
 
@@ -828,7 +828,7 @@ export default function ToolPage() {
           <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-5 pt-6 border-t border-[var(--orbit-border)]">
             <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">How it works</h2>
 
-            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
+            <section className="rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
               <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">How to use {tool.name}</h3>
               <ol className="space-y-3 border-t border-[var(--orbit-border)] pt-4">
                 {(info?.how || [
@@ -845,7 +845,7 @@ export default function ToolPage() {
             </section>
 
             {info?.article && (
-              <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
+              <section className="rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
                 <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">About & Detailed Guide</h3>
                 <div className="border-t border-[var(--orbit-border)] pt-4 text-sm leading-7 text-stone-700 dark:text-stone-300 space-y-3">
                   {Array.isArray(info.article)
@@ -859,7 +859,7 @@ export default function ToolPage() {
               </section>
             )}
 
-            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
+            <section className="rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
               <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">Frequently Asked Questions</h3>
               <div className="border-t border-[var(--orbit-border)] divide-y divide-[var(--orbit-border)]">
                 {(info?.faq || [
@@ -897,7 +897,7 @@ export default function ToolPage() {
                 <Link
                   key={r.slug}
                   to={`/tools/${r.slug}`}
-                  className="group flex flex-col justify-between p-4 rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 hover:border-accent-400 dark:hover:border-accent-500 hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-200 min-h-[104px] active:scale-[0.98]"
+                  className="group flex flex-col justify-between p-4 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 hover:border-accent-400 dark:hover:border-accent-500 hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-200 min-h-[104px] active:scale-[0.98]"
                 >
                   <div className="flex items-start gap-3">
                     {r.icon && (

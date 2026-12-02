@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams, Navigate } from 'react-router-dom';
-import { ArrowRight, BriefcaseBusiness, Calculator, Code2, Coins, Search, TrendingUp, Filter, X } from 'lucide-react';
+import { BriefcaseBusiness, Calculator, Code2, Coins, Search, TrendingUp, Filter, X } from 'lucide-react';
 import { LISTED_TOOLS } from '../data/toolCatalog';
 import { preloadToolPage } from '../lib/toolPageLoader';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
+import '../styles/product-site.css';
 
 const categories = [
   { name: 'All', label: 'All utilities', icon: Search },
@@ -43,21 +43,19 @@ export default function ToolsCatalogue() {
   if (q) return <Navigate to={`/?q=${encodeURIComponent(q)}`} replace />;
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
 
-          <main id="main-content" className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
-          <div className="orbit-enter max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-accent-700 dark:text-accent-400">OrbitBoard catalogue</p>
+          <main id="main-content" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+          <div className="max-w-3xl">
             <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">Explore free online tools</h1>
             <p className="mt-2 text-xs sm:text-sm leading-6 text-stone-600 dark:text-stone-300">Find calculators, file converters, developer utilities and business tools in one place.</p>
           </div>
 
           {/* Filter Bar with Category Dropdown & Quick Selector */}
-          <section className="orbit-card-enter mt-8 rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-5 shadow-sm">
+          <section className="mt-8 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-5 ">
             <div className="grid gap-3 md:grid-cols-[minmax(240px,.8fr)_minmax(0,1.2fr)]">
               <div className="flex flex-col gap-2">
                 <label htmlFor="catalog-category" className="flex items-center gap-1.5 text-sm font-semibold text-stone-700 dark:text-stone-200">
@@ -135,19 +133,9 @@ export default function ToolsCatalogue() {
             <p className="mt-3 text-xs font-medium text-stone-600 dark:text-stone-300">{filteredTools.length} utilities shown</p>
           </section>
 
-          <section aria-label="Available utilities" className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredTools.map(tool => (
-              <Link key={tool.slug} to={`/tools/${tool.slug}`} onMouseEnter={() => preloadToolPage(tool.slug)} onFocus={() => preloadToolPage(tool.slug)} className="group min-w-0 flex flex-col gap-3 rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 hover:border-accent-400 focus-visible:outline-2 focus-visible:outline-accent-500 transition-colors">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 dark:bg-accent-950 text-accent-700 dark:text-accent-300 text-sm font-bold" aria-hidden="true">{tool.icon || tool.name.slice(0,1)}</span>
-                  <span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span>
-                </div>
-                <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100 group-hover:text-accent-700 dark:group-hover:text-accent-400">{tool.name}</h2>
-                <p className="flex-1 text-sm leading-6 text-stone-600 dark:text-stone-300">{tool.description}</p>
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-700 dark:text-accent-400">Open tool <ArrowRight size={16}/></span>
-              </Link>
-            ))}
-            {!filteredTools.length && <p role="status" className="col-span-full py-12 text-center text-sm text-stone-500 dark:text-stone-400">No matching utilities. Try another search or category.</p>}
+          <section aria-label="Available utilities" className="ob-directory mt-6">
+            {filteredTools.map(tool=><div key={tool.slug} className="ob-directory-item"><Link to={`/tools/${tool.slug}`} onMouseEnter={()=>preloadToolPage(tool.slug)} onFocus={()=>preloadToolPage(tool.slug)}><strong>{tool.name}</strong><span>{tool.description}</span></Link></div>)}
+            {!filteredTools.length&&<p role="status">No matching utilities. Try another search or category.</p>}
           </section>
         </main>
       </div>
