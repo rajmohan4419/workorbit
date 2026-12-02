@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Globe, Zap, LockKeyhole, Cpu, CheckCircle2, HeartHandshake } from 'lucide-react';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
 
 export default function AboutUs() {
   useEffect(() => {
@@ -12,8 +11,8 @@ export default function AboutUs() {
   }, []);
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
+
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
@@ -35,7 +34,7 @@ export default function AboutUs() {
           </div>
         </div>
 
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
           <section className="space-y-4">
             <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
               Why We Built OrbitBoard
@@ -46,7 +45,7 @@ export default function AboutUs() {
           </section>
 
           <section className="grid sm:grid-cols-3 gap-4">
-            <div className="group orbit-card-hover rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
+            <div className="group orbit-card-hover rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
               <div className="w-10 h-10 rounded-xl bg-accent-100 dark:bg-accent-950 text-accent-700 dark:text-accent-300 flex items-center justify-center font-bold group-hover:scale-110 transition-transform duration-200">
                 <Zap size={20} />
               </div>
@@ -54,7 +53,7 @@ export default function AboutUs() {
               <p className="text-xs text-stone-600 dark:text-stone-400 leading-5">Calculations execute client-side in milliseconds without network bottlenecks.</p>
             </div>
 
-            <div className="group orbit-card-hover rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
+            <div className="group orbit-card-hover rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
               <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold group-hover:scale-110 transition-transform duration-200">
                 <LockKeyhole size={20} />
               </div>
@@ -62,7 +61,7 @@ export default function AboutUs() {
               <p className="text-xs text-stone-600 dark:text-stone-400 leading-5">Your documents, text, and numbers stay on your device in your web browser.</p>
             </div>
 
-            <div className="group orbit-card-hover rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
+            <div className="group orbit-card-hover rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 space-y-2">
               <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold group-hover:scale-110 transition-transform duration-200">
                 <Cpu size={20} />
               </div>
@@ -86,7 +85,7 @@ export default function AboutUs() {
               <Globe size={18} className="text-accent-600" />
               Author & Publisher Transparency
             </h2>
-            <div className="rounded-2xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900/50 p-5 space-y-3 text-sm text-stone-600 dark:text-stone-300 leading-7">
+            <div className="rounded-lg border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900/50 p-5 space-y-3 text-sm text-stone-600 dark:text-stone-300 leading-7">
               <p>
                 OrbitBoard is an independent digital utility platform created and maintained by <strong>Rajmohan</strong> and a dedicated team of software developers and finance enthusiasts based in India.
               </p>
