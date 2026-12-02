@@ -504,8 +504,8 @@ export function QuickAccessLeftSidebar() {
     <>
       {/* ── Desktop Fixed / Sticky Sidebar ── */}
       <aside
-        className={`hidden sm:flex flex-col shrink-0 sticky top-0 h-screen bg-[var(--orbit-surface)] border-r border-[var(--orbit-border)] transition-[width] duration-200 ease-in-out z-30 ${
-          collapsed ? 'w-[68px]' : 'w-64'
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-[var(--orbit-surface)] border-r border-[var(--orbit-border)] transition-[width] duration-200 ease-in-out z-30 ${
+          collapsed ? 'w-[68px]' : 'w-56 xl:w-60'
         }`}
         aria-label="Quick Access Sidebar"
       >
@@ -514,7 +514,7 @@ export function QuickAccessLeftSidebar() {
 
       {/* ── Mobile Slide-Over Drawer ── */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex sm:hidden" role="dialog" aria-modal="true" aria-label="Mobile Navigation Sidebar">
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile Navigation Sidebar">
           {/* Dimmed backdrop */}
           <div
             className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-300"
