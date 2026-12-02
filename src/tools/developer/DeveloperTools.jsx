@@ -1,3 +1,4 @@
+import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { directDownloadBlob } from '../../lib/toolFormat';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
       <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 min-h-[44px]">
         Export .txt
       </button>
+      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} />}
     </div>
   );
 }
