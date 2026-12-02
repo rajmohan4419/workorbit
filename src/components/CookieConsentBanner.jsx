@@ -92,7 +92,7 @@ export function CookieConsentBanner() {
       </div>
 
       <p className="mt-3 text-xs leading-5 text-stone-600 dark:text-stone-300">
-        OrbitBoard uses cookies and local storage to measure site traffic and support our free utilities with unobtrusive Google AdSense. Your files, calculations, and data are processed locally and never uploaded to our servers.
+        OrbitBoard uses optional cookies and local storage for analytics and advertising. On selected utilities, Monetag and Adcash may receive browser and network information through an isolated advertising frame. Essential-only mode disables these ads.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--orbit-border)]">
