@@ -50,7 +50,7 @@ export function ToolsHomeHeader({ visitorCount }) {
               type="button"
               onClick={openMobileSidebar}
               aria-label="Open sidebar menu"
-              className="sm:hidden p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800 min-h-[40px] min-w-[40px] flex items-center justify-center border border-[var(--orbit-border)] transition active:scale-95"
+              className="lg:hidden p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800 min-h-[40px] min-w-[40px] flex items-center justify-center border border-[var(--orbit-border)] transition active:scale-95"
             >
               <Menu size={20} />
             </button>
@@ -78,7 +78,7 @@ export function ToolsHomeHeader({ visitorCount }) {
             </Link>
 
             {/* Info Pill */}
-            <div className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-stone-600 dark:text-stone-300 truncate">
+            <div className="hidden xl:flex items-center gap-1.5 sm:gap-2 rounded-full border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-stone-600 dark:text-stone-300 truncate">
               <span className="truncate">
                 {signedIn ? 'Free tools · manage download credits' : 'Free · no sign-up needed for most tools'}
               </span>
@@ -92,7 +92,7 @@ export function ToolsHomeHeader({ visitorCount }) {
                 <span>{visitorCount.toLocaleString()} sessions</span>
               </div>
             ) : (
-              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300 shrink-0">
+              <div className="hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300 shrink-0">
                 <ShieldCheck size={13} className="text-emerald-600" />
                 <span>Browser-based file processing</span>
               </div>

@@ -49,11 +49,11 @@ export default function ToolsCatalogue() {
         <div>
           <ToolsHomeHeader />
 
-          <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <main id="main-content" className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
           <div className="orbit-enter max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-accent-700 dark:text-accent-400">OrbitBoard catalogue</p>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">Every tool, when you need it.</h1>
-            <p className="mt-2 text-xs sm:text-sm leading-6 text-stone-600 dark:text-stone-300">A calmer, organised workspace for work, money, everyday tasks and developer workflows.</p>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">Explore free online tools</h1>
+            <p className="mt-2 text-xs sm:text-sm leading-6 text-stone-600 dark:text-stone-300">Find calculators, file converters, developer utilities and business tools in one place.</p>
           </div>
 
           {/* Filter Bar with Category Dropdown & Quick Selector */}
@@ -135,63 +135,19 @@ export default function ToolsCatalogue() {
             <p className="mt-3 text-xs font-medium text-stone-600 dark:text-stone-300">{filteredTools.length} utilities shown</p>
           </section>
 
-          <section className="orbit-enter mt-6 overflow-hidden rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[620px] border-collapse text-left">
-                <thead className="bg-stone-50 dark:bg-stone-800/60 text-xs uppercase tracking-wider text-stone-700 dark:text-stone-300 border-b border-[var(--orbit-border)]">
-                  <tr>
-                    <th className="px-5 py-4 font-bold">Utility</th>
-                    <th className="px-5 py-4 font-bold">Category</th>
-                    <th className="px-5 py-4 font-bold">What it does</th>
-                    <th className="px-5 py-4"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredTools.map((tool, index) => (
-                    <tr 
-                      key={tool.slug} 
-                      className="group border-t border-[var(--orbit-border)] hover:bg-accent-50/40 dark:hover:bg-accent-950/30 transition-colors duration-200 cursor-pointer" 
-                      style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }}
-                    >
-                      <td className="px-5 py-4">
-                        <Link 
-                          to={`/tools/${tool.slug}`} 
-                          onMouseEnter={() => preloadToolPage(tool.slug)} 
-                          onFocus={() => preloadToolPage(tool.slug)} 
-                          className="font-bold text-stone-900 dark:text-stone-100 hover:text-accent-700 dark:hover:text-accent-400 inline-block transition-transform duration-200 group-hover:translate-x-[3px]"
-                        >
-                          {tool.name}
-                        </Link>
-                      </td>
-                      <td className="px-5 py-4">
-                        <span className="inline-flex rounded-full bg-accent-50 dark:bg-accent-950/60 border border-accent-200 dark:border-accent-800 px-2.5 py-1 text-xs font-semibold text-accent-700 dark:text-accent-300 transition-colors">
-                          {tool.category}
-                        </span>
-                      </td>
-                      <td className="max-w-xl px-5 py-4 text-sm leading-6 text-stone-600 dark:text-stone-300">{tool.description}</td>
-                      <td className="px-5 py-4 text-right">
-                        <Link 
-                          aria-label={`Open ${tool.name}`} 
-                          to={`/tools/${tool.slug}`} 
-                          onMouseEnter={() => preloadToolPage(tool.slug)} 
-                          className="inline-flex rounded-lg p-2 text-accent-700 dark:text-accent-400 hover:bg-accent-50 dark:hover:bg-accent-950 transition-all duration-200 group-hover:translate-x-[5px] group-hover:scale-110"
-                          style={{ transitionTimingFunction: 'var(--ease-spring)' }}
-                        >
-                          <ArrowRight size={17} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                  {!filteredTools.length && (
-                    <tr>
-                      <td colSpan="4" className="px-5 py-12 text-center text-sm text-stone-500 dark:text-stone-400">
-                        No utilities match that search. Try another term or category.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <section aria-label="Available utilities" className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredTools.map(tool => (
+              <Link key={tool.slug} to={`/tools/${tool.slug}`} onMouseEnter={() => preloadToolPage(tool.slug)} onFocus={() => preloadToolPage(tool.slug)} className="group min-w-0 flex flex-col gap-3 rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-5 hover:border-accent-400 focus-visible:outline-2 focus-visible:outline-accent-500 transition-colors">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 dark:bg-accent-950 text-accent-700 dark:text-accent-300 text-sm font-bold" aria-hidden="true">{tool.icon || tool.name.slice(0,1)}</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span>
+                </div>
+                <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100 group-hover:text-accent-700 dark:group-hover:text-accent-400">{tool.name}</h2>
+                <p className="flex-1 text-sm leading-6 text-stone-600 dark:text-stone-300">{tool.description}</p>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-700 dark:text-accent-400">Open tool <ArrowRight size={16}/></span>
+              </Link>
+            ))}
+            {!filteredTools.length && <p role="status" className="col-span-full py-12 text-center text-sm text-stone-500 dark:text-stone-400">No matching utilities. Try another search or category.</p>}
           </section>
         </main>
       </div>

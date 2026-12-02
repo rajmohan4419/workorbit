@@ -140,8 +140,8 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
   const reset = () => window.location.reload();
 
   return (
-    <div className="border-b border-[var(--orbit-border)] bg-[var(--orbit-canvas)] py-6 sm:py-8 transition-colors">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
+    <div className="bg-[var(--orbit-canvas)] pt-5 sm:pt-7 pb-4 transition-colors">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-stone-500 dark:text-stone-400">
             <Link to="/" className="hover:text-accent-600 transition">Home</Link>
@@ -211,23 +211,23 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
           </div>
         </div>
 
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex flex-col gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-stone-900 dark:text-stone-100 break-words">
               {info?.h1 || (tool.slug === 'image-compressor' ? `${tool.name} - online compressor | size compressor | online mb reducer` : tool.name)}
             </h1>
-            <p className="mt-1 text-xs sm:text-sm leading-5 text-stone-600 dark:text-stone-300 max-w-2xl">
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-300 max-w-3xl">
               {info?.intro || tool.description}
             </p>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 pt-3 border-t border-[var(--orbit-border)]">
             <button
               onClick={share}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-accent-400 transition"
             >
               <Share2 size={15} />
-              <span>{shared ? 'Link copied!' : 'Share'}</span>
+              <span>{shared ? 'Link copied!' : 'Share tool'}</span>
             </button>
 
             <button
@@ -787,6 +787,7 @@ export default function ToolPage() {
         <div>
           {slug !== 'gst-invoice-generator' && <><ToolsHomeHeader />
           <ToolHeaderStrip
+            key={slug}
             tool={tool}
             info={info}
             workspaceRef={workspaceRef}
@@ -794,13 +795,13 @@ export default function ToolPage() {
           /></>}
 
           <ToolShareContext.Provider value={shareContextValue}>
-            <main className="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
-          {regularAds && <div className="flex items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400"><span>FREE ONLINE UTILITY</span><Link to="/tools" className="font-semibold text-accent-700 dark:text-accent-400">Explore all tools →</Link></div>}
-          <div className={regularAds ? "grid grid-cols-1 min-[1500px]:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start" : ""}>
+            <main id="main-content" className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 space-y-8">
+          <div className={regularAds ? "@container" : ""}>
+          <div className={regularAds ? "grid grid-cols-1 @min-[1080px]:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start" : ""}>
           <div className="min-w-0 space-y-5">
-          <div id="tool-workspace" key={slug} ref={workspaceRef} className="orbit-card-enter relative rounded-3xl border border-[var(--orbit-border)] bg-[var(--orbit-surface)] shadow-md overflow-hidden ring-1 ring-accent-500/10 dark:ring-accent-400/10 transition-shadow duration-300 hover:shadow-lg">
-            <div className="h-1.5 w-full bg-gradient-to-r from-accent-600 via-indigo-500 to-accent-400 opacity-85 animate-orbit-beam" />
-            <div className="p-5 sm:p-8">
+          <div id="tool-workspace" key={slug} ref={workspaceRef} className="relative rounded-2xl border border-[var(--orbit-border)] bg-[var(--orbit-surface)] shadow-sm min-w-0 overflow-hidden scroll-mt-20">
+            {slug !== "gst-invoice-generator" && <div className="flex items-center justify-between gap-3 border-b border-[var(--orbit-border)] px-4 sm:px-6 py-3"><h2 className="text-sm font-semibold">Tool workspace</h2><span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span></div>}
+            <div className="p-4 sm:p-6">
               {variant ? (
                 variant.baseToolSlug === 'emi' ? (
                   <VariantEmi params={variant.params} />
@@ -818,15 +819,16 @@ export default function ToolPage() {
           </div>
 
           </div>
-          {regularAds && <div className="min-w-0 space-y-4"><RegularAdSlot slug={slug} /><section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4"><h2 className="text-sm font-bold mb-3">Related utilities</h2><div className="space-y-2">{related.map(r => <Link key={r.slug} to={`/tools/${r.slug}`} className="flex items-center justify-between gap-2 rounded-lg p-2 text-sm hover:bg-stone-100 dark:hover:bg-stone-800">{r.name}<ArrowRight size={14} /></Link>)}</div></section></div>}
+          {regularAds && <div className="min-w-0 space-y-4 @min-[1080px]:sticky @min-[1080px]:top-20"><RegularAdSlot slug={slug} /><nav aria-label="Related utilities" className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4"><h2 className="text-sm font-semibold mb-2">Explore related tools</h2><div className="divide-y divide-[var(--orbit-border)]">{related.map(r => <Link key={r.slug} to={`/tools/${r.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-accent-700 dark:hover:text-accent-400"><span>{r.name}</span><ArrowRight size={14} className="shrink-0" /></Link>)}</div><Link to="/tools" className="mt-2 inline-flex text-sm font-semibold text-accent-700 dark:text-accent-400">Browse all tools →</Link></nav></div>}
+          </div>
           </div>
 
           {adEligible && slug !== 'gst-invoice-generator' && <SampleAd category={tool?.category} />}
 
-          <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-6 pt-8 border-t border-[var(--orbit-border)]">
-            <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">Tool Guide & Publisher Information</h2>
+          <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-5 pt-6 border-t border-[var(--orbit-border)]">
+            <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">How it works</h2>
 
-            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-4">
+            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
               <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">How to use {tool.name}</h3>
               <ol className="space-y-3 border-t border-[var(--orbit-border)] pt-4">
                 {(info?.how || [
@@ -843,7 +845,7 @@ export default function ToolPage() {
             </section>
 
             {info?.article && (
-              <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-4">
+              <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
                 <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">About & Detailed Guide</h3>
                 <div className="border-t border-[var(--orbit-border)] pt-4 text-sm leading-7 text-stone-700 dark:text-stone-300 space-y-3">
                   {Array.isArray(info.article)
@@ -857,7 +859,7 @@ export default function ToolPage() {
               </section>
             )}
 
-            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-4">
+            <section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-6 space-y-4">
               <h3 className="font-bold text-lg text-stone-900 dark:text-stone-100">Frequently Asked Questions</h3>
               <div className="border-t border-[var(--orbit-border)] divide-y divide-[var(--orbit-border)]">
                 {(info?.faq || [
