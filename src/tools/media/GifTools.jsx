@@ -1,3 +1,4 @@
+import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useState, useRef } from 'react';
 import { Download, Trash2, Sparkles, Loader2, Video, Film } from 'lucide-react';
 import { encodeGifFromImages, encodeGifFromVideo } from '../../engines/gifEncoder';
@@ -216,6 +217,7 @@ export function ImageToGif() {
                   <Download size={16} />
                   <span>Download orbitboard-image-to-gif.gif</span>
                 </button>
+                <ShareGeneratedFileButton key={gifUrl} blob={gifBlob} filename="orbitboard-image-to-gif.gif" disabled={busy} />
                 <p className="text-[11px] text-stone-500">
                   Ready to share on Slack, Discord, websites or social media.
                 </p>
@@ -464,6 +466,7 @@ export function VideoToGif() {
                   <Download size={16} />
                   <span>Download orbitboard-video-to-gif.gif</span>
                 </button>
+                <ShareGeneratedFileButton key={gifUrl} blob={gifBlob} filename="orbitboard-video-to-gif.gif" disabled={busy} />
                 <p className="text-[11px] text-stone-500">
                   Ready to share on Slack, Discord, websites or social media.
                 </p>
