@@ -1,3 +1,5 @@
+import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
+import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import GreetingFilm from '../components/moments/GreetingFilm';
@@ -6,14 +8,14 @@ import { trackEvent } from '../lib/analytics';
 import { MOMENTS, MOMENT_LANGUAGES, MOMENT_SHARE_ID, SHARED_MOMENT_PATH } from '../lib/moments.js';
 
 export function MomentsHome() {
-  return <main className="min-h-screen px-5 py-12" style={{ color: 'var(--orbit-text, inherit)' }}>
+  return <div className="orbit-light ob-site min-h-screen flex flex-col"><ToolsHomeHeader/><main id="main-content" className="flex-1 px-5 py-10">
     <div className="mx-auto max-w-5xl">
       <Link to="/" className="text-sm underline">← OrbitBoard</Link>
       <p className="mt-10 text-sm uppercase tracking-widest opacity-60">Create • Personalize • Share</p>
       <h1 className="mt-2 text-4xl font-bold">OrbitBoard Moments</h1>
       <p className="mt-3 max-w-2xl opacity-70">Little interactions. Big feelings. Create a memorable greeting and share it with someone special.</p>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {MOMENTS.map(moment => <Link key={moment.slug} to={`/moments/${moment.slug}`} className="rounded-3xl border p-6 transition hover:-translate-y-1 hover:shadow-xl" style={{ background: 'var(--orbit-surface, rgba(128,128,128,.08))', borderColor: 'var(--orbit-border, rgba(128,128,128,.2))' }}>
+        {MOMENTS.map(moment => <Link key={moment.slug} to={`/moments/${moment.slug}`} className="rounded-lg border p-6 transition-colors hover:border-violet-500" style={{ background: 'var(--orbit-surface, rgba(128,128,128,.08))', borderColor: 'var(--orbit-border, rgba(128,128,128,.2))' }}>
           <span className="text-5xl" aria-hidden="true">{moment.emoji}</span>
           <h2 className="mt-5 text-xl font-semibold">{moment.title}</h2>
           <p className="mt-2 text-sm opacity-70">{moment.prompt}</p>
@@ -22,14 +24,14 @@ export function MomentsHome() {
       </div>
       <p className="mt-10 text-xs opacity-60">Early preview: free greetings include OrbitBoard branding. Premium options are coming later.</p>
     </div>
-  </main>;
+  </main><ToolsHomeFooter/></div>;
 }
 
 export function MomentExperience() {
   const { slug } = useParams();
   const moment = MOMENTS.find(item => item.slug === slug);
-  if (!moment) return <main className="p-10"><h1>Moment not found</h1><Link to="/moments">Explore Moments</Link></main>;
-  return <MomentEditor key={slug} moment={moment} />;
+  if (!moment) return <div className="orbit-light ob-site min-h-screen flex flex-col"><ToolsHomeHeader/><main id="main-content" className="flex-1 p-10"><h1>Moment not found</h1><Link to="/moments">Explore Moments</Link></main><ToolsHomeFooter/></div>;
+  return <div className="orbit-light ob-site min-h-screen flex flex-col"><ToolsHomeHeader/><MomentEditor key={slug} moment={moment}/><ToolsHomeFooter/></div>;
 }
 
 function MomentEditor({ moment }) {
@@ -104,7 +106,7 @@ function MomentEditor({ moment }) {
     }
   };
 
-  return <main className="min-h-screen px-5 py-10">
+  return <main id="main-content" className="flex-1 px-5 py-10">
     <div className="mx-auto max-w-3xl">
       <Link to="/moments" className="text-sm underline">← All Moments</Link>
       <h1 className="mt-7 text-3xl font-bold">{moment.title} Moment</h1>
