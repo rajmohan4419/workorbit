@@ -667,7 +667,7 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite', () => {
     it('T5.4.4: vercel.json CSP contains no unsafe-eval and script-src includes exact Consent Mode SHA-256 hash', () => {
       const vercel = readProjectJson('vercel.json');
       const cspHeader = vercel.headers
-        .find((h) => h.source === '/(.*)')
+        .find((h) => h.source === "/((?!ad-frame(?:\\.html)?$).*)")
         ?.headers.find((hdr) => hdr.key === 'Content-Security-Policy')?.value;
 
       expect(cspHeader).toBeDefined();
