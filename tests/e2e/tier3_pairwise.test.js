@@ -192,7 +192,7 @@ describe('Tier 3: Cross-Feature Interactions & Pairwise Combinations (18 Tests)'
     expect(scriptMatch).not.toBeNull();
 
     const computedHash = computeCspHash(scriptMatch[1]);
-    const csp = vercel?.headers?.find(h => h.source === '/(.*)')?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
+    const csp = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$).*)")?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
     expect(csp).toContain(computedHash);
   });
 

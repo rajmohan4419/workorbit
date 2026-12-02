@@ -224,7 +224,7 @@ describe('Tier 4: Real-World Application Workflows (9 Scenarios)', () => {
 
     // Step 3: Inspect vercel.json CSP header
     const vercel = readProjectJson('vercel.json');
-    const csp = vercel?.headers?.find(h => h.source === '/(.*)')?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
+    const csp = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$).*)")?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("'sha256-fKZEcC922IMO+0G5BkycWTyqRY/A6lttqjgIVNaJfyU='");
 

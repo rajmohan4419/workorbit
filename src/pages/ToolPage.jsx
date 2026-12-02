@@ -18,8 +18,9 @@ import { GstInvoice } from '../tools/business/GstInvoice';
 import { GifMaker } from '../tools/everyday/GifMaker';
 import { ImageToGif, VideoToGif } from '../tools/media/GifTools';
 import SampleAd from '../components/SampleAd';
-import { isAdEligible, loadAdSense } from '../lib/adsense';
-import AdSenseUnit from '../components/AdSenseUnit';
+import { isAdEligible } from '../lib/adsense';
+import RegularAdSlot from '../components/RegularAdSlot';
+import { isRegularAdTool } from '../lib/regularAds';
 import SEO from '../components/layout/SEO';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
@@ -684,6 +685,7 @@ export default function ToolPage() {
 
   const Tool = content;
   const adEligible = isAdEligible({ tool, info, hasTool: Boolean(variant || Tool) });
+  const regularAds = isRegularAdTool(tool, Boolean(Tool));
 
   const pageTitle = useMemo(() => {
     if (!tool) return 'OrbitBoard';
@@ -749,9 +751,6 @@ export default function ToolPage() {
     return ld;
   }, [tool, canonicalUrl, pageDescription, info]);
 
-  useEffect(() => {
-    if (adEligible) loadAdSense();
-  }, [adEligible]);
 
   useEffect(() => {
     if (tool) {
@@ -795,7 +794,10 @@ export default function ToolPage() {
           /></>}
 
           <ToolShareContext.Provider value={shareContextValue}>
-            <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+            <main className="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+          {regularAds && <div className="flex items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400"><span>FREE ONLINE UTILITY</span><Link to="/tools" className="font-semibold text-accent-700 dark:text-accent-400">Explore all tools →</Link></div>}
+          <div className={regularAds ? "grid grid-cols-1 min-[1500px]:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start" : ""}>
+          <div className="min-w-0 space-y-5">
           <div id="tool-workspace" key={slug} ref={workspaceRef} className="orbit-card-enter relative rounded-3xl border border-[var(--orbit-border)] bg-[var(--orbit-surface)] shadow-md overflow-hidden ring-1 ring-accent-500/10 dark:ring-accent-400/10 transition-shadow duration-300 hover:shadow-lg">
             <div className="h-1.5 w-full bg-gradient-to-r from-accent-600 via-indigo-500 to-accent-400 opacity-85 animate-orbit-beam" />
             <div className="p-5 sm:p-8">
@@ -815,9 +817,11 @@ export default function ToolPage() {
             </div>
           </div>
 
-          {adEligible && slug !== 'gst-invoice-generator' && <SampleAd category={tool?.category} />}
+          </div>
+          {regularAds && <div className="min-w-0 space-y-4"><RegularAdSlot slug={slug} /><section className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4"><h2 className="text-sm font-bold mb-3">Related utilities</h2><div className="space-y-2">{related.map(r => <Link key={r.slug} to={`/tools/${r.slug}`} className="flex items-center justify-between gap-2 rounded-lg p-2 text-sm hover:bg-stone-100 dark:hover:bg-stone-800">{r.name}<ArrowRight size={14} /></Link>)}</div></section></div>}
+          </div>
 
-          {adEligible && slug !== 'gst-invoice-generator' && <AdSenseUnit slot="" />}
+          {adEligible && slug !== 'gst-invoice-generator' && <SampleAd category={tool?.category} />}
 
           <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-6 pt-8 border-t border-[var(--orbit-border)]">
             <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">Tool Guide & Publisher Information</h2>

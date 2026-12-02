@@ -320,7 +320,7 @@ describe('Tier 2: Boundary & Corner Cases (F1 to F18)', () => {
   // =========================================================================
   describe('F7: CSP in vercel.json Boundaries', () => {
     const vercel = readProjectJson('vercel.json');
-    const csp = vercel?.headers?.find(h => h.source === '/(.*)')?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
+    const csp = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$).*)")?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
 
     it('T2.F7.1: CSP does not contain wildcard * in script-src or script-src-elem', () => {
       const scriptSrc = csp.match(/script-src\s+([^;]+)/)?.[1] || '';
@@ -341,7 +341,7 @@ describe('Tier 2: Boundary & Corner Cases (F1 to F18)', () => {
     });
 
     it('T2.F7.4: vercel.json enforces X-Frame-Options SAMEORIGIN for clickjacking defense', () => {
-      const xFrame = vercel?.headers?.find(h => h.source === '/(.*)')?.headers?.find(k => k.key === 'X-Frame-Options')?.value;
+      const xFrame = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$).*)")?.headers?.find(k => k.key === 'X-Frame-Options')?.value;
       expect(xFrame).toBe('SAMEORIGIN');
     });
 
