@@ -183,7 +183,7 @@ function headForTool(tool, content) {
 
 function headForVariant(variant) {
   const url = `${SITE}/tools/${variant.slug}`;
-  const title = `${variant.name} (Free Online Tool) | OrbitBoard`;
+  const title = variant.title || `${variant.name} (Free Online Tool) | OrbitBoard`;
   const description = variant.description;
   const keywords = `${variant.name}, free online calculator, ${variant.baseToolSlug}`;
   const canonicalUrl = variant.canonicalUrl || `${SITE}/tools/${variant.baseToolSlug}`;
@@ -344,6 +344,7 @@ function generateSitemapXml(staticRoutes, liveTools, variants) {
   }
 
   for (const v of variants) {
+    if (v.canonicalUrl !== `${SITE}/tools/${v.slug}`) continue;
     xml += `  <url>\n    <loc>${SITE}/tools/${v.slug}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
   }
 

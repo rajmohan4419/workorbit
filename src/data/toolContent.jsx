@@ -117,9 +117,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'experience': {
-    title: "Work Experience Calculator – Years, Months & Days | OrbitBoard",
-    h1: "Work Experience Calculator",
-    metaDescription: "Calculate job experience between joining and leaving dates in years, months and days. Free experience counter for resumes and employment records.",
+    title: "Experience Counter & Calculator — Exact Years, Months & Days",
+    h1: "Experience Counter & Calculator",
+    metaDescription: "Free online work experience counter. Calculate years, months and days between two dates instantly. No sign-up required.",
     intro: "Enter your joining date and last working date to calculate elapsed work experience. Use today for your current job.",
     keywords: 'calculate work experience, job experience calculator, experience counter, experience calculator',
     how: ["Enter your joining date.","Enter your last working date or today.","Read the complete calendar years, months and remaining days, plus total elapsed days."],
@@ -144,9 +144,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'weight-converter': {
-    title: 'How to Calculate Grams - Weight Converter & Conversion Table',
-    h1: 'How to Calculate Grams - Weight & Mass Unit Converter',
-    metaDescription: 'Learn how to calculate grams and convert unit of weight in the metric system including kilograms kg using our online conversion table.',
+    title: "Weight Converter & Grams Calculator — KG, Grams & Price",
+    h1: "Weight Converter & Grams Calculator",
+    metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the price of a weighed quantity using a price per kilogram.",
     intro: 'Learn how to calculate grams and convert unit of weight values across the metric system including kilograms kg with our free weight converter.',
     keywords: 'how to calculate grams, convert from gram, metric system, conversion table, unit of weight, kilograms kg',
     how: [
@@ -304,9 +304,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'gif-maker': {
-    title: "Image to GIF Maker – Create Animated GIFs Online | OrbitBoard",
+    title: "Image to GIF Maker — Free Online Animated GIF Converter (No Watermark)",
     h1: "Image to GIF Maker",
-    metaDescription: "Turn JPG, PNG and other browser-readable images into animated GIFs. Arrange frames, set timing, preview and download your GIF.",
+    metaDescription: "Turn JPG, PNG or multiple photos into animated GIFs. Arrange frames, adjust frame speed and size in your browser—free, no watermark.",
     intro: "Create an animated GIF from two or more images. Arrange the frame order, select playback speed and output size, then preview and download.",
     keywords: 'GIF maker, create GIF from images, image to GIF, animated GIF creator, online GIF maker',
     how: ["Add at least two images.","Arrange frames using the up and down buttons.","Choose frame duration and output dimensions.","Create, preview, download or share the GIF on supported devices."],
@@ -364,9 +364,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'image-compressor': {
-    title: "Image Compressor & MB Reducer – Reduce Image Size Online | OrbitBoard",
-    h1: "Image Compressor & MB Reducer",
-    metaDescription: "Reduce JPG, PNG and WebP image size in your browser. Choose a target size in KB or MB and check the resulting file size before downloading.",
+    title: "MB Reducer & Image Compressor — Reduce Photo Size to KB/MB Free",
+    h1: "MB Reducer & Image Compressor",
+    metaDescription: "Free online MB reducer for JPG, PNG and WebP input photos. Target 100 KB, 200 KB or 1 MB with local browser compression and actual size results.",
     intro: "Reduce the size of a photo for forms, email or websites. Choose a target size or adjust quality, then check the output size before downloading.",
     keywords: 'online compressor, size compressor, online mb reducer, reduce image, compress image',
     how: ["Select an image.","Choose JPEG or WebP and set a target size or quality.","Compress, check the actual output size and download."],
@@ -766,6 +766,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'percentage': {
+    metaDescription: "Calculate X% of any number, including lakhs and crores, percentage increase or decrease, marks and discounts. Free online calculator.",
+    h1: "Percentage Calculator",
+    title: "Percentage Calculator — Quick Online % Increase, Decrease & Lakh Math",
     intro: 'Quickly calculate a percentage amount and the value after an increase.',
     keywords: 'percentage calculator, percentage increase calculator',
     how: [
@@ -1307,9 +1310,9 @@ export const TOOL_CONTENT = {
     ]
   },
   'bank-reconciliation': {
-    title: 'Bank Reconciliation Tool Online | Match Bank Statements with Accounting Ledger Free',
-    h1: 'Automated Bank Statement & Ledger Reconciliation',
-    metaDescription: 'Reconcile bank statements against accounting ledgers instantly. Auto-maps columns, detects deposits vs withdrawals, matches transactions with date tolerance, and flags unpresented checks.',
+    title: "Free Bank Reconciliation Tool — Match Bank Statement & Ledger (CSV/Excel)",
+    h1: "Bank Statement & Ledger Reconciliation",
+    metaDescription: "Reconcile bank statements against your accounting ledger. Import CSV or Excel files, auto-match entries and review missing transactions. Paid exports may apply.",
     intro: 'Effortlessly reconcile bank statements against your accounting cash book or ledger. Features automatic column detection, smart matching algorithms, discrepancy breakdowns, and Excel export.',
     keywords: 'bank reconciliation online, automated bank reconciliation tool, BRS statement matching, cash book bank reconciliation, match excel ledger with bank statement, unpresented cheques calculator, bank statement audit tool India',
     how: [

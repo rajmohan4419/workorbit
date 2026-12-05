@@ -14,7 +14,9 @@ export function Converter({ type }) {
   };
   const cfg = configs[type]; const keys = Object.keys(cfg.units);
   const [value, setValue] = useState('1'); const [from, setFrom] = useState(keys[0]); const [to, setTo] = useState(keys[1] || keys[0]);
+  const [pricePerKg,setPricePerKg]=useState('');
   const result = num(value) * cfg.units[from] / cfg.units[to];
+  const price = pricePerKg.trim()!=='' && Number.isFinite(Number(pricePerKg)) && Number(pricePerKg)>=0 && value.trim()!=='' && Number.isFinite(Number(value)) && Number(value)>=0 ? Number(value)*cfg.units[from]/1000*Number(pricePerKg) : null;
   const text = `${value} ${cfg.labels[from]} = ${Number.isFinite(result) ? result.toLocaleString('en-IN', { maximumFractionDigits: 8 }) : 'Invalid'} ${cfg.labels[to]}`;
 
   return (
@@ -38,6 +40,7 @@ export function Converter({ type }) {
       </div>
       <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-4">
         <Result label="Converted value" value={text} highlight />
+        {type==='weight' && <section className="border-t border-[var(--orbit-border)] pt-4 space-y-3"><h3 className="font-semibold">Weight to price calculator</h3><Field label="Price per kilogram" value={pricePerKg} onChange={setPricePerKg}/>{price!==null&&<Result label="Price for entered weight" value={money(price)} highlight/>}<p className="text-xs text-stone-500">Use the same currency for price per kg and the result.</p></section>}
         <ExportActions content={text} filename={`orbitboard-${type}-conversion.txt`} />
       </div>
     </div>
@@ -133,20 +136,17 @@ export function ImageConverter({ format }) {
 }
 
 export function Percentage() {
-  const [value, setValue] = useState('100'), [pct, setPct] = useState('20');
-  const amount = num(value) * num(pct) / 100;
-  return (
-    <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-4">
-        <Field label="Base value" value={value} onChange={setValue} />
-        <Field label="Percentage (%)" value={pct} onChange={setPct} />
-      </div>
-      <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        <Result label="Percentage amount" value={`₹ ${money(amount)}`} highlight />
-        <Result label="Value after increase" value={`₹ ${money(num(value) + amount)}`} />
-      </div>
-    </div>
-  );
+  const [value,setValue]=useState('100'),[pct,setPct]=useState('20'),[unit,setUnit]=useState('1'),[comparison,setComparison]=useState('');
+  const valid=value.trim()!==''&&pct.trim()!==''&&Number.isFinite(Number(value))&&Number.isFinite(Number(pct));
+  const base=Number(value)*Number(unit),amount=base*Number(pct)/100;
+  const other=Number(comparison)*Number(unit),hasComparison=comparison.trim()!==''&&Number.isFinite(other)&&valid;
+  const fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:6});
+  return <div className="grid lg:grid-cols-12 gap-6"><div className="lg:col-span-7 space-y-4">
+    <Field label="Base value" value={value} onChange={setValue}/>
+    <label className="block text-sm">Number unit<select className="orbit-control w-full border rounded-md" value={unit} onChange={e=>setUnit(e.target.value)}><option value="1">Number</option><option value="100000">Lakh</option><option value="10000000">Crore</option></select></label>
+    <Field label="Percentage (%)" value={pct} onChange={setPct}/>
+    <Field label="Comparison value (optional, same unit)" value={comparison} onChange={setComparison}/>
+  </div><div className="lg:col-span-5 space-y-3">{valid&&Number.isFinite(amount)&&<><Result label="Percentage amount" value={fmt(amount)} highlight/><Result label="Value after increase" value={fmt(base+amount)}/><Result label="Value after decrease / discount" value={fmt(base-amount)}/>{hasComparison&&base!==0&&<><Result label="Comparison as % of base (e.g. marks)" value={fmt(other/base*100)+'%'}/><Result label="Percentage change from base" value={fmt((other-base)/base*100)+'%'}/></>}{hasComparison&&base===0&&<p className="text-sm">Percentage comparison is undefined when the base is zero.</p>}</>}</div></div>;
 }
 
 export function ImageResizer() {

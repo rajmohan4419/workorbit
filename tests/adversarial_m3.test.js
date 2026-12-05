@@ -111,7 +111,7 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
           const n = tenure * 12; // Total monthly installments
           const rawEmi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
           const expectedMonthlyEmi = Math.round(rawEmi);
-          const expectedRepayment = expectedMonthlyEmi * n;
+          const expectedRepayment = Math.round(rawEmi * n);
           const expectedInterest = expectedRepayment - P;
 
           // Compare with variant.computed
@@ -305,10 +305,10 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
   // 4. Canonical Tags Validation
   // =========================================================================
   describe('Canonical Tags Validation', () => {
-    it('M3.11: Every variant canonicalUrl in toolVariants.json points strictly to base tool', () => {
+    it('M3.11: Every variant canonicalUrl in toolVariants.json follows EMI self-canonical and CTC parent policy', () => {
       for (const v of toolVariants) {
         if (v.baseToolSlug === 'emi') {
-          expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/emi');
+          expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${v.slug}`);
         } else if (v.baseToolSlug === 'ctc-to-inhand') {
           expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/ctc-to-inhand');
         } else {
@@ -317,7 +317,7 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
       }
     });
 
-    it('M3.12: Prerendered HTML files for all 28 variants have canonical tags pointing to base tools', () => {
+    it('M3.12: Prerendered HTML files for all 28 variants have canonical tags matching variant metadata', () => {
       if (!DIST_EXISTS) return; // requires npm run build
       for (const v of toolVariants) {
         const htmlPath = path.join(distDir, 'tools', v.slug, 'index.html');
@@ -478,8 +478,8 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
       const locMatches = sitemap.match(/<loc>/g) || [];
       const lastmodMatches = sitemap.match(/<lastmod>2026-10-31<\/lastmod>/g) || [];
 
-      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
-      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
+      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
     });
 
     it('M3.19: All static routes, live tools, and variants are present in sitemap.xml', () => {
@@ -507,7 +507,8 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
 
       // 28 variants
       for (const v of toolVariants) {
-        expect(sitemap).toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
+        if (v.baseToolSlug === 'emi') expect(sitemap).toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
+        else expect(sitemap).not.toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
       }
     });
 

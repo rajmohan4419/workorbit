@@ -26,7 +26,11 @@ export default function SEO({
   useEffect(() => {
     const fullTitle = title || DEFAULT_TITLE;
     const fullDescription = description || DEFAULT_DESCRIPTION;
-    const fullCanonical = canonical || window.location.href;
+    const fullCanonical = new URL(canonical || window.location.pathname, 'https://orbitboard.in');
+    fullCanonical.protocol = 'https:';
+    fullCanonical.host = 'orbitboard.in';
+    fullCanonical.search = '';
+    fullCanonical.hash = '';
 
     document.title = fullTitle;
 
@@ -34,7 +38,7 @@ export default function SEO({
     setMeta('property', 'og:title', fullTitle);
     setMeta('property', 'og:description', fullDescription);
     setMeta('property', 'og:image', image);
-    setMeta('property', 'og:url', fullCanonical);
+    setMeta('property', 'og:url', fullCanonical.href);
     setMeta('property', 'og:type', type);
     setMeta('name', 'twitter:title', fullTitle);
     setMeta('name', 'twitter:description', fullDescription);
@@ -46,7 +50,7 @@ export default function SEO({
       canonicalLink.setAttribute('rel', 'canonical');
       document.head.appendChild(canonicalLink);
     }
-    canonicalLink.setAttribute('href', fullCanonical);
+    canonicalLink.setAttribute('href', fullCanonical.href);
 
     let scriptEl = document.querySelector('script[data-orbitboard-seo="true"]');
     if (schema) {

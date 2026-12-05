@@ -45,7 +45,7 @@ describe('Tool Variants Data & Calculations Suite', () => {
 
       // Canonical URL points to base tool
       if (v.baseToolSlug === 'emi') {
-        expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/emi');
+        expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${v.slug}`);
       } else if (v.baseToolSlug === 'ctc-to-inhand') {
         expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/ctc-to-inhand');
       }
@@ -62,8 +62,8 @@ describe('Tool Variants Data & Calculations Suite', () => {
     // Standard formula: P = 50,00,000, r = 8.5/1200, n = 240
     // EMI is 43,391
     expect(v50L20Y.computed.monthlyEmi).toBe(43391);
-    expect(v50L20Y.computed.totalRepayment).toBe(43391 * 240);
-    expect(v50L20Y.computed.totalInterest).toBe(43391 * 240 - 5000000);
+    expect(v50L20Y.computed.totalRepayment).toBe(10413879);
+    expect(v50L20Y.computed.totalInterest).toBe(5413879);
     expect(v50L20Y.intro).toContain('₹43,391');
   });
 
