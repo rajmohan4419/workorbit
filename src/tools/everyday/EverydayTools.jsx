@@ -4,7 +4,7 @@ import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { useState } from 'react';
 import { Field, Result, SelectField } from '../../components/tools/ToolFields';
 import { FileUploadWithDrive } from '../../components/tools/FileUploadWithDrive';
-import { money, num, downloadBlob } from '../../lib/toolFormat';
+import { num, downloadBlob } from '../../lib/toolFormat';
 import { csvToXlsx, jsonToXlsx, xlsxToCsv } from '../../engines/spreadsheet';
 import { ExportActions } from '../developer/DeveloperTools';
 
