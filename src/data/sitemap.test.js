@@ -86,7 +86,7 @@ describe('Sitemap Automation & Catalog Consistency Suite', () => {
     }
   });
 
-  it('asserts every <url> element has a <lastmod> matching 2026-10-31', () => {
+  it('asserts lastmod is supplied only for documented editorial updates', () => {
     const sitemap = fs.readFileSync(PUBLIC_SITEMAP, 'utf8');
 
     const urlMatches = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
@@ -96,7 +96,9 @@ describe('Sitemap Automation & Catalog Consistency Suite', () => {
     expect(urlMatches.length).toBe(expectedTotal);
 
     for (const urlBlock of urlMatches) {
-      expect(urlBlock).toContain('<lastmod>2026-10-31</lastmod>');
+      const updated = /<loc>https:\/\/orbitboard\.in\/tools\/(?:experience|diff-checker|weight-converter|gif-maker|image-resizer|image-compressor|pf-and-esi-calculator|bank-reconciliation|notice-period|html-viewer|income-tax-india|fd-maturity-calculator|percentage|pdf-merge|video-to-gif|emi|hsn-sac-search|gratuity-calculator|emi-calculator-[^<]+)<\/loc>/.test(urlBlock);
+      if (updated) expect(urlBlock).toContain('<lastmod>2026-12-05</lastmod>');
+      else expect(urlBlock).not.toContain('<lastmod>');
     }
   });
 });
