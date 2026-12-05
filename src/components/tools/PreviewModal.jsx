@@ -1,7 +1,7 @@
 import { copyGeneratedImage } from '../../lib/copyGeneratedImage';
 import ShareGeneratedFileButton from './ShareGeneratedFileButton';
 import { useTaskFeedback } from '../../lib/feedback/useTaskFeedback';
-import { createFeedbackTask, fileReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
+import { createFeedbackTask, previewReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
 import { unlockSound } from '../../lib/feedback/sound';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Download, X, ZoomIn, ZoomOut, Eye, FileText, Copy } from 'lucide-react';
@@ -252,7 +252,7 @@ export function GlobalPreviewModal() {
       e.preventDefault();
       if (!getFeedbackSnapshot().tasks.some(task => task.state === 'processing')) {
         const ready = createFeedbackTask('document').begin();
-        ready.success(fileReadyLabel(documentFormat(e.detail.filename, e.detail.mimeType || '')));
+        ready.success(previewReadyLabel(e.detail.filename, e.detail.mimeType || ''));
       }
       const { blob, filename, mimeType, toolSlug } = e.detail;
       const routeSlug = window.location.pathname.startsWith('/tools/') ? window.location.pathname.split('/')[2] : null;
