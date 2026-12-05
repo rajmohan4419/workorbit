@@ -6,7 +6,7 @@ import { OrbitBoardIcon } from '../brand/OrbitBoardIcon';
 import { LISTED_TOOLS } from '../../data/toolCatalog';
 
 const groups = [
-  { label:'All tools', icon:LayoutGrid, category:'All', slugs:['experience','image-compressor','emi','percentage','pdf-merge','json-formatter'] },
+  { label:'All tools', icon:LayoutGrid, category:'All', slugs:['experience','image-compressor','emi','percentage','gst-invoice-generator','pdf-merge','json-formatter'] },
   { label:'File tools', icon:Files, category:'Files', slugs:['image-compressor','image-resizer','gif-maker','video-to-gif','pdf-merge','pdf-compressor','image-to-pdf','pdf-to-jpg'] },
   { label:'Developer', icon:Code2, category:'Developer', slugs:['json-formatter','diff-checker','html-viewer','base64','jwt-decoder','uuid-generator','password-generator','unix-timestamp'] },
   { label:'Calculators', icon:Calculator, category:'Calculators', slugs:['emi','percentage','experience','area-converter','weight-converter','income-tax-india','fd-maturity-calculator','ctc-to-inhand','gst'] },
