@@ -44,7 +44,7 @@ describe('advertising CSP isolation and routing', () => {
 
   it('preserves the existing SPA and API routing contract', () => {
     const rule = config.rewrites.find(rule => rule.destination === '/index.html');
-    expect(rule.source).toBe('/((?!api/).*)');
+    expect(rule.source).toBe('/account');
     expect(new RegExp('^' + rule.source + '$').test('/api/invoices')).toBe(false);
     expect(new RegExp('^' + rule.source + '$').test('/tools/video-to-gif')).toBe(true);
   });
