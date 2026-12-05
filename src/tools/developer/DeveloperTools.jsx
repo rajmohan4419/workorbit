@@ -8,6 +8,7 @@ import { num } from '../../lib/toolFormat';
 export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   const feedback = useExportFeedback('document');
   const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
   const copy = async () => { try { await navigator.clipboard.writeText(content); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { void 0; } };
   const download = () => {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -15,14 +16,17 @@ export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
-      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 min-h-[44px]">
+    <div className="min-w-0 space-y-2 pt-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 h-11 min-h-[44px]">
         {copied ? 'Copied!' : 'Copy result'}
       </button>
-      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 min-h-[44px]">
+      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 h-11 min-h-[44px]">
         Export .txt
       </button>
-      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} />}
+      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} onStatus={setShareStatus} />}
+    </div>
+    <p role="status" className="text-xs text-stone-600 dark:text-stone-300 break-words">{shareStatus}</p>
     </div>
   );
 }
