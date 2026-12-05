@@ -1,3 +1,4 @@
+import { elapsedExperience } from '../../engines/experience';
 import { calculateTaxSlabs } from '../finance/payslipEngine.js';
 import { useState, useMemo, useEffect } from 'react';
 import { Field, Result } from '../../components/tools/ToolFields';
@@ -224,10 +225,7 @@ export function Notice() {
 export function Experience() {
   const [from, setFrom] = useState('2012-01-01');
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
-  const start = new Date(from), end = new Date(to);
-  const valid = !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end >= start;
-  const d = valid ? (end - start) / 86400000 : 0;
-  const years = Math.floor(d / 365.2425), months = Math.floor((d - years * 365.2425) / 30.44);
+  const result = elapsedExperience(from, to);
 
   return (
     <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
@@ -236,8 +234,8 @@ export function Experience() {
         <Field label="End date" value={to} onChange={setTo} type="date" />
       </div>
       <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        {valid ? (
-          <Result label="Total Experience" value={`${years} years ${months} months`} highlight />
+        {result ? (
+          <><Result label="Total Experience" value={`${result.years} years ${result.months} months ${result.days} days`} highlight /><Result label="Total elapsed days" value={String(result.totalDays)} /></>
         ) : (
           <p className="text-sm text-red-400">Choose an end date on or after the start date.</p>
         )}

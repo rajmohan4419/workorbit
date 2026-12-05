@@ -244,46 +244,57 @@ export function ImageMetadataRemover() {
 }
 
 export function ImageCompressor() {
-  const [file, setFile] = useState(null), [quality] = useState('0.72'), [format] = useState('image/jpeg'), [status, setStatus] = useState(''), [before, setBefore] = useState(0), [after, setAfter] = useState(0);
-  const compress = async () => {
-    if (!file) { setStatus('Choose an image first.'); return; }
-    setBefore(file.size);
-    const url = URL.createObjectURL(file);
-    try {
-      const image = await new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = url; });
-      const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
-      const ctx = canvas.getContext('2d'); if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); } ctx.drawImage(image, 0, 0);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, format, Number(quality))); setAfter(blob.size);
-      const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
-      downloadBlob(blob, 'orbitboard-image-compressor.' + ext, 'image-compressor'); setStatus('Done — compressed image downloaded.');
-    } catch { setStatus('Could not compress this image.'); } finally { URL.revokeObjectURL(url); }
+  const [file,setFile]=useState(null),[quality,setQuality]=useState('0.8'),[format,setFormat]=useState('image/jpeg'),[target,setTarget]=useState(''),[unit,setUnit]=useState('KB'),[status,setStatus]=useState(''),[result,setResult]=useState(null),[busy,setBusy]=useState(false);
+  const reset=f=>{setFile(f);setResult(null);setStatus('');};
+  const compress=async()=>{
+    if(!file||busy)return;
+    const limit=target.trim()?Number(target)*(unit==='MB'?1024*1024:1024):null;
+    if(limit!==null&&(!Number.isFinite(limit)||limit<1024)){setStatus('Enter a target size of at least 1 KB.');return;}
+    setBusy(true);setResult(null);setStatus('Compressing locally…');
+    const url=URL.createObjectURL(file);
+    try{
+      const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;});
+      const canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+      let best=null,output=null;
+      const encode=async(q)=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,format,q));if(!blob||blob.type!==format)throw Error('Selected format is not supported by this browser.');return blob;};
+      for(let step=0;step<(limit===null?1:10);step++){
+        const scale=Math.pow(0.75,step);
+        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        if(format==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        const qualities=limit===null?[Number(quality)]:[Number(quality),0.65,0.45,0.25,0.1].filter((q,i,arr)=>i===0||q<arr[0]);
+        for(const q of qualities){
+          const blob=await encode(q);
+          const candidate={blob,width:canvas.width,height:canvas.height};
+          if(!best||blob.size<best.blob.size)best=candidate;
+          if(limit===null||blob.size<=limit){output=candidate;break;}
+        }
+        if(output)break;
+      }
+      output=output||best;
+      setResult({...output,original:file.size});
+      setStatus(limit!==null&&output.blob.size>limit?'Target could not be reached. Try a larger limit.':'Image ready to download.');
+    }catch(e){setStatus(e.message||'Could not compress this image.');}
+    finally{URL.revokeObjectURL(url);setBusy(false);}
   };
-  const saved = before && after ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-4">
-        <FileUploadWithDrive
-          label="Select Image to Compress"
-          accept="image/*"
-          file={file}
-          onFileSelect={f => { setFile(f); setStatus('') }}
-          onClear={() => { setFile(null); setStatus('') }}
-        />
-        <button onClick={compress} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold hover:bg-accent-500 min-h-[44px]">Compress & Download</button>
-      </div>
-      <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        {after > 0 && (
-          <div className="space-y-3">
-            <Result label="Original Size" value={(before / 1024).toFixed(1) + ' KB'} />
-            <Result label="Compressed Size" value={(after / 1024).toFixed(1) + ' KB'} />
-            <Result label="Saved" value={saved + '%'} highlight />
-          </div>
-        )}
-        {status && <p aria-live="polite" className="text-sm font-medium text-stone-700 dark:text-stone-300">{status}</p>}
-      </div>
+  const download=()=>{if(result)downloadBlob(result.blob,'orbitboard-image-compressor.'+(result.blob.type==='image/webp'?'webp':'jpg'),'image-compressor');};
+  return <div className="grid lg:grid-cols-12 gap-6">
+    <div className="lg:col-span-7 space-y-4">
+      <FileUploadWithDrive label="Select image to compress" accept="image/*" file={file} onFileSelect={f=>{if(!busy)reset(f);}} onClear={()=>{if(!busy)reset(null);}}/>
+      <fieldset disabled={busy} className="space-y-4">
+        <label className="block text-sm font-medium">Output format<select className="orbit-control mt-1 w-full rounded-md border" value={format} onChange={e=>{setFormat(e.target.value);setResult(null);setStatus('');}}><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+        <label className="block text-sm font-medium">Quality: {Math.round(Number(quality)*100)}%<input className="block w-full" type="range" min="0.1" max="1" step="0.05" value={quality} onChange={e=>{setQuality(e.target.value);setResult(null);setStatus('');}}/></label>
+        <div className="flex gap-2 items-end"><label className="flex-1 text-sm font-medium">Target size (optional)<input type="number" min="0.001" step="any" className="orbit-control mt-1 w-full rounded-md border" placeholder="e.g. 100" value={target} onChange={e=>{setTarget(e.target.value);setResult(null);setStatus('');}}/></label><label className="text-sm font-medium">Unit<select className="orbit-control mt-1 rounded-md border" value={unit} onChange={e=>{setUnit(e.target.value);setResult(null);setStatus('');}}><option>KB</option><option>MB</option></select></label></div>
+        <p className="text-xs text-stone-500">Target mode may reduce dimensions. 1 MB = 1024 KB here. JPEG replaces transparent areas with white.</p>
+      </fieldset>
+      <button type="button" disabled={!file||busy} onClick={compress} className="rounded-md bg-accent-600 text-white px-5 py-3 min-h-11 font-semibold disabled:opacity-50">{busy?'Compressing…':'Compress image'}</button>
     </div>
-  );
+    <div className="lg:col-span-5 space-y-3">
+      {result&&<><Result label="Original size" value={(result.original/1024).toFixed(1)+' KB'}/><Result label="Output size" value={(result.blob.size/1024).toFixed(1)+' KB'} highlight/><Result label="Dimensions" value={result.width+' × '+result.height}/><Result label="Size reduction" value={((1-result.blob.size/result.original)*100).toFixed(1)+'%'}/><button type="button" onClick={download} className="rounded-md bg-accent-600 text-white px-5 py-3 min-h-11 font-semibold">Download image</button></>}
+      {status&&<p role="status" className="text-sm">{status}</p>}
+    </div>
+  </div>;
 }
 
 export function SpreadsheetFileTool({ type }) {

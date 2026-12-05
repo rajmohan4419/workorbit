@@ -27,6 +27,13 @@ export function GifMaker() {
 
   useEffect(() => () => { if (result?.url) URL.revokeObjectURL(result.url); }, [result]);
 
+  const moveFrame = (index, direction) => {
+    const next = index + direction;
+    if (busy || next < 0 || next >= files.length) return;
+    const reordered = [...files];
+    [reordered[index], reordered[next]] = [reordered[next], reordered[index]];
+    setFiles(reordered); setResult(null);
+  };
   const generate = async () => {
     const numSize = Number(size);
     const numInterval = Number(interval);
@@ -65,13 +72,14 @@ export function GifMaker() {
           label={`Add images for the GIF (2 to ${GIF_LIMITS.maxFrames} images)`}
           accept="image/*"
           onFileSelect={f => {
-            if (f) {
+            if (f && !busy) {
               setFiles(prev => [...prev, f]);
               setResult(null);
               setErrors([]);
             }
           }}
           onClear={() => {
+            if (busy) return;
             setFiles([]);
             setResult(null);
             setErrors([]);
@@ -84,7 +92,7 @@ export function GifMaker() {
               <span>{files.length} image(s) queued</span>
               <button
                 type="button"
-                onClick={() => setFiles([])}
+                disabled={busy} onClick={() => {setFiles([]);setResult(null);}}
                 className="text-red-500 hover:text-red-600 dark:text-red-400"
               >
                 Clear all
@@ -96,10 +104,10 @@ export function GifMaker() {
                   key={f.name + i}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium text-stone-800 dark:text-stone-200"
                 >
-                  <span className="truncate max-w-[140px]">{i + 1}. {f.name}</span>
+                  <span className="truncate max-w-[140px]">{i + 1}. {f.name}</span><button type="button" disabled={busy || i===0} aria-label={`Move frame ${i+1} earlier`} onClick={()=>moveFrame(i,-1)} className="min-w-8 min-h-8 disabled:opacity-30">↑</button><button type="button" disabled={busy || i===files.length-1} aria-label={`Move frame ${i+1} later`} onClick={()=>moveFrame(i,1)} className="min-w-8 min-h-8 disabled:opacity-30">↓</button>
                   <button
                     type="button"
-                    onClick={() => setFiles(files.filter((_, idx) => idx !== i))}
+                    disabled={busy} onClick={() => {setFiles(files.filter((_, idx) => idx !== i));setResult(null);}}
                     className="text-stone-400 hover:text-red-500"
                     title="Remove frame"
                   >
