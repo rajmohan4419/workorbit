@@ -28,3 +28,19 @@ export function convertArea(value,from,to,localBighaSqft,biswaPerBigha) {
   const result=amount*(a/b);
   return Number.isFinite(result)?result:null;
 }
+
+const AREA_DISPLAY_NAMES = {
+  sqm:['square metre','square metres'], sqft:['square foot','square feet'],
+  sqyd:['square yard','square yards'], acre:['acre','acres'],
+  hectare:['hectare','hectares'], gunta:['gunta','guntas'], cent:['cent','cents'],
+  ground:['ground','grounds'], kanal:['kanal','kanals'], marla:['marla','marlas'],
+  bigha:['bigha','bighas'], biswa:['biswa','biswas'],
+};
+
+export function formatAreaQuantity(value, unit) {
+  const names=AREA_DISPLAY_NAMES[unit];
+  const number=Number(value);
+  if (!names || !Number.isFinite(number)) return '';
+  const formatted=number.toLocaleString('en-IN',{maximumFractionDigits:8});
+  return formatted+' '+names[number===1?0:1];
+}
