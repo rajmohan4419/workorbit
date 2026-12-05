@@ -13,6 +13,7 @@ export const TOOLS = [
   { slug: "gratuity-calculator", name: "Gratuity Calculator", description: "Estimate gratuity from last drawn wages and length of service under common Indian gratuity rules.", category: "Career", icon: "₹", status: "live" },
   { slug: "percentage", name: "Percentage Calculator", description: "Calculate percentages, increases and decreases quickly.", category: "Everyday", icon: "%", status: "live" },
   { slug: "length-converter", name: "Length Converter", description: "Convert millimetres, centimetres, metres, kilometres, inches, feet and miles.", category: "Everyday", icon: "↔", status: "live" },
+  { slug: "area-converter", name: "Area & Land Measurement Converter", description: "Convert acres, guntas, square feet, square metres, cents, hectares and locally defined Bigha and Biswa.", category: "Everyday", icon: "↔", status: "live" },
   { slug: "weight-converter", name: "Weight Converter", description: "Convert grams, kilograms, ounces, pounds and tonnes.", category: "Everyday", icon: "↔", status: "live" },
   { slug: "temperature-converter", name: "Temperature Converter", description: "Convert Celsius, Fahrenheit and Kelvin instantly.", category: "Everyday", icon: "°", status: "live" },
   { slug: "time-converter", name: "Time Converter", description: "Convert seconds, minutes, hours and days quickly.", category: "Everyday", icon: "◷", status: "live" },
