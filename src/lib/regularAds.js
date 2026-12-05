@@ -5,6 +5,8 @@ const REGULAR_TOOLS = new Set([
   'length-converter', 'weight-converter', 'temperature-converter',
   'time-converter', 'timezone-converter', 'percentage', 'unix-timestamp',
   'uuid-generator',
+  'experience', 'notice-period', 'salary-hike', 'hsn-sac-search', 'gst',
+
 ]);
 export function isRegularAdTool(tool, hasTool) {
   return Boolean(hasTool && tool?.status === 'live' && !tool.isVariant && REGULAR_TOOLS.has(tool.slug));
