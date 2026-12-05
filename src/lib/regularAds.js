@@ -4,7 +4,7 @@ const REGULAR_TOOLS = new Set([
   'image-resizer', 'jpg-to-png', 'png-to-jpg', 'webp-to-jpg', 'svg-to-png',
   'length-converter', 'weight-converter', 'temperature-converter',
   'time-converter', 'timezone-converter', 'percentage', 'unix-timestamp',
-  'uuid-generator',
+  'uuid-generator', 'area-converter',
   'experience', 'notice-period', 'salary-hike', 'hsn-sac-search', 'gst',
 
 ]);
