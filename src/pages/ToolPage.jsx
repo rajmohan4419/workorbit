@@ -266,13 +266,14 @@ function VariantEmi({ params }) {
   const [principal, setPrincipal] = useState(String(params?.principal ?? '1000000'));
   const [rate, setRate] = useState(String(params?.interestRate ?? '8.5'));
   const [years, setYears] = useState(String(params?.tenureYears ?? '20'));
-  const p = num(principal), annualRate = num(rate), tenure = num(years);
-  const valid = p > 0 && p <= 1e12 && annualRate >= 0 && annualRate <= 100 && tenure > 0 && tenure <= 50;
-  const schedule = computeLoanAmortization({principal:valid?p:0,annualRatePct:annualRate,years:valid?tenure:0});
+  const p = Number(principal), annualRate = Number(rate), tenure = Number(years);
+  const valid = [principal,rate,years].every(x=>String(x).trim()!=='') && Number.isFinite(p) && p > 0 && p <= 1e12 && Number.isFinite(annualRate) && annualRate >= 0 && annualRate <= 100 && Number.isFinite(tenure) && tenure >= 1/12 && tenure <= 50;
+  const schedule = computeLoanAmortization({principal:valid?p:0,annualRatePct:valid?annualRate:0,years:valid?tenure:0});
   const emi = schedule.emi, total = schedule.totalPayment;
   const comparisons = valid ? [...new Set([10,15,20,25,tenure])].sort((a,b)=>a-b).map(y=>({years:y,...computeLoanAmortization({principal:p,annualRatePct:annualRate,years:y})})) : [];
 
   useEffect(() => {
+    if (!valid) return;
     updateSharePayload({
       headlineMetric: `₹ ${money(emi)} Monthly EMI`,
       subMetrics: [
@@ -283,7 +284,7 @@ function VariantEmi({ params }) {
       summaryText: `Calculated monthly EMI of ₹ ${money(emi)} on a ₹ ${money(p)} loan at ${rate}% for ${years} years`,
       queryParams: { principal, interestRate: rate, tenureYears: years },
     });
-  }, [emi, p, total, rate, years, principal, updateSharePayload]);
+  }, [valid, emi, p, total, rate, years, principal, updateSharePayload]);
 
   return (
     <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
@@ -294,12 +295,12 @@ function VariantEmi({ params }) {
         <Field label="Tenure (years)" value={years} onChange={setYears} />
       </div>
       <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        <Result label="Monthly EMI" value={`₹ ${money(emi)}`} highlight />
-        <Result label="Total interest" value={`₹ ${money(total - p)}`} />
-        <Result label="Total repayment" value={`₹ ${money(total)}`} />
+        <Result label="Monthly EMI" value={valid?`₹ ${money(emi)}`:'—'} highlight />
+        <Result label="Total interest" value={valid?`₹ ${money(total - p)}`:'—'} />
+        <Result label="Total repayment" value={valid?`₹ ${money(total)}`:'—'} />
         <button
           type="button"
-          onClick={() => openShareModal()}
+          disabled={!valid} onClick={() => openShareModal()}
           className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
         >
           <Share2 size={14} className="text-stone-400" />
