@@ -1,3 +1,4 @@
+import { convertTemperature, TEMPERATURE_UNITS } from '../../engines/temperature';
 import { calculateWeightPrice } from '../../engines/weightPrice';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { useState } from 'react';
@@ -64,34 +65,25 @@ export function Converter({ type }) {
 }
 
 export function TemperatureConverter() {
-  const [value, setValue] = useState('25'); const [from, setFrom] = useState('C'); const [to, setTo] = useState('F');
-  const toC = v => from === 'C' ? v : from === 'F' ? (v - 32) * 5 / 9 : v - 273.15;
-  const c = toC(num(value)); const result = to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15;
-  const text = `${value} ${from} = ${Number.isFinite(result) ? result.toFixed(6) : 'Invalid'} ${to}`;
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-4">
-        <Field label="Temperature" value={value} onChange={setValue} />
-        <div className="grid sm:grid-cols-2 gap-4">
-          <label className="block"><span className="text-xs font-semibold text-stone-700 dark:text-stone-300">From</span>
-            <select value={from} onChange={e => setFrom(e.target.value)} className="mt-1.5 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 min-h-[44px]">
-              <option value="C">Celsius</option><option value="F">Fahrenheit</option><option value="K">Kelvin</option>
-            </select>
-          </label>
-          <label className="block"><span className="text-xs font-semibold text-stone-700 dark:text-stone-300">To</span>
-            <select value={to} onChange={e => setTo(e.target.value)} className="mt-1.5 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 min-h-[44px]">
-              <option value="C">Celsius</option><option value="F">Fahrenheit</option><option value="K">Kelvin</option>
-            </select>
-          </label>
-        </div>
-      </div>
-      <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-4">
-        <Result label="Converted value" value={text} highlight />
-        <ExportActions content={text} filename="orbitboard-temperature-conversion.txt" />
-      </div>
-    </div>
-  );
+  const [value,setValue]=useState('25'),[from,setFrom]=useState('C'),[to,setTo]=useState('F');
+  const result=convertTemperature(value,from,to);
+  const fmt=n=>Number(n.toFixed(8)).toLocaleString('en-IN',{maximumFractionDigits:8});
+  const text=result===null?'':fmt(Number(value))+' '+TEMPERATURE_UNITS[from]+' = '+fmt(result)+' '+TEMPERATURE_UNITS[to];
+  const options=Object.entries(TEMPERATURE_UNITS).map(([key,label])=><option key={key} value={key}>{label}</option>);
+  return <div className="grid lg:grid-cols-12 gap-6">
+    <section className="lg:col-span-7 space-y-4">
+      <label className="block text-sm font-semibold">Temperature<input type="number" step="any" value={value} onChange={e=>setValue(e.target.value)} className="orbit-control mt-1 w-full rounded-xl border border-[var(--orbit-border)]"/></label>
+      <p className="text-xs text-stone-500">Enter a temperature, including negative Celsius or Fahrenheit values.</p>
+      <div className="grid sm:grid-cols-2 gap-4"><SelectField label="From" value={from} onChange={setFrom}>{options}</SelectField><SelectField label="To" value={to} onChange={setTo}>{options}</SelectField></div>
+      <button type="button" onClick={()=>{setFrom(to);setTo(from);if(result!==null)setValue(String(result));}} className="rounded-lg border border-[var(--orbit-border)] px-4 min-h-11 text-sm font-semibold">Swap units</button>
+      <h3 className="font-semibold text-sm">Try a common temperature</h3>
+      <div className="flex flex-wrap gap-2">{[['Freezing water','0'],['Room temperature','25'],['Body temperature example','37'],['Boiling water','100']].map(([label,v])=><button type="button" key={label} onClick={()=>{setFrom('C');setValue(v);}} className="rounded-lg border border-[var(--orbit-border)] px-3 py-2 text-xs">{label} ({v}°C)</button>)}</div>
+      <p className="text-xs text-stone-500">Water reference points assume standard atmospheric pressure. Rankine and Kelvin use absolute scales; Réaumur uses 0 for freezing and 80 for boiling water.</p>
+    </section>
+    <section className="lg:col-span-5 space-y-3">
+      {result===null?<p role="status" className="text-sm">Enter a valid temperature at or above absolute zero.</p>:<><Result label="Converted temperature" value={text} highlight/><h3 className="font-semibold text-sm">Equivalent temperatures</h3>{Object.entries(TEMPERATURE_UNITS).filter(([key])=>key!==to).map(([key,label])=><Result key={key} label={label} value={fmt(convertTemperature(value,from,key))}/>)}<ExportActions content={text} filename="orbitboard-temperature-conversion.txt"/></>}
+    </section>
+  </div>;
 }
 
 export function ImageConverter({ format }) {
