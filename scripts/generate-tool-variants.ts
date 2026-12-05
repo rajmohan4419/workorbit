@@ -1,4 +1,4 @@
-import { calculateTaxSlabs } from '../src/tools/finance/payslipEngine.js';
+import { estimateSalary } from '../src/engines/salaryEstimate.js';
 // scripts/generate-tool-variants.ts
 // Programmatically generates parameterized variants for EMI and CTC-to-In-Hand calculators.
 // Output: src/data/toolVariants.json (capped <= 150 pages)
@@ -56,35 +56,10 @@ function calculateEmi(principal: number, interestRateAnnual: number, tenureYears
   };
 }
 
-const calculateNewTax = (taxable: number): number => calculateTaxSlabs(taxable, 'new');
-const calculateOldTax = (taxable: number): number => calculateTaxSlabs(taxable, 'old');
-
 function calculateCtcToInHand(annualCtc: number, regime: 'new' | 'old', basicPct: number = 40) {
-  const basic = (annualCtc * basicPct) / 100;
-  const monthlyBasic = basic / 12;
-  // Standard statutory EPF wage ceiling calculation (capped at 15,000 monthly basic)
-  const employeePf = Math.min(monthlyBasic, 15000) * 0.12 * 12;
-  const employerPf = employeePf;
-  const grossCash = Math.max(0, annualCtc - employerPf);
-  const fixedGross = grossCash;
-  const standardDeduction = regime === 'new' ? 75000 : 50000;
-  const taxable = Math.max(0, fixedGross - standardDeduction);
-  const incomeTax = regime === 'new' ? calculateNewTax(taxable) : calculateOldTax(taxable);
-  const pt = fixedGross / 12 >= 25000 ? 2500 : 0;
-  const annualTakeHome = Math.max(0, fixedGross - employeePf - incomeTax - pt);
-  const monthlyTakeHome = Math.round(annualTakeHome / 12);
-
-  return {
-    annualCtc,
-    basicAnnual: Math.round(basic),
-    employeePf: Math.round(employeePf),
-    standardDeduction,
-    taxableIncome: Math.round(taxable),
-    incomeTax: Math.round(incomeTax),
-    professionalTax: pt,
-    annualTakeHome: Math.round(annualTakeHome),
-    monthlyTakeHome,
-  };
+  const r=estimateSalary({ctc:annualCtc,basicPct,variable:0,gratuity:0,state:'Karnataka',regime});
+  if(!r)throw new Error('Invalid salary variant');
+  return {annualCtc,basicAnnual:Math.round(r.basic),employeePf:r.employeePf,standardDeduction:r.standardDeduction,taxableIncome:Math.round(r.taxable),incomeTax:Math.round(r.incomeTax),professionalTax:r.pt,annualTakeHome:Math.round(r.annualTakeHome),monthlyTakeHome:Math.round(r.monthlyTakeHome)};
 }
 
 export function generateVariants(): ToolVariant[] {
