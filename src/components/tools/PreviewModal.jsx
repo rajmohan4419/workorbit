@@ -1,9 +1,12 @@
+import { retainDownload, savedDownload, clearSavedDownloads, MAX_SAVED_BYTES } from '../../lib/feedback/downloadHistory';
+import { SOCIAL_IMAGE_DESTINATIONS } from '../../lib/socialImageDestinations';
+import { copyGeneratedImage, clipboardImageLabel } from '../../lib/copyGeneratedImage';
 import ShareGeneratedFileButton from './ShareGeneratedFileButton';
 import { useTaskFeedback } from '../../lib/feedback/useTaskFeedback';
-import { createFeedbackTask, fileReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
+import { createFeedbackTask, previewReadyLabel, getFeedbackSnapshot, clearNotificationHistory } from '../../lib/feedback/taskFeedback';
 import { unlockSound } from '../../lib/feedback/sound';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Download, X, ZoomIn, ZoomOut, Eye, FileText } from 'lucide-react';
+import { Download, X, ZoomIn, ZoomOut, Eye, FileText, Copy, Share2, ExternalLink } from 'lucide-react';
 import { directDownloadBlob } from '../../lib/toolFormat';
 import { documentFormat, isMeteredDocument } from '../../lib/monetization/documentFormat';
 import { authorizeDocumentDownload } from '../../lib/monetization/downloads';
@@ -22,11 +25,25 @@ import { OverlayPortal } from './OverlayPortal';
  *   onCancel  {Function} — called when the user dismisses the modal
  *   isOpen    {boolean}  — controls visibility
  */
-export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, isOpen, busy = false, error = '', queueLength = 1 }) {
+export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, isOpen, busy = false, error = '', queueLength = 1, keepFile = false, onKeepFile, isSaved = false }) {
   const [objectUrl, setObjectUrl] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [textContent, setTextContent] = useState(null);
   const overlayRef = useRef(null);
+  const [actionFeedback, setActionFeedback] = useState({blob:null,message:''});
+  const [copyBusy, setCopyBusy] = useState(false);
+  const [socialBlob,setSocialBlob] = useState(null);
+  const metered = isMeteredDocument(filename, mimeType || blob?.type);
+  const report = message => setActionFeedback({blob,message});
+  const copyFormat = clipboardImageLabel(blob?.type);
+  const copyImage = async () => {
+    if (metered || copyBusy || !blob) return;
+    setCopyBusy(true);
+    try {
+      const outcome = await copyGeneratedImage(blob);
+      report(outcome === 'copied' ? (blob.type === 'image/gif' && copyFormat === 'PNG' ? 'Still image copied as PNG. Download the GIF to preserve animation.' : 'Image copied to clipboard as '+copyFormat+'. The receiving app may change its format.') : 'Image clipboard is unavailable here. Download the image and attach it manually.');
+    } finally { setCopyBusy(false); }
+  };
 
   const effectiveMime = mimeType || blob?.type || '';
   const isImage = effectiveMime.startsWith('image/');
@@ -194,25 +211,41 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
 
           {/* ── Footer ── */}
           {isMeteredDocument(filename, mimeType) && documentFormat(filename, mimeType || '') === 'pdf' && <p className="px-5 py-2 text-sm text-stone-600">This PDF download uses 1 credit (₹0.25). <a href="/account#pdf-topup" target="_blank" rel="noreferrer" className="text-indigo-700 underline">View balance / top up ↗</a></p>}
+          {isSaved && <p className="px-5 py-2 text-sm font-medium">Downloading a saved copy.{metered && documentFormat(filename,effectiveMime)==='pdf'?' Confirming uses one new PDF credit (₹0.25).':''}</p>}
+          {!isSaved && onKeepFile && blob?.size<=MAX_SAVED_BYTES && <label className="flex items-start gap-2 px-5 py-2 text-sm"><input type="checkbox" className="mt-1" checked={keepFile} disabled={busy} onChange={e=>onKeepFile(e.target.checked)}/><span>Keep a copy in this tab for re-download <span className="block text-xs text-stone-600 dark:text-stone-300">Optional. Removed when this page reloads, closes or the account changes. Do not retain sensitive files on shared devices.</span></span></label>}
           {error && <p role="alert" className="px-5 py-2 text-sm text-red-700">{error}</p>}
           {queueLength > 1 && <p className="px-5 py-2 text-xs text-stone-600">{queueLength} files queued. Each confirmed PDF/XLSX file counts as one download.</p>}
-          <div className="flex flex-wrap items-center justify-end gap-3 px-5 py-3 border-t border-[var(--orbit-border,#e5e7eb)] shrink-0 bg-[var(--orbit-surface,#fff)]">
-            {!isMeteredDocument(filename, effectiveMime) && <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy} />}
+          <div className="shrink-0 border-t border-[var(--orbit-border,#e5e7eb)] bg-[var(--orbit-surface,#fff)] px-4 sm:px-5 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {isImage && !metered && <button type="button" onClick={copyImage} disabled={busy || copyBusy} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[var(--orbit-border)] px-4 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50"><Copy size={16} aria-hidden="true"/>{copyBusy ? "Copying…" : "Copy image ("+copyFormat+")"}</button>}
+            {isImage && !metered && <button type="button" aria-expanded={socialBlob===blob} aria-controls="preview-social-destinations" disabled={busy||copyBusy} onClick={()=>setSocialBlob(current=>current===blob?null:blob)} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-accent-500 px-4 text-sm font-semibold text-accent-700 dark:text-accent-300 hover:bg-accent-50 dark:hover:bg-accent-950 disabled:opacity-50"><Share2 size={16} aria-hidden="true"/> Share to social</button>}
+            {!metered && !isImage && <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy || copyBusy} onStatus={report} label="Share file" />}
             <button
               disabled={busy}
               onClick={onCancel}
-              className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+              className="min-h-11 px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
             >
               Cancel
             </button>
             <button
               disabled={busy}
               onClick={onConfirm}
-              className="orbit-feedback-button inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors shadow"
+              className="orbit-feedback-button min-h-11 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors shadow"
             >
               <Download className="w-4 h-4" />
               {busy ? 'Downloading…' : 'Download'}
             </button>
+          </div>
+          {isImage && !metered && blob?.type!=='image/png' && <p className="text-xs text-stone-600 dark:text-stone-300">{copyFormat==='PNG'?'Your browser copies this image as PNG. Download or share the original file to preserve its format.':'Copy uses '+copyFormat+'; the receiving app may change the format. Download preserves the original file.'}</p>}
+          {isImage && !metered && socialBlob===blob && <section id="preview-social-destinations" aria-label="Social sharing options" className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-2 max-h-[32vh] overflow-auto">
+            <p className="text-sm font-semibold">Choose where to share</p>
+            <p className="text-xs text-stone-600 dark:text-stone-300">{effectiveMime==='image/gif'?'Download the animated GIF and attach it in your chosen app. Copy image only copies a still frame when PNG is used.':'Copy the image, then open your chosen platform and paste it where supported, or download and attach the original file.'} No image is uploaded by OrbitBoard.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {SOCIAL_IMAGE_DESTINATIONS.map(platform=><a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-[var(--orbit-border)] px-2 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-800" aria-label={'Open '+platform.name+' in a new tab'}><span aria-hidden="true" style={{backgroundColor:platform.color}} className="shrink-0 w-6 h-6 rounded-full inline-flex items-center justify-center text-white text-xs">{platform.mark}</span><span className="flex-1">{platform.name}</span><ExternalLink size={12} className="shrink-0" aria-hidden="true"/></a>)}
+            </div>
+            <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy||copyBusy} onStatus={report} label="Share via device apps"/>
+          </section>}
+          <p role="status" className="text-xs text-stone-600 dark:text-stone-300 break-words">{actionFeedback.blob===blob ? actionFeedback.message : ''}</p>
           </div>
         </div>
       </div>
@@ -229,17 +262,32 @@ export function GlobalPreviewModal() {
   const [authRequired, setAuthRequired] = useState(false);
   const inFlight = useRef(false);
   const data = queue[0];
+  const owner = session?.user?.is_anonymous ? null : session?.user?.id || null;
+  const ownerRef=useRef(undefined);
+  useEffect(()=>{
+    if(loading)return;
+    if(ownerRef.current!==undefined && ownerRef.current!==owner){
+      clearSavedDownloads();
+      window.dispatchEvent(new CustomEvent('orbitboard:download-owner-changed',{detail:{previousOwner:ownerRef.current}}));
+      if(ownerRef.current!==null)clearNotificationHistory();
+      setQueue(items=>items.filter(item=>!item.savedId));
+    }
+    ownerRef.current=owner;
+  },[loading,owner]);
 
   useEffect(() => {
     const handleEvent = (e) => {
       e.preventDefault();
+      const requested=e.detail;
+      const stored=requested.savedId ? savedDownload(requested.savedId,ownerRef.current) : null;
+      if(requested.savedId && !stored)return;
       if (!getFeedbackSnapshot().tasks.some(task => task.state === 'processing')) {
         const ready = createFeedbackTask('document').begin();
-        ready.success(fileReadyLabel(documentFormat(e.detail.filename, e.detail.mimeType || '')));
+        ready.success(previewReadyLabel(e.detail.filename, e.detail.mimeType || ''));
       }
-      const { blob, filename, mimeType, toolSlug } = e.detail;
+      const { blob, filename, mimeType, toolSlug } = stored || requested;
       const routeSlug = window.location.pathname.startsWith('/tools/') ? window.location.pathname.split('/')[2] : null;
-      setQueue(items => [...items, { blob, filename, mimeType, toolSlug: toolSlug || routeSlug, requestId: crypto.randomUUID() }]);
+      setQueue(items => [...items, { blob, filename, mimeType, toolSlug: toolSlug || routeSlug, requestId: crypto.randomUUID(), savedId:stored?.id, savedOwner:stored?.owner, keepFile:false }]);
     };
     window.addEventListener('orbitboard:preview-download', handleEvent);
     return () => window.removeEventListener('orbitboard:preview-download', handleEvent);
@@ -247,19 +295,23 @@ export function GlobalPreviewModal() {
 
   const handleConfirm = async () => {
     if (!data?.blob || inFlight.current) return;
+    if(data.savedId && (loading || data.savedOwner!==owner || !savedDownload(data.savedId,owner))) {setError('This saved file is no longer available in this account.');return;}
     unlockSound();
     const task = feedback.begin({ label: 'Starting your download', stage: 'Checking download access' });
     if (!task) return;
     inFlight.current = true; setBusy(true); setError('');
     try {
       if (isMeteredDocument(data.filename, data.mimeType)) {
-        await authorizeDocumentDownload({ requestId: data.requestId, format: documentFormat(data.filename, data.mimeType || ''), toolSlug: data.toolSlug });
+        await authorizeDocumentDownload({ requestId: data.requestId, format: documentFormat(data.filename, data.mimeType || ''), toolSlug: data.toolSlug, expectedUserId:data.savedId?data.savedOwner:undefined });
       }
+      if(data.savedId && ownerRef.current!==data.savedOwner)throw new Error('Account changed. This file is no longer available.');
       task.stage('Starting browser download');
       directDownloadBlob(data.blob, data.filename, null);
-      task.success('Download started.');
-      setQueue(items => items.slice(1));
+      const retained=(data.keepFile||data.savedId) && !loading && ownerRef.current===owner && retainDownload({...data,owner,id:data.savedId||data.requestId});
+      task.success(retained?'Download started. Copy saved in this tab.':'Download started.');
+      setQueue(items => items.filter(item=>item.requestId!==data.requestId));
       window.dispatchEvent(new CustomEvent('orbitboard:download-recorded'));
+      if(data.toolSlug==='ctc-to-inhand' && documentFormat(data.filename,data.mimeType)==='pdf' && ownerRef.current===owner)window.dispatchEvent(new CustomEvent('orbitboard:salary-pdf-authorized',{detail:{blob:data.blob}}));
     } catch (err) {
       task.error('Could not start the download. Your file remains in this tab. Please retry.');
       setError(err.message);
@@ -267,13 +319,13 @@ export function GlobalPreviewModal() {
     } finally { inFlight.current = false; setBusy(false); }
   };
 
+  const cancellingSaved = Boolean(data?.savedId);
   const handleCancel = useCallback(() => {
     if (inFlight.current) return;
     const cancelled = createFeedbackTask('document').begin();
-    cancelled.cancel('Download cancelled. You can generate it again from your inputs.');
+    cancelled.cancel(cancellingSaved?'Download cancelled. Your saved copy is still available in this tab.':'Download cancelled. You can generate it again from your inputs.');
     setQueue([]); setError(''); setAuthRequired(false);
-  }, []);
-
+  }, [cancellingSaved]);
   if (!data) return null;
   const metered = isMeteredDocument(data.filename, data.mimeType);
   if (metered && (loading || !session || session.user?.is_anonymous || authRequired)) return <DownloadAccountDialog loading={loading} error={error} onCancel={handleCancel} onSignedIn={() => { setAuthRequired(false); setError(''); }} />;
@@ -289,6 +341,9 @@ export function GlobalPreviewModal() {
       busy={busy}
       error={error}
       queueLength={queue.length}
+      keepFile={data.keepFile}
+      isSaved={Boolean(data.savedId)}
+      onKeepFile={value=>setQueue(items=>items.map((item,i)=>i===0?{...item,keepFile:value}:item))}
     />
   );
 }

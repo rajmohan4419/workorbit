@@ -1,4 +1,4 @@
-import { calculateTaxSlabs } from '../src/tools/finance/payslipEngine.js';
+import { estimateSalary } from '../src/engines/salaryEstimate.js';
 // scripts/generate-tool-variants.ts
 // Programmatically generates parameterized variants for EMI and CTC-to-In-Hand calculators.
 // Output: src/data/toolVariants.json (capped <= 150 pages)
@@ -56,35 +56,10 @@ function calculateEmi(principal: number, interestRateAnnual: number, tenureYears
   };
 }
 
-const calculateNewTax = (taxable: number): number => calculateTaxSlabs(taxable, 'new');
-const calculateOldTax = (taxable: number): number => calculateTaxSlabs(taxable, 'old');
-
 function calculateCtcToInHand(annualCtc: number, regime: 'new' | 'old', basicPct: number = 40) {
-  const basic = (annualCtc * basicPct) / 100;
-  const monthlyBasic = basic / 12;
-  // Standard statutory EPF wage ceiling calculation (capped at 15,000 monthly basic)
-  const employeePf = Math.min(monthlyBasic, 15000) * 0.12 * 12;
-  const employerPf = employeePf;
-  const grossCash = Math.max(0, annualCtc - employerPf);
-  const fixedGross = grossCash;
-  const standardDeduction = regime === 'new' ? 75000 : 50000;
-  const taxable = Math.max(0, fixedGross - standardDeduction);
-  const incomeTax = regime === 'new' ? calculateNewTax(taxable) : calculateOldTax(taxable);
-  const pt = fixedGross / 12 >= 25000 ? 2500 : 0;
-  const annualTakeHome = Math.max(0, fixedGross - employeePf - incomeTax - pt);
-  const monthlyTakeHome = Math.round(annualTakeHome / 12);
-
-  return {
-    annualCtc,
-    basicAnnual: Math.round(basic),
-    employeePf: Math.round(employeePf),
-    standardDeduction,
-    taxableIncome: Math.round(taxable),
-    incomeTax: Math.round(incomeTax),
-    professionalTax: pt,
-    annualTakeHome: Math.round(annualTakeHome),
-    monthlyTakeHome,
-  };
+  const r=estimateSalary({ctc:annualCtc,basicPct,variable:0,gratuity:0,state:'Karnataka',regime});
+  if(!r)throw new Error('Invalid salary variant');
+  return {annualCtc,basicAnnual:Math.round(r.basic),employeePf:r.employeePf,standardDeduction:r.standardDeduction,taxableIncome:Math.round(r.taxable),incomeTax:Math.round(r.incomeTax),professionalTax:r.pt,annualTakeHome:Math.round(r.annualTakeHome),monthlyTakeHome:Math.round(r.monthlyTakeHome)};
 }
 
 export function generateVariants(): ToolVariant[] {
@@ -180,7 +155,7 @@ export function generateVariants(): ToolVariant[] {
       const slug = `ctc-to-in-hand-${ctc.slugPart}-${reg.slugPart}`;
       const name = `${ctc.display} Salary In-Hand Calculator (${reg.label})`;
       const desc = `Detailed monthly in-hand take-home salary breakdown for ${ctc.display} CTC under the ${reg.label}. Estimated in-hand pay: ₹${formatINR(calc.monthlyTakeHome)}/month after taxes and PF.`;
-      const intro = `For an annual CTC package of ${ctc.display} under the ${reg.label}, your estimated monthly take-home salary is ₹${formatINR(calc.monthlyTakeHome)}. This breakdown accounts for employee EPF contribution of ₹${formatINR(calc.employeePf)}/year, statutory standard deduction of ₹${formatINR(calc.standardDeduction)}, and annual income tax of ₹${formatINR(calc.incomeTax)}.`;
+      const intro = `For an annual CTC package of ${ctc.display} under the ${reg.label}, your annualized estimated monthly take-home salary in Karnataka is ₹${formatINR(calc.monthlyTakeHome)}. This breakdown accounts for employee EPF contribution of ₹${formatINR(calc.employeePf)}/year, statutory standard deduction of ₹${formatINR(calc.standardDeduction)}, and annual income tax of ₹${formatINR(calc.incomeTax)}.`;
 
       const faq: [string, string][] = [
         [
@@ -195,7 +170,7 @@ export function generateVariants(): ToolVariant[] {
         ],
         [
           `How much EPF is deducted monthly from a ${ctc.display} salary package?`,
-          `Assuming standard statutory PF capping on Basic pay (capped at ₹15,000 monthly basic wage), the monthly employee PF deduction is ₹${formatINR(Math.round(calc.employeePf / 12))}, totaling ₹${formatINR(calc.employeePf)} annually.`
+          `Assuming PF wages equal estimated basic pay and the revised ₹25,000 monthly wage ceiling, the monthly employee PF deduction is ₹${formatINR(Math.round(calc.employeePf / 12))}, totaling ₹${formatINR(calc.employeePf)} annually.`
         ],
         [
           `Is ${reg.label} better for ${ctc.display} CTC?`,

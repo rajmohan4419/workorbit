@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { Copy, Share2, Globe } from 'lucide-react';
+import { unixToUtc,dateToUnix,utcComparisonPath } from '../../lib/unixTimestamp';
 import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { directDownloadBlob } from '../../lib/toolFormat';
@@ -8,6 +11,7 @@ import { num } from '../../lib/toolFormat';
 export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   const feedback = useExportFeedback('document');
   const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
   const copy = async () => { try { await navigator.clipboard.writeText(content); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { void 0; } };
   const download = () => {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -15,14 +19,17 @@ export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
-      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 min-h-[44px]">
+    <div className="min-w-0 space-y-2 pt-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 h-11 min-h-[44px]">
         {copied ? 'Copied!' : 'Copy result'}
       </button>
-      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 min-h-[44px]">
+      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 h-11 min-h-[44px]">
         Export .txt
       </button>
-      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} />}
+      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} onStatus={setShareStatus} />}
+    </div>
+    <p role="status" className="text-xs text-stone-600 dark:text-stone-300 break-words">{shareStatus}</p>
     </div>
   );
 }
@@ -37,13 +44,11 @@ export function PasswordGenerator() {
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState('');
 
-  const poolSize = (useUpper ? (excludeAmbiguous ? 24 : 26) : 0) +
-                   (useLower ? (excludeAmbiguous ? 24 : 26) : 0) +
-                   (useNumbers ? (excludeAmbiguous ? 8 : 10) : 0) +
-                   (useSymbols ? 26 : 0);
-
-  const entropy = password && poolSize > 0 ? Math.round(length * Math.log2(poolSize)) : 0;
-  const strength = entropy < 40 ? 'Weak' : entropy < 65 ? 'Moderate' : entropy < 90 ? 'Strong' : 'Very Strong';
+  const [generatedEntropy, setGeneratedEntropy] = useState(0);
+  const entropy = password ? generatedEntropy : 0;
+  const strength = !password ? 'Not generated' : entropy < 40 ? 'Weak' : entropy < 65 ? 'Moderate' : entropy < 90 ? 'Strong' : 'Very Strong';
+  const level = !password ? 0 : entropy < 40 ? 1 : entropy < 65 ? 2 : entropy < 90 ? 3 : 4;
+  const strengthColors = ['bg-red-500', 'bg-amber-500', 'bg-lime-600', 'bg-emerald-600'];
 
   const generate = () => {
     let chars = '';
@@ -51,14 +56,17 @@ export function PasswordGenerator() {
     if (useLower) chars += excludeAmbiguous ? 'abcdefghijkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz';
     if (useNumbers) chars += excludeAmbiguous ? '23456789' : '0123456789';
     if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-    if (!chars) { setPassword(''); return; }
-    const array = new Uint32Array(length);
-    crypto.getRandomValues(array);
+    if (!chars) { setPassword(''); setGeneratedEntropy(0); return; }
+    const limit = Math.floor(2 ** 32 / chars.length) * chars.length;
+    const sample = new Uint32Array(1);
     let res = '';
-    for (let i = 0; i < length; i++) {
-      res += chars[array[i] % chars.length];
+    while (res.length < length) {
+      crypto.getRandomValues(sample);
+      if (sample[0] < limit) res += chars[sample[0] % chars.length];
     }
     setPassword(res);
+    setGeneratedEntropy(Math.round(length * Math.log2(chars.length)));
+    setCopied(false);
   };
 
   const copyToClipboard = async () => {
@@ -149,7 +157,16 @@ export function PasswordGenerator() {
 
         <div className="space-y-3">
           <Result label="Entropy Score" value={`${entropy} bits`} highlight />
-          <Result label="Password Strength" value={strength} highlight={strength === 'Very Strong' || strength === 'Strong'} />
+          <section className="rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium text-stone-600 dark:text-stone-300">Password Strength</span>
+              <strong aria-live="polite">{strength}</strong>
+            </div>
+            <div role="meter" aria-label="Estimated password strength" aria-valuemin={0} aria-valuemax={4} aria-valuenow={level} aria-valuetext={strength} className="grid grid-cols-4 gap-1.5">
+              {strengthColors.map((_, index) => <span key={index} aria-hidden="true" className={`h-2.5 rounded-full transition-colors ${index < level ? strengthColors[level - 1] : 'bg-stone-200 dark:bg-stone-700'}`} />)}
+            </div>
+            <p className="text-xs text-stone-500 dark:text-stone-400">Estimated entropy of the generated password. Regenerate after changing settings.</p>
+          </section>
         </div>
       </div>
     </div>
@@ -229,24 +246,54 @@ export function JwtDecoder() {
 }
 
 export function UnixTimestamp() {
-  const [ts, setTs] = useState(() => String(Math.floor(Date.now() / 1000))); const [date, setDate] = useState('');
-  const parsed = Number(ts); const dateValue = new Date(parsed * 1000); const readable = Number.isFinite(parsed) && !Number.isNaN(dateValue.getTime()) ? dateValue.toISOString() : 'Invalid timestamp'; const fromDate = date ? Math.floor(new Date(date).getTime() / 1000) : '';
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-4">
-        <Field label="Unix timestamp (seconds)" value={ts} onChange={setTs} />
-        <label className="block">
-          <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">Date/time to convert</span>
-          <input type="datetime-local" value={date} onChange={e => setDate(e.target.value)} className="mt-1.5 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base min-h-[44px]" />
-        </label>
+  const [mode,setMode]=useState('unix');
+  const [ts,setTs]=useState(()=>String(Math.floor(Date.now()/1000)));
+  const [date,setDate]=useState('');
+  const [zone,setZone]=useState('local');
+  const [feedback,setFeedback]=useState(null);
+  const output=mode==='unix'?unixToUtc(ts):dateToUnix(date,zone);
+  const compare=mode==='unix'?utcComparisonPath(output):null;
+  const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'device time zone';
+  const control='orbit-control mt-1 w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100';
+  const btn='inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--orbit-border)] px-4 min-h-11 text-sm font-semibold hover:border-accent-500';
+  const copy=async()=>{
+    try{await navigator.clipboard.writeText(output);setFeedback({output,message:'Copied to clipboard.'});}
+    catch{setFeedback({output,message:'Clipboard unavailable. Select and copy the result manually.'});}
+  };
+  const share=async()=>{
+    if(typeof navigator.share!=='function'){await copy();setFeedback(prev=>({output,message:prev?.message==='Copied to clipboard.'?'Sharing is unavailable here. Result copied for pasting into your preferred app.':prev?.message}));return;}
+    try{await navigator.share({title:mode==='unix'?'UTC date and time':'Unix timestamp (seconds)',text:output});setFeedback({output,message:'Result passed to your device share menu.'});}
+    catch(err){if(err?.name!=='AbortError')setFeedback({output,message:'Unable to share. Use Copy result instead.'});}
+  };
+  return <div className="space-y-5">
+    <fieldset className="space-y-2"><legend className="text-sm font-semibold">What would you like to convert?</legend><div className="grid sm:grid-cols-2 gap-2">
+      {[['unix','Unix timestamp → UTC date'],['date','Date and time → Unix timestamp']].map(([id,label])=><button key={id} type="button" aria-pressed={mode===id} onClick={()=>{setMode(id);setFeedback(null);}} className={btn+' '+(mode===id?'bg-accent-50 dark:bg-accent-950 text-accent-700 dark:text-accent-300 border-accent-500':'')}>{label}</button>)}
+    </div></fieldset>
+    <div className="grid lg:grid-cols-2 gap-5 items-start">
+      <div className="space-y-3 min-w-0">
+        {mode==='unix'?<>
+          <label className="block text-sm font-semibold">Unix timestamp (seconds)<input className={control} inputMode="text" value={ts} onChange={e=>{setTs(e.target.value);setFeedback(null);}} placeholder="1796468346"/></label>
+          <p className="text-sm text-stone-600 dark:text-stone-300">Enter whole seconds since 1 January 1970, 00:00 UTC. Negative values represent earlier dates.</p>
+          <button type="button" className={btn} onClick={()=>{setTs(String(Math.floor(Date.now()/1000)));setFeedback(null);}}>Use current timestamp</button>
+        </>:<>
+          <label className="block text-sm font-semibold">Date and time<input type="datetime-local" step="1" value={date} onChange={e=>{setDate(e.target.value);setFeedback(null);}} className={control}/></label>
+          <label className="block text-sm font-semibold">Interpret date and time as<select className={control} value={zone} onChange={e=>{setZone(e.target.value);setFeedback(null);}}><option value="local">Device local time ({localZone})</option><option value="UTC">UTC (Coordinated Universal Time)</option></select></label>
+          <p className="text-sm text-stone-600 dark:text-stone-300">The selected time zone determines the Unix timestamp. For repeated local times during daylight saving changes, the earlier occurrence is used.</p>
+        </>}
       </div>
-      <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        <Result label="UTC Date" value={readable} highlight />
-        {date && <Result label="Calculated Timestamp" value={String(fromDate)} />}
+      <div className="space-y-3 min-w-0">
+        {output!==null?<><Result label={mode==='unix'?'UTC date and time (ISO 8601)':'Unix timestamp (seconds)'} value={output} highlight/>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={copy} className={btn}><Copy size={16}/> Copy result</button>
+            <button type="button" onClick={share} className={btn}><Share2 size={16}/> Share result</button>
+            {compare&&<Link to={compare} className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-600 text-white px-4 min-h-11 text-sm font-semibold"><Globe size={16}/> Convert UTC to other time zones</Link>}
+          </div>
+          {mode==='unix'&&!compare&&<p className="text-xs text-stone-600 dark:text-stone-300">This date is outside the supported range of the time zone comparison tool.</p>}
+        </>:<div role="status" className="rounded-xl border border-[var(--orbit-border)] p-4 text-sm text-stone-600 dark:text-stone-300">{mode==='unix'?'Enter a valid whole-second Unix timestamp.':'Enter a valid date and time. Nonexistent local times cannot be converted.'}</div>}
+        <p role="status" className="text-sm text-stone-600 dark:text-stone-300">{feedback?.output===output?feedback.message:''}</p>
       </div>
     </div>
-  );
+  </div>;
 }
 
 export function UuidGenerator() {

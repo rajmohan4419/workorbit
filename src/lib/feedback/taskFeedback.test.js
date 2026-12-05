@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFeedbackTask, fileReadyLabel, getFeedbackSnapshot } from './taskFeedback';
+import { createFeedbackTask, fileReadyLabel, getFeedbackSnapshot, previewReadyLabel } from './taskFeedback';
 
 describe('truthful feedback lifecycle', () => {
   it('starts immediately, rejects duplicate starts and ignores repeated terminal callbacks', () => {
@@ -43,4 +43,12 @@ describe('truthful feedback lifecycle', () => {
     expect(fileReadyLabel('xlsx')).toBe('Your spreadsheet is ready.');
     expect(getFeedbackSnapshot().tasks.length).toBeLessThanOrEqual(8);
   });
+});
+
+it('uses actual image formats in preview feedback',()=>{
+  expect(previewReadyLabel('file.jpg','image/jpeg')).toBe('Your JPG is ready.');
+  expect(previewReadyLabel('file.png','image/png')).toBe('Your PNG is ready.');
+  expect(previewReadyLabel('file.webp','image/webp')).toBe('Your WebP is ready.');
+  expect(previewReadyLabel('file.pdf','application/pdf')).toBe('Your PDF is ready.');
+  expect(previewReadyLabel('file.bin','application/octet-stream')).toBe('Your file is ready.');
 });

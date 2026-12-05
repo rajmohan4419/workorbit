@@ -1,3 +1,5 @@
+import SoundPreferenceButton from '../components/feedback/SoundPreferenceButton';
+import { AreaConverter } from '../tools/everyday/AreaConverter';
 import { computeLoanAmortization } from '../tools/finance/loanAmortization';
 import { Link, useParams } from 'react-router-dom';
 import { lazy, useEffect, useMemo, useState, useRef, useCallback } from 'react';
@@ -104,13 +106,22 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
     }
   });
 
+  const [bookmarkNotice, setBookmarkNotice] = useState('');
   const toggleBookmark = () => {
     try {
-      const favs = JSON.parse(localStorage.getItem('orbitboard:favorites') || '[]');
-      const next = favs.includes(tool.slug) ? favs.filter(s => s !== tool.slug) : [tool.slug, ...favs];
+      const stored = JSON.parse(localStorage.getItem('orbitboard:favorites') || '[]');
+      const favs = Array.isArray(stored) ? stored : [];
+      const saved = !favs.includes(tool.slug);
+      const next = saved ? [tool.slug, ...favs] : favs.filter(s => s !== tool.slug);
       localStorage.setItem('orbitboard:favorites', JSON.stringify(next));
-      setBookmarked(!bookmarked);
-    } catch { void 0; }
+      setBookmarked(saved);
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const mac = /Mac/i.test(navigator.platform);
+      const shortcut = mobile ? 'Use your browser menu or Share menu to add a bookmark.' : `Press ${mac ? '⌘ + D' : 'Ctrl + D'} to bookmark this page in your browser.`;
+      setBookmarkNotice(saved ? `Saved to OrbitBoard favorites. ${shortcut}` : 'Removed from OrbitBoard favorites. Browser bookmarks are managed separately.');
+    } catch {
+      setBookmarkNotice('Unable to save to OrbitBoard favorites. Use your browser’s bookmark menu instead.');
+    }
   };
 
   const share = async () => {
@@ -248,6 +259,9 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
             </button>
 
             <button
+              type="button"
+              aria-pressed={bookmarked}
+              title={bookmarked ? "Remove from OrbitBoard favorites" : "Save to OrbitBoard favorites and view browser bookmark instructions"}
               onClick={toggleBookmark}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border transition text-xs font-semibold ${bookmarked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300' : 'border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 hover:border-amber-400'}`}
             >
@@ -255,6 +269,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
               <span>{bookmarked ? 'Saved' : 'Bookmark'}</span>
             </button>
           </div>
+          <p role="status" className={bookmarkNotice ? 'text-xs leading-5 text-stone-600 dark:text-stone-300' : 'sr-only'}>{bookmarkNotice}</p>
         </div>
       </div>
     </div>
@@ -317,211 +332,7 @@ function VariantEmi({ params }) {
   );
 }
 
-function calculateNewTax(taxable) {
-  const slabs = [
-    [400000, 0],
-    [400000, 0.05],
-    [400000, 0.10],
-    [400000, 0.15],
-    [400000, 0.20],
-    [400000, 0.25],
-    [Infinity, 0.30],
-  ];
-  let remaining = taxable, tax = 0;
-  for (const [limit, rate] of slabs) {
-    const amount = Math.min(remaining, limit);
-    if (amount <= 0) break;
-    tax += amount * rate;
-    remaining -= amount;
-  }
-  if (taxable <= 1200000) tax = Math.max(0, tax - 60000);
-  return tax * 1.04;
-}
-
-function calculateOldTax(taxable) {
-  const slabs = [
-    [250000, 0],
-    [250000, 0.05],
-    [500000, 0.20],
-    [Infinity, 0.30],
-  ];
-  let remaining = taxable, tax = 0;
-  for (const [limit, rate] of slabs) {
-    const amount = Math.min(remaining, limit);
-    if (amount <= 0) break;
-    tax += amount * rate;
-    remaining -= amount;
-  }
-  if (taxable <= 500000) tax = Math.max(0, tax - 12500);
-  return tax * 1.04;
-}
-
-function VariantSalaryCalculator({ params }) {
-  const { updateSharePayload, openShareModal } = useToolShareContext();
-  const [ctc, setCtc] = useState(String(params?.ctcAnnual ?? '1200000'));
-  const [basicPct, setBasicPct] = useState(String(params?.basicPct ?? '40'));
-  const [variable, setVariable] = useState('0');
-  const [gratuity, setGratuity] = useState('0');
-  const [pfCap, setPfCap] = useState(true);
-  const [regime, setRegime] = useState(params?.regime ?? 'new');
-  const [state, setState] = useState('Karnataka');
-
-  const result = useMemo(() => {
-    const annualCtc = num(ctc), basic = (annualCtc * num(basicPct)) / 100;
-    const monthlyBasic = basic / 12;
-    const employeePf = pfCap ? Math.min(monthlyBasic, 15000) * 0.12 * 12 : basic * 0.12;
-    const employerPf = employeePf;
-    const annualGratuity = num(gratuity);
-    const annualVariable = num(variable);
-    const grossCash = Math.max(0, annualCtc - employerPf - annualGratuity);
-    const fixedGross = Math.max(0, grossCash - annualVariable);
-    const standardDeduction = regime === 'new' ? 75000 : 50000;
-    const taxable = Math.max(0, fixedGross - standardDeduction);
-    const incomeTax = regime === 'new' ? calculateNewTax(taxable) : calculateOldTax(taxable);
-    const pt = state === 'Karnataka' && fixedGross / 12 >= 25000 ? 2500 : 0;
-    const annualTakeHome = Math.max(0, fixedGross - employeePf - incomeTax - pt);
-    return {
-      annualCtc,
-      basic,
-      employeePf,
-      employerPf,
-      annualGratuity,
-      annualVariable,
-      fixedGross,
-      taxable,
-      incomeTax,
-      pt,
-      annualTakeHome,
-      monthlyTakeHome: annualTakeHome / 12,
-    };
-  }, [ctc, basicPct, variable, gratuity, pfCap, regime, state]);
-
-  useEffect(() => {
-    updateSharePayload({
-      headlineMetric: `₹ ${money(result.monthlyTakeHome)} Monthly In-Hand`,
-      subMetrics: [
-        { label: 'Annual CTC', value: `₹ ${money(result.annualCtc)}` },
-        { label: 'Annual Tax', value: `₹ ${money(result.incomeTax)}` },
-        { label: 'Regime', value: regime === 'new' ? 'New (115BAC)' : 'Old Regime' },
-      ],
-      summaryText: `Estimated take-home of ₹ ${money(result.monthlyTakeHome)}/mo on a ₹ ${money(result.annualCtc)} CTC under ${regime} tax regime`,
-      queryParams: { ctcAnnual: ctc, basicPct, regime },
-    });
-  }, [result, ctc, basicPct, regime, updateSharePayload]);
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-5">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          Salary &amp; Deduction Inputs
-        </h3>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Annual CTC (₹)" value={ctc} onChange={setCtc} />
-          <Field label="Basic salary as % of CTC" value={basicPct} onChange={setBasicPct} />
-          <Field label="Annual variable pay included (₹)" value={variable} onChange={setVariable} />
-          <Field label="Annual gratuity included (₹)" value={gratuity} onChange={setGratuity} />
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <label className="rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 px-4 py-3 flex items-center justify-between min-h-[44px] cursor-pointer">
-            <span>
-              <span className="block text-xs font-semibold text-stone-800 dark:text-stone-200">
-                EPF calculation
-              </span>
-              <span className="block text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                Cap employee PF at ₹1,800/month
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              checked={pfCap}
-              onChange={(e) => setPfCap(e.target.checked)}
-              className="w-5 h-5 rounded text-accent-600"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-              Tax regime
-            </span>
-            <select
-              value={regime}
-              onChange={(e) => setRegime(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
-            >
-              <option value="new">New regime (default)</option>
-              <option value="old">Old regime</option>
-            </select>
-          </label>
-        </div>
-        <label className="block">
-          <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-            Professional tax state
-          </span>
-          <select
-            value={state}
-            onChange={(e) => setState(e.target.value)}
-            className="mt-1.5 w-full rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-3 text-base text-stone-900 dark:text-stone-100 outline-none focus:border-accent-500 min-h-[44px]"
-          >
-            <option>Karnataka</option>
-            <option value="none">Other / calculate separately</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 h-fit">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-accent-700 dark:text-accent-400">
-          Take-Home Summary
-        </h3>
-        <div className="space-y-3">
-          <Result
-            label="Estimated monthly take-home"
-            value={`₹ ${money(result.monthlyTakeHome)}`}
-            highlight
-          />
-          <Result
-            label="Estimated annual take-home"
-            value={`₹ ${money(result.annualTakeHome)}`}
-            highlight
-          />
-          <Result label="Annual income tax + cess" value={`₹ ${money(result.incomeTax)}`} />
-          <Result label="Employee EPF" value={`₹ ${money(result.employeePf)}`} />
-          <Result label="Employer EPF included in CTC" value={`₹ ${money(result.employerPf)}`} />
-          <Result label="Professional tax" value={`₹ ${money(result.pt)}`} />
-          <button
-            type="button"
-            onClick={() => openShareModal()}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
-          >
-            <Share2 size={14} className="text-stone-400" />
-            <span>Share Result Scorecard</span>
-          </button>
-        </div>
-        <div className="rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 text-xs text-stone-600 dark:text-stone-400 space-y-2">
-          <div className="flex justify-between">
-            <span>Gross cash salary before deductions</span>
-            <span className="font-semibold text-stone-900 dark:text-stone-100">
-              ₹ {money(result.fixedGross)}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span>Standard deduction</span>
-            <span className="font-semibold text-stone-900 dark:text-stone-100">
-              ₹ {money(regime === 'new' ? 75000 : 50000)}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span>Taxable salary used</span>
-            <span className="font-semibold text-stone-900 dark:text-stone-100">
-              ₹ {money(result.taxable)}
-            </span>
-          </div>
-        </div>
-        <p className="text-xs text-stone-500 dark:text-stone-400">
-          Estimate only. Actual payslips can differ based on PF structure, tax declarations, and employer policy.
-        </p>
-      </div>
-    </div>
-  );
-}
+function VariantSalaryCalculator({params}) { return <SalaryCalculator params={params}/>; }
 
 const SCHEMA_CATEGORY = {
   Finance: 'FinanceApplication',
@@ -624,13 +435,14 @@ export default function ToolPage() {
     'gratuity-calculator': GratuityCalculator,
     'percentage': Percentage,
     'length-converter': () => <Converter type="length" />,
+    'area-converter': AreaConverter,
     'weight-converter': () => <Converter type="weight" />,
     'temperature-converter': TemperatureConverter,
     'time-converter': () => <Converter type="time" />,
     'timezone-converter': GlobalTimeZoneConverter,
     'jpg-to-png': () => <ImageConverter format="image/png" />,
     'png-to-jpg': () => <ImageConverter format="image/jpeg" />,
-    'webp-to-jpg': () => <ImageConverter format="image/jpeg" />,
+    'webp-to-jpg': () => <ImageConverter format="image/jpeg" toolSlug="webp-to-jpg" />,
     'image-to-pdf': ImageToPdf,
     'xlsx-to-pdf': XlsxToPdf,
     'image-resizer': ImageResizer,
@@ -811,7 +623,7 @@ export default function ToolPage() {
           <div className={regularAds ? "grid grid-cols-1 @min-[1080px]:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start" : ""}>
           <div className="min-w-0 space-y-5">
           <div id="tool-workspace" key={slug} ref={workspaceRef} className="relative rounded-2xl border border-[var(--orbit-border)] bg-[var(--orbit-surface)] shadow-sm min-w-0 overflow-hidden scroll-mt-20">
-            {slug !== "gst-invoice-generator" && <div className="flex items-center justify-between gap-3 border-b border-[var(--orbit-border)] px-4 sm:px-6 py-3"><h2 className="text-sm font-semibold">Tool workspace</h2><span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span></div>}
+            {slug !== "gst-invoice-generator" && <div className="flex items-center justify-between gap-3 border-b border-[var(--orbit-border)] px-4 sm:px-6 py-3"><h2 className="text-sm font-semibold">Tool workspace</h2><div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span><SoundPreferenceButton /></div></div>}
             <div className="p-4 sm:p-6">
               {variant ? (
                 variant.baseToolSlug === 'emi' ? (

@@ -39,6 +39,8 @@ function DisplayPlacement({ slug }) {
 
 export default function RegularAdSlot({ slug }) {
   const consent = useSyncExternalStore(subscribe, getConsentStatus, () => null);
-  if (consent !== 'granted') return null;
+  // The isolated advertising origin authorizes only the production parent.
+  // Staging must not load paid inventory or display a refused iframe.
+  if (consent !== 'granted' || typeof window === 'undefined' || window.location.origin !== 'https://orbitboard.in') return null;
   return <DisplayPlacement slug={slug} />;
 }

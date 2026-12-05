@@ -37,8 +37,8 @@ export const PRESETS = [
   { label: 'Major Tech Hubs', source: 'Asia/Kolkata', destinations: ['America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney'] },
 ];
 
-export function getUtcTimestamp(year, month, day, hour, minute, timeZone) {
-  const targetUtc = Date.UTC(year, month - 1, day, hour, minute);
+export function getUtcTimestamp(year, month, day, hour, minute, timeZone, second = 0) {
+  const targetUtc = Date.UTC(year, month - 1, day, hour, minute, second);
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone,
     year: 'numeric',
@@ -79,6 +79,7 @@ export function formatZoneTime(utcDate, timeZone) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
     hour12: true,
     timeZoneName: 'short'
   });
@@ -107,7 +108,7 @@ export function formatZoneTime(utcDate, timeZone) {
   if (partMap.hour === '24') partMap.hour = '00';
 
   const localDateStr = `${partMap.year}-${partMap.month}-${partMap.day}`;
-  const timeStr = `${partMap.hour}:${partMap.minute}`;
+  const timeStr = `${partMap.hour}:${partMap.minute}${partMap.second !== '00' ? ':'+partMap.second : ''}`;
   const tzName = partMap.timeZoneName || '';
 
   return {
@@ -120,6 +121,7 @@ export function formatZoneTime(utcDate, timeZone) {
     day: parseInt(partMap.day, 10),
     hour: parseInt(partMap.hour, 10),
     minute: parseInt(partMap.minute, 10),
+    second: parseInt(partMap.second,10),
   };
 }
 
