@@ -1,5 +1,5 @@
 {
-  "name": "workorbit",
+  "name": "orbitboard-worker",
   "main": "cloudflare/staging-worker.js",
   "compatibility_date": "2026-12-05",
   "compatibility_flags": [
