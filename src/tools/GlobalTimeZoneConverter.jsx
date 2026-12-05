@@ -41,8 +41,8 @@ export default function GlobalTimeZoneConverter() {
       }
 
       let validTime = base.time;
-      if (timeParam && /^\d{1,2}:\d{2}$/.test(timeParam)) {
-        validTime = timeParam.padStart(5, '0');
+      if (timeParam && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(timeParam)) {
+        validTime = timeParam.replace(/^\d:/,'0validTime = timeParam.padStart(5, '0');');
       }
 
       let validDests = null;
@@ -122,13 +122,13 @@ export default function GlobalTimeZoneConverter() {
   const sourceUtcDate = useMemo(() => {
     if (!sourceDate || !sourceTime) return null;
     const [y, m, d] = sourceDate.split('-').map(Number);
-    const [h, min] = sourceTime.split(':').map(Number);
-    if (!y || !m || !d || !Number.isInteger(h) || !Number.isInteger(min) || h<0 || h>23 || min<0 || min>59) return null;
+    const [h, min, sec=0] = sourceTime.split(':').map(Number);
+    if (!y || !m || !d || !Number.isInteger(h) || !Number.isInteger(min) || h<0 || h>23 || min<0 || min>59 || !Number.isInteger(sec) || sec<0 || sec>59) return null;
     const calendar=new Date(Date.UTC(y,m-1,d));
     if(calendar.getUTCFullYear()!==y||calendar.getUTCMonth()!==m-1||calendar.getUTCDate()!==d)return null;
-    const instant=getUtcTimestamp(y,m,d,h,min,sourceZone);
+    const instant=getUtcTimestamp(y,m,d,h,min,sourceZone,sec);
     const local=formatZoneTime(instant,sourceZone);
-    return local.year===y&&local.month===m&&local.day===d&&local.hour===h&&local.minute===min?instant:null;
+    return local.year===y&&local.month===m&&local.day===d&&local.hour===h&&local.minute===min&&local.second===sec?instant:null;
   }, [sourceDate, sourceTime, sourceZone]);
 
   const sourceInfo = useMemo(() => {
