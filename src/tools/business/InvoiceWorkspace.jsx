@@ -13,13 +13,25 @@ import {InvoiceLivePreview} from './InvoiceLivePreview.jsx';
 import './InvoiceWorkspace.css';
 const KEY='orbitboard:invoice-draft-v2';
 const sampleTotal=t=>{const sample=sampleInvoice(['commercial','shipping'].includes(t.id)?'export':'b2b');return `${sample.currency} ${invoiceTotals(sample).total.toLocaleString('en-IN',{minimumFractionDigits:2})}`;};
-function initial(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.invoice?.schemaVersion===2&&d.invoice.seller&&d.invoice.buyer&&d.invoice.meta&&d.invoice.export&&d.invoice.shipping&&Array.isArray(d.invoice.items))return d;}catch{/* local draft is optional */}const invoice=newInvoice();try{const saved=JSON.parse(localStorage.getItem('orbitboard:gst-seller'));if(saved)invoice.seller={...invoice.seller,...saved,country:'IN',countryName:'India'};}catch{/* legacy seller is optional */}return {requestId:crypto.randomUUID(),invoice};}
+// Suggest only the ordinary same-address domestic goods case; exceptions require explicit selection.
+function suggestedPlace(i){
+ if(i.type==='export')return 'Outside India';
+ if(i.shipping.sameAsBilling===false || !i.items.length || i.items.some(item=>item.kind!=='goods'))return '';
+ return Object.hasOwn(GST_STATE_CODES,i.buyer.state)?i.buyer.state:'';
+}
+function syncPlace(i,previous){
+ const changedType=previous&&previous.type!==i.type;
+ const override=!changedType&&(i.meta.placeOfSupplyOverride??Boolean(i.meta.placeOfSupply&&i.meta.placeOfSupply!==suggestedPlace(previous||i)));
+ const place=override?i.meta.placeOfSupply:suggestedPlace(i);
+ return {...i,meta:{...i.meta,placeOfSupply:place,placeOfSupplyOverride:override,complianceReviewed:previous&&(previous.meta.placeOfSupply!==place||previous.type!==i.type||previous.buyer.state!==i.buyer.state||previous.seller.state!==i.seller.state||previous.shipping.sameAsBilling!==i.shipping.sameAsBilling||previous.shipping.address?.state!==i.shipping.address?.state||previous.items.map(x=>x.kind).join(',')!==i.items.map(x=>x.kind).join(','))?false:i.meta.complianceReviewed}};
+}
+function initial(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.invoice?.schemaVersion===2&&d.invoice.seller&&d.invoice.buyer&&d.invoice.meta&&d.invoice.export&&d.invoice.shipping&&Array.isArray(d.invoice.items))return {...d,invoice:syncPlace(d.invoice)};}catch{/* local draft is optional */}const invoice=newInvoice();try{const saved=JSON.parse(localStorage.getItem('orbitboard:gst-seller'));if(saved)invoice.seller={...invoice.seller,...saved,country:'IN',countryName:'India'};}catch{/* legacy seller is optional */}return {requestId:crypto.randomUUID(),invoice};}
 export function InvoiceWorkspace(){
  const [draft,setDraft]=useState(initial),invoice=draft.invoice,[session,setSession]=useState(null),[account,setAccount]=useState(null),[signIn,setSignIn]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState(''),[finalized,setFinalized]=useState(null),[query,setQuery]=useState(''),[profiles,setProfiles]=useState([]),[classification,setClassification]=useState(null);
  const [designOpen,setDesignOpen]=useState(false),[reviewed,setReviewed]=useState(false),[mobileView,setMobileView]=useState('edit'),[accountError,setAccountError]=useState('');
  const pdfDialog=useRef(null);
  const lock=useRef(false),editedTemplate=useRef(false),identity=useRef(null);
- const update=next=>{if(finalized){setMessage('Finalized particulars are immutable. Choose New invoice to edit a new draft.');return;}setDraft(d=>({...d,invoice:typeof next==='function'?next(d.invoice):next}));};
+ const update=next=>{if(finalized){setMessage('Finalized particulars are immutable. Choose New invoice to edit a new draft.');return;}setDraft(d=>({...d,invoice:syncPlace(typeof next==='function'?next(d.invoice):next,d.invoice)}));};
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(draft));}catch{/* quota does not affect finalization */}},[draft]);
  useEffect(()=>{
   if(!preview)return;
@@ -64,7 +76,7 @@ export function InvoiceWorkspace(){
  <button disabled={busy} onClick={()=>run(()=>showPreview())}>Preview PDF</button><button onClick={()=>{try{localStorage.setItem(KEY,JSON.stringify(draft));setMessage('Draft saved on this device.');}catch{setMessage('Device storage is full. Keep this tab open to preserve your draft.');}}}>Save draft</button>
  <button disabled={busy||Boolean(finalized)} className="invoice-primary" onClick={()=>{setReviewed(true);if(validation.errors.length){setMessage('Please complete the highlighted review section below before finalizing.');return;}if(!session){setSignIn(true);return;}run(async()=>{if(validation.errors.length)throw new Error(validation.errors.join('\n'));const row=await invoiceRequest({action:'finalize',requestId:draft.requestId,invoice});setFinalized(row.id);await refresh();const blob=await invoiceRequest(null,`?id=${row.id}&download=1`);directDownloadBlob(blob,`invoice-${invoice.meta.invoiceNumber}.pdf`);setMessage('Finalized and saved. Re-downloads do not use another invoice credit.');});}}>Finalize and download</button>
  {finalized&&<button disabled={busy} onClick={()=>run(async()=>{const blob=await invoiceRequest(null,`?id=${finalized}&download=1&template=${invoice.template}`);directDownloadBlob(blob,`invoice-${invoice.meta.invoiceNumber}.pdf`);})}>Download finalized invoice</button>}
- <button disabled={busy} onClick={()=>{const fresh=newInvoice();fresh.seller={...invoice.seller};const match=/(\d+)$/.exec(invoice.meta.invoiceNumber);if(match){const next=invoice.meta.invoiceNumber.slice(0,-match[1].length)+String(Number(match[1])+1).padStart(match[1].length,'0');if(next.length<=16)fresh.meta.invoiceNumber=next;}setDraft({requestId:crypto.randomUUID(),invoice:fresh});setFinalized(null);setPreview('');setReviewed(false);editedTemplate.current=false;setMessage('New local draft. Previous finalized invoices are preserved.');}}>New invoice</button>
+ <button disabled={busy} onClick={()=>{const fresh=newInvoice();fresh.seller={...invoice.seller};const match=/(\d+)$/.exec(invoice.meta.invoiceNumber);if(match){const next=invoice.meta.invoiceNumber.slice(0,-match[1].length)+String(Number(match[1])+1).padStart(match[1].length,'0');if(next.length<=16)fresh.meta.invoiceNumber=next;}setDraft({requestId:crypto.randomUUID(),invoice:syncPlace(fresh)});setFinalized(null);setPreview('');setReviewed(false);editedTemplate.current=false;setMessage('New local draft. Previous finalized invoices are preserved.');}}>New invoice</button>
  {!session&&<button onClick={()=>setSignIn(v=>!v)}>Sign in</button>}</div>
  {signIn&&!session&&<DownloadAccountForm onSignedIn={()=>setSignIn(false)}/>}
  {message&&<p role="alert" className="invoice-message">{message}</p>}
@@ -106,8 +118,13 @@ export function InvoiceWorkspace(){
  {invoice.type==='b2c'&&<><p>Buyer GSTIN prints as “GSTIN: NA”. A registered buyer requires B2B. Recipient/delivery details are required for taxable supplies of ₹50,000 or more, or when requested.</p>{check('meta','recipientRequestsDetails','Recipient requests address particulars')}</>}
  </div></details>
  <details className="invoice-disclosure" id="invoice-tax-details"><summary>Tax details <span className="invoice-edit-label">{invoice.meta.placeOfSupply||'Select place of supply'}</span></summary><div className="invoice-disclosure-body">
- {input('meta','placeOfSupply','Explicit place of supply (Indian state/UT or Outside India)')}
- <p>Choose place of supply under the applicable IGST rules. Seller/buyer addresses alone do not determine it. Special supplies and SEZ are unsupported.</p>
+ {invoice.type==='export'?<p>Place of supply: Outside India — confirm statutory export eligibility below.</p>:<>
+ <p>{invoice.meta.placeOfSupplyOverride?'Manually selected place of supply':suggestedPlace(invoice)?'Suggested from buyer state (ordinary domestic goods, same delivery address)':'Select place of supply after reviewing the applicable rules.'}</p>
+ {invoice.meta.placeOfSupply&&<p><strong>{invoice.meta.placeOfSupply}</strong>{invoice.seller.state&&' · '+(invoice.seller.state===invoice.meta.placeOfSupply?'CGST + '+(validation.secondTax||'SGST'):'IGST')}</p>}
+ {suggestedPlace(invoice)&&<label className="invoice-check"><input type="checkbox" checked={Boolean(invoice.meta.placeOfSupplyOverride)} onChange={e=>update(i=>({...i,meta:{...i.meta,placeOfSupplyOverride:e.target.checked,complianceReviewed:false}}))}/>Override suggested place of supply</label>}
+ {(!suggestedPlace(invoice)||invoice.meta.placeOfSupplyOverride)&&<label className="block text-xs">Place of supply<select aria-label="Explicit place of supply (Indian state/UT or Outside India)" className="orbit-control w-full" value={invoice.meta.placeOfSupply||''} onChange={e=>update(i=>({...i,meta:{...i.meta,placeOfSupply:e.target.value,placeOfSupplyOverride:true,complianceReviewed:false}}))}><option value="">Choose state / UT</option>{Object.keys(GST_STATE_CODES).sort().map(state=><option key={state} value={state}>{state}</option>)}</select></label>}
+ <p>Review the applicable IGST rules. Different delivery addresses, services and exceptional transactions require explicit review. Special supplies and SEZ are unsupported.</p>
+ </>}
  </div></details>
  {invoice.type==='export'&&<section><h3>Export particulars</h3><div className="invoice-grid">{select('export','kind','Export supply',[['goods','Goods'],['services','Services']])}{select('export','treatment','Export tax treatment',[['lut','LUT/bond without IGST'],['igst','Payment of IGST — only where legally eligible']])}<label>Invoice currency<select aria-label="Invoice currency" className="orbit-control" value={invoice.currency} onChange={e=>update(i=>({...i,currency:e.target.value}))}>{Object.keys(CURRENCIES).map(c=><option key={c}>{c}</option>)}</select></label></div>
  {check('export','eligibilityReviewed','I reviewed the statutory export conditions, including actual movement of goods or the service recipient, place of supply, receipt of consideration and establishment conditions. A foreign address is not enough.')}
