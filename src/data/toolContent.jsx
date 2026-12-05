@@ -148,20 +148,21 @@ export const TOOL_CONTENT = {
     ]
   },
   'weight-converter': {
-    article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Use the weight-to-price field for the same calculation."],
+    article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Select either the From or To unit as your price basis. The calculator multiplies the unrounded weight in that unit by the unit price."],
     title: "Weight Converter & Grams Calculator — KG, Grams & Price",
     h1: "Weight Converter & Grams Calculator",
-    metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the price of a weighed quantity using a price per kilogram.",
+    metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the total price of a weighed quantity using a rate per source or destination unit.",
     intro: 'Learn how to calculate grams and convert unit of weight values across the metric system including kilograms kg with our free weight converter.',
     keywords: 'how to calculate grams, convert from gram, metric system, conversion table, unit of weight, kilograms kg',
     how: [
       'Enter the weight numerical value in the input field.',
       'Select your starting unit of weight (e.g., grams, kilograms kg, ounces, pounds).',
-      'Choose the target metric system or imperial unit to view the conversion table result.'
+      'Choose the target metric system or imperial unit to view the conversion table result.',
+      'Optionally choose the From or To unit as the price basis and enter the unit price.'
     ],
-    faq: [["How do I calculate weight in grams and its price?","Multiply kilograms by 1,000 to get grams. To price a quantity, divide grams by 1,000 and multiply by the price per kilogram."],
+    faq: [["Can I calculate a price per pound instead of per kilogram?","Yes. Choose pounds as either the From or To unit, then select that unit as the price basis. Enter the price per pound to calculate the total in your chosen currency."],["How do I calculate weight in grams and its price?","Multiply kilograms by 1,000 to get grams. To price a quantity, divide grams by 1,000 and multiply by the price per kilogram."],
       ['How to calculate grams from kilograms kg?', 'To convert from gram to kilograms kg, divide the total number of grams by 1,000 (1 kg = 1,000 g). To calculate grams from kg, multiply kilograms by 1,000.'],
-      ['What is the standard unit of weight in the metric system?', 'In the metric system, the base unit of weight (or mass) is the gram (g), with kilograms kg serving as the SI base unit for heavier measurements.'],
+      ['What is the standard unit of weight in the metric system?', 'The kilogram (kg) is the SI base unit of mass. One kilogram equals 1,000 grams. Scientific weight is a force measured in newtons.'],
       ['Where can I use a weight conversion table?', 'A conversion table helps convert from gram to pounds, ounces, kilograms kg, and tonnes in science, cooking, shipping, and technical engineering.'],
       ['How do I convert pounds to kilograms accurately?', 'One pound is exactly 0.45359237 kilograms. To convert pounds to kg, multiply the pound value by 0.4536. For example, 150 pounds equals approximately 68.04 kilograms. The tool performs this calculation instantly using the standard fixed factor.'],
       ['What is the difference between mass and weight?', 'Mass is the amount of matter in an object, measured in grams or kilograms. Weight is the gravitational force acting on that mass, measured in newtons. In everyday usage, the terms are used interchangeably, but they are scientifically distinct.'],
