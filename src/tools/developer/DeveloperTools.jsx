@@ -248,18 +248,21 @@ export function decodeBase64Bytes(input) {
 
 export function Base64Tool() {
   const [input,setInput]=useState('Hello OrbitBoard'),[mode,setMode]=useState('encode');
-  const [file,setFile]=useState(null),[status,setStatus]=useState(''),[imageUrl,setImageUrl]=useState('');
+  const [file,setFile]=useState(null),[format,setFormat]=useState('raw'),[dragging,setDragging]=useState(false),[status,setStatus]=useState(''),[imageUrl,setImageUrl]=useState('');
   const picker=useRef(null),sequence=useRef(0);
   const [result,setResult]=useState(null),[error,setError]=useState('');
   function clear(){setResult(null);setError('');setStatus('');}
   function change(value){++sequence.current;setFile(null);setInput(value);clear();}
   async function load(event){
-    const selected=event.target.files?.[0];event.target.value='';if(!selected)return;
+    const selected=event.target.files?.[0];event.target.value='';await loadSelected(selected);
+  }
+  async function loadSelected(selected){
+    if(!selected)return;
     const version=++sequence.current;clear();
     if(selected.size>5*1024*1024){setStatus('Choose a file up to 5 MB.');return;}
     try{
       if(mode==='decode'){const value=await selected.text();if(version!==sequence.current)return;setInput(value.replace(/^\uFEFF/,''));setFile(null);}
-      else {setFile(selected);setInput('');}
+      else {setFile(selected);setInput('');setFormat('raw');}
       setStatus('Loaded locally: '+selected.name);
     }catch{if(version===sequence.current)setError('Unable to read file.');}
   }
@@ -275,30 +278,39 @@ export function Base64Tool() {
         const bytes=file?new Uint8Array(await file.arrayBuffer()):new TextEncoder().encode(input);
         if(version!==sequence.current)return;
         let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-        const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});
+        const text=btoa(binary);const mime=file&&/^[a-z0-9!#const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});^_.+-]+\/[a-z0-9!#const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});^_.+-]+$/i.test(file.type)?file.type:(file?'application/octet-stream':'text/plain');const previewBlob=file&&['image/png','image/jpeg','image/gif','image/webp','image/bmp','image/avif','image/x-icon','image/vnd.microsoft.icon'].includes(mime)?file:null;setResult({text,mime,previewBlob,originalName:file?.name,originalSize:bytes.length,filename:'orbitboard-base64.txt'});
       }
     }catch(e){if(version===sequence.current)setError(e.message||'Conversion failed.');}
   }
   useEffect(()=>{
-    if(!result?.blob||!result.type.startsWith('image/')){setImageUrl('');return;}
-    const url=URL.createObjectURL(result.blob);setImageUrl(url);return()=>URL.revokeObjectURL(url);
+    const source=result?.previewBlob||(result?.blob&&result.type.startsWith('image/')?result.blob:null);
+    if(!source){setImageUrl('');return;}
+    const url=URL.createObjectURL(source);setImageUrl(url);return()=>URL.revokeObjectURL(url);
   },[result]);
+  const renderedOutput=result?.mime?(format==='uri'?'data:'+result.mime+';base64,'+result.text:result.text):result?.text;
   return <div className="space-y-4">
     <div className="flex flex-wrap gap-2">
       <button type="button" aria-pressed={mode==='encode'} onClick={()=>{++sequence.current;setMode('encode');clear();}} className={'rounded-xl px-4 py-3 font-semibold border '+(mode==='encode'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Text / file to Base64</button>
       <button type="button" aria-pressed={mode==='decode'} onClick={()=>{++sequence.current;setMode('decode');setFile(null);clear();}} className={'rounded-xl px-4 py-3 font-semibold border '+(mode==='decode'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Base64 to text / file</button>
     </div>
     <input ref={picker} type="file" aria-label="Upload file" accept={mode==='decode'?'.txt,.base64,text/plain':undefined} onChange={load} className="hidden"/>
-    <button type="button" onClick={()=>picker.current?.click()} className="rounded-xl bg-accent-600 text-white px-5 py-3 font-semibold min-h-[44px]">Upload file</button>
-    <p role="status" className="text-sm">{status||'Choose a local file up to 5 MB or paste content below.'}</p>
+    <div onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);if(e.dataTransfer.files.length!==1){setStatus('Choose one file at a time.');return;}void loadSelected(e.dataTransfer.files[0]);}} className={'rounded-2xl border-2 border-dashed p-8 text-center space-y-3 '+(dragging?'border-blue-600 bg-blue-100 dark:bg-blue-950':'border-blue-300 bg-blue-50 dark:bg-blue-950/30')}>
+      <h3 className="text-lg font-bold">{mode==='encode'?'Convert any file to Base64':'Decode a Base64 file'}</h3>
+      <p className="text-sm">Drag and drop a file here or browse your device.</p>
+      <button type="button" onClick={()=>picker.current?.click()} className="rounded-xl bg-accent-600 text-white px-5 py-3 font-semibold min-h-[44px]">Browse files</button>
+      <p className="text-xs">{mode==='encode'?'Images · PDF · Word · Excel · Audio · Video · ZIP · Any binary or text file':'Base64 text files'} · One file up to 5 MB</p>
+      {file&&<p className="font-medium break-all">{file.name} · {file.size.toLocaleString()} bytes <button type="button" className="underline ml-2" onClick={()=>change('')}>Remove</button></p>}
+      <p role="status" className="text-sm">{status||'Processed locally in your browser.'}</p>
+    </div>
     <textarea aria-label="Base64 input" value={input} onChange={e=>change(e.target.value)} placeholder={mode==='decode'?'Paste Base64 data…':'Enter text to encode…'} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base"/>
     <button type="button" onClick={()=>convert(mode)} className="rounded-xl bg-accent-600 text-white px-5 py-3 font-semibold min-h-[44px]">{mode==='encode'?'Encode':'Decode'}</button>
     {error&&<p role="alert" className="text-red-600">{error}</p>}
     {result&&<section className="space-y-3" aria-label="Conversion result">
       {result.blob&&<p className="font-semibold">Detected: {result.type} · {result.bytes.length.toLocaleString()} bytes</p>}
-      {imageUrl&&<img src={imageUrl} alt="Decoded image preview" className="max-w-full max-h-96 object-contain rounded-xl border"/>}
-      {result.text!==null&&result.text!==undefined&&<textarea aria-label="Conversion output" readOnly value={result.text} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 font-mono text-base"/>}
-      {result.blob&&result.text===null?<div className="flex flex-wrap gap-2"><button type="button" onClick={()=>directDownloadBlob(result.blob,result.filename)} className="rounded-xl bg-accent-600 text-white px-4 py-3 font-semibold">Download .{result.ext}</button><ShareGeneratedFileButton blob={result.blob} filename={result.filename} onStatus={setStatus}/></div>:<ExportActions content={result.text} filename={result.filename}/>}
+      {imageUrl&&<img src={imageUrl} alt="Image preview" className="max-w-full max-h-96 object-contain rounded-xl border"/>}
+      {result.mime&&<><p className="text-sm break-all">Original: {result.originalName||"Text"} · {result.originalSize.toLocaleString()} bytes · {result.mime}</p><label className="block text-sm font-medium">Output format<select className="orbit-control block w-full mt-1" value={format} onChange={e=>setFormat(e.target.value)}><option value="raw">Raw Base64</option><option value="uri">Data URI (with MIME type)</option></select></label></>}
+      {renderedOutput!==null&&renderedOutput!==undefined&&<textarea aria-label="Conversion output" readOnly value={renderedOutput} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 font-mono text-base"/>}
+      {result.blob&&result.text===null?<div className="flex flex-wrap gap-2"><button type="button" onClick={()=>directDownloadBlob(result.blob,result.filename)} className="rounded-xl bg-accent-600 text-white px-4 py-3 font-semibold">Download .{result.ext}</button><ShareGeneratedFileButton blob={result.blob} filename={result.filename} onStatus={setStatus}/></div>:<ExportActions content={renderedOutput} filename={result.filename}/>}
     </section>}
   </div>;
 }
