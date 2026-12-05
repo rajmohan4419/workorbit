@@ -523,3 +523,68 @@ export function MarkdownToHtml() {
     </div>
   );
 }
+
+
+export function DelimiterTool() {
+  const [input,setInput]=useState('');
+  const [delimiter,setDelimiter]=useState("','");
+  const [mode,setMode]=useState('join');
+  const [trim,setTrim]=useState(true);
+  const [skipEmpty,setSkipEmpty]=useState(true);
+  const [unique,setUnique]=useState(false);
+  const [trailing,setTrailing]=useState(true);
+  const [prefix,setPrefix]=useState('');
+  const [suffix,setSuffix]=useState('');
+  const [copied,setCopied]=useState(false);
+  const separator=delimiter.replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/\\r/g,'\r');
+  let values=input ? (mode==='join'?input.split(/\r\n|\n|\r/):separator?input.split(separator):[]) : [];
+  if(mode==='split'&&trailing&&input.endsWith(separator)&&separator)values.pop();
+  if(trim)values=values.map(value=>value.trim());
+  if(skipEmpty)values=values.filter(value=>value!=='');
+  if(unique)values=[...new Set(values)];
+  const output=!separator||!values.length?'':mode==='join'?prefix+values.join(separator)+(trailing?separator:'')+suffix:values.join('\n');
+  const changeMode=next=>{setMode(next);setCopied(false);};
+  const copy=async()=>{try{await navigator.clipboard.writeText(output);setCopied(true);}catch{setCopied(false);}};
+  return <div className="space-y-5">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" aria-pressed={mode==='join'} onClick={()=>changeMode('join')} className={'rounded-xl border px-4 py-3 font-semibold '+(mode==='join'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Join lines</button>
+      <button type="button" aria-pressed={mode==='split'} onClick={()=>changeMode('split')} className={'rounded-xl border px-4 py-3 font-semibold '+(mode==='split'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Split delimited text</button>
+    </div>
+    <div className="grid lg:grid-cols-2 gap-5">
+      <div className="space-y-3">
+        <LocalTextFileInput accept=".txt,.csv,.tsv,.log,text/plain,text/csv" onLoad={value=>{setInput(value);setCopied(false);}}/>
+        <label className="block text-sm font-semibold">{mode==='join'?'Input — one value per line':'Input — delimited values'}
+          <textarea value={input} onChange={e=>{setInput(e.target.value);setCopied(false);}} placeholder={mode==='join'?'order1\norder2\norder3':"order1','order2','order3','"} className="block mt-2 w-full h-64 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-sm"/>
+        </label>
+      </div>
+      <div className="space-y-3">
+        <label className="block text-sm font-semibold">Delimiter
+          <input value={delimiter} onChange={e=>{setDelimiter(e.target.value);setCopied(false);}} className="orbit-control block w-full mt-2 font-mono" placeholder="Enter a delimiter"/>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {[["','","','"],[",","Comma"],[";","Semicolon"],["|","Pipe"],["\\t","Tab"],["\\n","Newline"]].map(([value,label])=><button type="button" key={value} onClick={()=>{setDelimiter(value);setCopied(false);}} className="rounded-lg border border-[var(--orbit-border)] px-3 py-2 text-sm">{label}</button>)}
+        </div>
+        {!separator&&<p role="alert" className="text-sm text-red-600">Enter a non-empty delimiter.</p>}
+        <div className="grid sm:grid-cols-2 gap-2 text-sm">
+          {[[trim,setTrim,'Trim whitespace'],[skipEmpty,setSkipEmpty,'Skip blank values'],[unique,setUnique,'Remove duplicates'],[trailing,setTrailing,mode==='join'?'Append trailing delimiter':'Ignore trailing delimiter']].map(([checked,setter,label])=><label key={label} className="flex items-center gap-2"><input type="checkbox" checked={checked} onChange={e=>{setter(e.target.checked);setCopied(false);}}/>{label}</label>)}
+        </div>
+        {mode==='join'&&<div className="grid grid-cols-2 gap-2">
+          <label className="text-sm">Output prefix<input className="orbit-control block w-full" value={prefix} onChange={e=>{setPrefix(e.target.value);setCopied(false);}}/></label>
+          <label className="text-sm">Output suffix<input className="orbit-control block w-full" value={suffix} onChange={e=>{setSuffix(e.target.value);setCopied(false);}}/></label>
+        </div>}
+        {mode==='join'&&<button type="button" onClick={()=>{setDelimiter("','");setPrefix("'");setSuffix("'");setTrailing(false);setCopied(false);}} className="rounded-lg border border-[var(--orbit-border)] px-3 py-2 text-sm font-semibold">Quoted list preset</button>}
+        <p className="text-xs text-stone-600 dark:text-stone-300">Literal delimiters, with \n and \t escape support. This does not parse quoted CSV or escape SQL values; use parameterized queries for untrusted data.</p>
+      </div>
+    </div>
+    <section className="space-y-3">
+      <div className="flex justify-between items-center"><h3 className="font-semibold">Output</h3><span className="text-sm">{values.length.toLocaleString()} values</span></div>
+      <textarea aria-label="Delimiter output" readOnly value={output} className="w-full h-48 rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 font-mono text-sm"/>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={!output} onClick={copy} className="rounded-xl bg-accent-600 text-white px-4 py-3 font-semibold disabled:opacity-50">{copied?'Copied!':'Copy result'}</button>
+        <button type="button" disabled={!output} onClick={()=>directDownloadBlob(new Blob([output],{type:'text/plain;charset=utf-8'}),'orbitboard-delimited.txt')} className="rounded-xl border border-[var(--orbit-border)] px-4 py-3 font-semibold disabled:opacity-50">Download .txt</button>
+        <button type="button" disabled={!output} onClick={()=>{setInput(output);setMode(mode==='join'?'split':'join');setCopied(false);}} className="rounded-xl border border-[var(--orbit-border)] px-4 py-3 font-semibold disabled:opacity-50">Use output as input</button>
+      </div>
+      <p className="text-xs">All values stay in your browser. No server upload.</p>
+    </section>
+  </div>;
+}
