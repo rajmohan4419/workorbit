@@ -568,22 +568,12 @@ main {
   line-height: 20px;
 }
 
-select.orbit-control {
-  padding-inline-end: 32px;
-}
-
 .orbit-control--leading-icon { padding-inline-start: 36px; }
-
-select.orbit-control--with-icon { padding-inline-end: 44px; }
 
 .orbit-control--dense {
   min-block-size: 36px;
   block-size: 36px;
   padding: 6px 8px;
-}
-
-select.orbit-control--dense {
-  padding-inline-end: 28px;
 }
 
 @media (max-width: 767px), (pointer: coarse) {
