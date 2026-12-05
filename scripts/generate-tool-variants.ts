@@ -22,6 +22,7 @@ export interface ToolVariant {
   slug: string;
   baseToolSlug: 'emi' | 'ctc-to-inhand';
   name: string;
+  title?: string;
   category: 'Finance' | 'Career';
   description: string;
   params: EmiParams | CtcParams;
@@ -45,7 +46,7 @@ function calculateEmi(principal: number, interestRateAnnual: number, tenureYears
   const n = tenureYears * 12;
   const emi = r > 0 ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
   const roundedEmi = Math.round(emi);
-  const totalRepayment = roundedEmi * n;
+  const totalRepayment = Math.round(emi * n);
   const totalInterest = totalRepayment - p;
   return {
     monthlyEmi: roundedEmi,
@@ -111,7 +112,7 @@ export function generateVariants(): ToolVariant[] {
       const calc = calculateEmi(amt.value, benchmarkRate, tenure.years);
       const slug = `emi-calculator-${amt.slugPart}-${tenure.slugPart}`;
       const name = `${amt.display} Loan EMI Calculator (${tenure.label})`;
-      const desc = `Calculate exact monthly EMI for ${amt.display} at ${benchmarkRate}% for ${tenure.years} years. Monthly EMI is ₹${formatINR(calc.monthlyEmi)}, total interest ₹${formatINR(calc.totalInterest)}.`;
+      const desc = `Calculate ${amt.display} loan EMI for ${tenure.years} years. At an illustrative ${benchmarkRate}% p.a., monthly EMI is ₹${formatINR(calc.monthlyEmi)} and total interest is about ₹${formatINR(calc.totalInterest)}.`;
       const intro = `For a loan principal of ${amt.display} at an interest rate of ${benchmarkRate}% per annum over a tenure of ${tenure.years} years (${calc.tenureMonths} months), your monthly EMI is ₹${formatINR(calc.monthlyEmi)}. Over the entire loan term, you will pay a total interest of ₹${formatINR(calc.totalInterest)}, bringing the cumulative repayment to ₹${formatINR(calc.totalRepayment)}.`;
 
       const faq: [string, string][] = [
@@ -137,6 +138,7 @@ export function generateVariants(): ToolVariant[] {
         slug,
         baseToolSlug: 'emi',
         name,
+        title: `${amt.display} Loan EMI for ${tenure.label} — ₹${formatINR(calc.monthlyEmi)}/mo @ ${benchmarkRate}% | OrbitBoard`,
         category: 'Finance',
         description: desc,
         params: {
@@ -146,7 +148,7 @@ export function generateVariants(): ToolVariant[] {
         },
         intro,
         faq,
-        canonicalUrl: 'https://orbitboard.in/tools/emi',
+        canonicalUrl: `https://orbitboard.in/tools/${slug}`,
         computed: {
           monthlyEmi: calc.monthlyEmi,
           totalInterest: calc.totalInterest,
