@@ -278,7 +278,7 @@ export function Base64Tool() {
         const bytes=file?new Uint8Array(await file.arrayBuffer()):new TextEncoder().encode(input);
         if(version!==sequence.current)return;
         let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-        const text=btoa(binary);const mime=file&&/^[a-z0-9!#const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});^_.+-]+\/[a-z0-9!#const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});^_.+-]+$/i.test(file.type)?file.type:(file?'application/octet-stream':'text/plain');const previewBlob=file&&['image/png','image/jpeg','image/gif','image/webp','image/bmp','image/avif','image/x-icon','image/vnd.microsoft.icon'].includes(mime)?file:null;setResult({text,mime,previewBlob,originalName:file?.name,originalSize:bytes.length,filename:'orbitboard-base64.txt'});
+        const text=btoa(binary);const mime=file&&/^[a-z0-9_.+!-]+\/[a-z0-9_.+!-]+$/i.test(file.type)?file.type:(file?'application/octet-stream':'text/plain');const previewBlob=file&&['image/png','image/jpeg','image/gif','image/webp','image/bmp','image/avif','image/x-icon','image/vnd.microsoft.icon'].includes(mime)?file:null;setResult({text,mime,previewBlob,originalName:file?.name,originalSize:bytes.length,filename:'orbitboard-base64.txt'});
       }
     }catch(e){if(version===sequence.current)setError(e.message||'Conversion failed.');}
   }
