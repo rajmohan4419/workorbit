@@ -152,17 +152,56 @@ export function ImageConverter({ format }) {
 }
 
 export function Percentage() {
-  const [value,setValue]=useState('100'),[pct,setPct]=useState('20'),[unit,setUnit]=useState('1'),[comparison,setComparison]=useState('');
-  const valid=value.trim()!==''&&pct.trim()!==''&&Number.isFinite(Number(value))&&Number.isFinite(Number(pct));
-  const base=Number(value)*Number(unit),amount=base*Number(pct)/100;
-  const other=Number(comparison)*Number(unit),hasComparison=comparison.trim()!==''&&Number.isFinite(other)&&valid;
-  const fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:6});
-  return <div className="grid lg:grid-cols-12 gap-6"><div className="lg:col-span-7 space-y-4">
-    <Field label="Base value" value={value} onChange={setValue}/>
-    <label className="block text-sm">Number unit<select className="orbit-control w-full border rounded-md" value={unit} onChange={e=>setUnit(e.target.value)}><option value="1">Number</option><option value="100000">Lakh</option><option value="10000000">Crore</option></select></label>
-    <Field label="Percentage (%)" value={pct} onChange={setPct}/>
-    <Field label="Comparison value (optional, same unit)" value={comparison} onChange={setComparison}/>
-  </div><div className="lg:col-span-5 space-y-3">{valid&&Number.isFinite(amount)&&<><Result label="Percentage amount" value={fmt(amount)} highlight/><Result label="Value after increase" value={fmt(base+amount)}/><Result label="Value after decrease / discount" value={fmt(base-amount)}/>{hasComparison&&base!==0&&<><Result label="Comparison as % of base (e.g. marks)" value={fmt(other/base*100)+'%'}/><Result label="Percentage change from base" value={fmt((other-base)/base*100)+'%'}/></>}{hasComparison&&base===0&&<p className="text-sm">Percentage comparison is undefined when the base is zero.</p>}</>}</div></div>;
+  const scenarios = [
+    {id:'amount',title:'Find a percentage of a number',hint:'GST, commission or a share of an amount',first:'Total amount',second:'Percentage (%)',example:['100000','18'],formula:'Amount × percentage ÷ 100'},
+    {id:'adjust',title:'Increase or decrease a value',hint:'Discounts, price increases or salary hikes',first:'Original amount',second:'Percentage (%)',example:['2000','25'],formula:'Original amount ± (original amount × percentage ÷ 100)'},
+    {id:'share',title:'Find what percentage one number is of another',hint:'Exam marks, targets or completion rates',first:'Total possible value',second:'Achieved value',example:['500','425'],formula:'Achieved value ÷ total possible value × 100'},
+    {id:'change',title:'Calculate percentage change',hint:'Compare old and new salary, revenue or prices',first:'Original value (before)',second:'New value (after)',example:['50000','60000'],formula:'(New value − original value) ÷ original value × 100'}
+  ];
+  const [mode,setMode]=useState('amount'),[value,setValue]=useState('100000'),[second,setSecond]=useState('18'),[unit,setUnit]=useState('1');
+  const scenario=scenarios.find(s=>s.id===mode);
+  const percentInput=mode==='amount'||mode==='adjust';
+  const base=Number(value)*Number(unit),other=Number(second)*(percentInput?1:Number(unit));
+  const valid=value.trim()!==''&&second.trim()!==''&&Number.isFinite(base)&&Number.isFinite(other);
+  const amount=base*(other/100);
+  const ratio=base!==0?other/base*100:NaN;
+  const change=base!==0?(other-base)/base*100:NaN;
+  const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:6}):'Undefined';
+  const choose=s=>{setMode(s.id);setValue(s.example[0]);setSecond(s.example[1]);setUnit('1');};
+  const loadExample=()=>choose(scenario);
+  const unitName=unit==='100000'?'lakh':unit==='10000000'?'crore':'number';
+  return <div className="space-y-6">
+    <section aria-label="Choose calculation type" className="space-y-3">
+      <h3 className="font-semibold">What would you like to calculate?</h3>
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {scenarios.map(s=><button key={s.id} type="button" aria-pressed={mode===s.id} onClick={()=>choose(s)} className={`text-left rounded-xl border p-4 min-h-24 transition-colors ${mode===s.id?'border-accent-500 bg-accent-50 dark:bg-accent-950/40':'border-[var(--orbit-border)] hover:border-accent-400'}`}><strong className="block text-sm">{s.title}</strong><span className="block mt-2 text-xs leading-5 text-stone-600 dark:text-stone-300">{s.hint}</span></button>)}
+      </div>
+    </section>
+    <div className="grid lg:grid-cols-12 gap-6">
+      <section className="lg:col-span-7 space-y-4">
+        <Field label={scenario.first} value={value} onChange={setValue}/>
+        <p className="text-xs text-stone-500 dark:text-stone-400">{mode==='share'?'Enter the maximum possible amount, marks or target.':mode==='change'?'Enter the earlier amount before the change.':'Enter the amount you want to calculate a percentage of.'}</p>
+        <SelectField label="Number unit" value={unit} onChange={setUnit}><option value="1">Number</option><option value="100000">Lakh (1,00,000)</option><option value="10000000">Crore (1,00,00,000)</option></SelectField>
+        <p className="text-xs text-stone-500 dark:text-stone-400">{percentInput?'The unit applies only to the amount, not the percentage.':'Both values use the selected unit. Convert both to the same unit first.'} {unit!=='1'&&'Selected unit: '+unitName+'.'}</p>
+        <Field label={scenario.second} value={second} onChange={setSecond}/>
+        <p className="text-xs text-stone-500 dark:text-stone-400">{percentInput?'Enter 18 for 18%, not 0.18.':mode==='share'?'Enter the actual amount achieved, such as marks scored.':'Enter the new amount after the increase or decrease.'}</p>
+        <button type="button" onClick={loadExample} className="rounded-lg border border-[var(--orbit-border)] px-4 py-2 min-h-11 text-sm font-semibold">Try an example</button>
+      </section>
+      <section className="lg:col-span-5 space-y-3" aria-label="Calculation results">
+        <h3 className="font-semibold">Your result</h3>
+        {!valid?<p role="status" className="text-sm">Enter two valid numbers to calculate.</p>:!percentInput&&base===0?<p role="status" className="text-sm">A percentage comparison cannot be calculated with a zero starting value.</p>:<>
+          {percentInput?<><Result label="Percentage amount" value={fmt(amount)} highlight/>{mode==='adjust'&&<><Result label="Value after increase" value={fmt(base+amount)}/><Result label="Value after decrease / discount" value={fmt(base-amount)}/></>}</>:mode==='share'?<Result label="Achieved percentage" value={fmt(ratio)+'%'} highlight/>:<><Result label="Percentage change" value={fmt(change)+'%'} highlight/><Result label="Difference (new − original)" value={fmt(other-base)}/></>}
+          <div className="rounded-xl border border-[var(--orbit-border)] p-4 space-y-2"><h4 className="text-sm font-semibold">How we calculated this</h4><p className="text-sm">{scenario.formula}</p><p className="text-sm break-words">{percentInput?fmt(base)+' × '+fmt(other)+' ÷ 100 = '+fmt(amount):mode==='share'?fmt(other)+' ÷ '+fmt(base)+' × 100 = '+fmt(ratio)+'%':'('+fmt(other)+' − '+fmt(base)+') ÷ '+fmt(base)+' × 100 = '+fmt(change)+'%'}</p></div>
+        </>}
+      </section>
+    </div>
+    <section className="border-t border-[var(--orbit-border)] pt-4 space-y-3">
+      <h3 className="font-semibold">Common examples</h3>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {['18% of 1 lakh = 18,000','25% discount on 2,000 = 1,500','425 out of 500 marks = 85%','50,000 to 60,000 = 20% increase'].map((example,i)=><button type="button" key={example} onClick={()=>choose(scenarios[i])} className="rounded-xl border border-[var(--orbit-border)] p-3 text-left text-sm hover:border-accent-500"><strong className="block">{example}</strong><span className="block mt-1 text-xs text-stone-500">Use this example</span></button>)}
+      </div>
+    </section>
+  </div>;
 }
 
 export function ImageResizer() {
