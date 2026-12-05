@@ -9,7 +9,7 @@ const groups = [
   { label:'All tools', icon:LayoutGrid, category:'All', slugs:['experience','image-compressor','emi','percentage','pdf-merge','json-formatter'] },
   { label:'File tools', icon:Files, category:'Files', slugs:['image-compressor','image-resizer','gif-maker','video-to-gif','pdf-merge','pdf-compressor','image-to-pdf','pdf-to-jpg'] },
   { label:'Developer', icon:Code2, category:'Developer', slugs:['json-formatter','diff-checker','html-viewer','base64','jwt-decoder','uuid-generator','password-generator','unix-timestamp'] },
-  { label:'Calculators', icon:Calculator, category:'Calculators', slugs:['emi','percentage','experience','weight-converter','income-tax-india','fd-maturity-calculator','ctc-to-inhand','gst'] },
+  { label:'Calculators', icon:Calculator, category:'Calculators', slugs:['emi','percentage','experience','area-converter','weight-converter','income-tax-india','fd-maturity-calculator','ctc-to-inhand','gst'] },
   { label:'Business', icon:BriefcaseBusiness, category:'Business', slugs:['gst-invoice-generator','hsn-sac-search','bank-reconciliation','excel-engine','invoice-aging-report','saas-pricing-calculator'] },
 ];
 const catalogueUrl = group => group.category === 'All' ? '/tools' : '/tools?category='+group.category;
