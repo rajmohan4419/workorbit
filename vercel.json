@@ -97,7 +97,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self' https://acscdn.com; script-src-elem 'self' https://acscdn.com; style-src 'unsafe-inline'; img-src data: https://acscdn.com https://rapidadexchange.com; connect-src https://acscdn.com https://rapidadexchange.com; frame-src https://acscdn.com https://rapidadexchange.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors https://orbitboard.in; sandbox allow-scripts allow-same-origin;"
+          "value": "default-src 'none'; script-src 'self' https://acscdn.com; script-src-elem 'self' https://acscdn.com; style-src 'unsafe-inline'; img-src data: https://acscdn.com https://rapidadexchange.com; connect-src https://acscdn.com https://rapidadexchange.com https://usrpubtrck.com/ut/hb.php; frame-src https://acscdn.com https://rapidadexchange.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors https://orbitboard.in; sandbox allow-scripts allow-same-origin;"
         },
         {
           "key": "Strict-Transport-Security",
