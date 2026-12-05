@@ -37,6 +37,7 @@ export const TOOLS = [
   { slug: "xlsx-to-csv", name: "XLSX to CSV Converter", description: "Convert an Excel workbook into CSV data directly in your browser.", category: "Everyday", icon: "CSV", status: "live" },
   { slug: "txt-to-pdf", name: "TXT to PDF Converter", description: "Convert plain text files or pasted text into a simple PDF locally.", category: "Everyday", icon: "TXT", status: "live" },
   { slug: "pdf-to-text", name: "PDF to Text Converter", description: "Extract selectable text from PDF pages in your browser.", category: "Everyday", icon: "PDF", status: "live" },
+  { slug: "delimiter-tool", name: "Delimiter Parser & Joiner", description: "Join order IDs or text lines with custom delimiters, split delimited text, remove duplicates and copy or download results locally.", category: "Developer", icon: "TXT", status: "live" },
   { slug: "diff-checker", name: "Text Diff Checker", description: "Compare two text versions line by line and identify changes locally.", category: "Developer", icon: "DIFF", status: "live" },
   { slug: "image-compressor", name: "Image Compressor", description: "Reduce image file size locally while choosing output quality and format.", category: "Everyday", icon: "IMG", status: "live" },
   { slug: "video-to-gif", name: "Video to GIF Maker", description: "Turn MP4, WebM or MOV video clips into animated GIFs locally in your browser.", category: "Everyday", icon: "GIF", status: "live" },
