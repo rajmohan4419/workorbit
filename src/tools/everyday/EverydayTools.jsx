@@ -6,7 +6,7 @@ import { Field, Result, SelectField } from '../../components/tools/ToolFields';
 import { FileUploadWithDrive } from '../../components/tools/FileUploadWithDrive';
 import { num, downloadBlob } from '../../lib/toolFormat';
 import { csvToXlsx, jsonToXlsx, xlsxToCsv } from '../../engines/spreadsheet';
-import { ExportActions } from '../developer/DeveloperTools';
+import { ExportActions, LocalTextFileInput } from '../developer/DeveloperTools';
 
 export function Converter({ type }) {
   const configs = {
@@ -275,6 +275,7 @@ export function SvgToPng() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".svg,.txt,image/svg+xml,text/plain" onLoad={setInput} label="Upload SVG file"/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-48 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <Field label="Scale" value={scale} onChange={setScale} />
       <button onClick={convert} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px]">Convert to PNG</button>
@@ -374,14 +375,14 @@ export function SpreadsheetFileTool({ type }) {
   const isJson = type === 'json-to-xlsx', isCsv = type === 'csv-to-xlsx';
 
   const convert = async () => {
-    if (!file && !text.trim()) { setStatus(isJson ? 'Paste a JSON array first.' : 'Paste CSV or choose a file first.'); return false; }
+    if (!file && !text.trim()) { setStatus(isJson ? 'Upload JSON or paste a JSON array first.' : 'Paste CSV or choose a file first.'); return false; }
     setBusy(true); setStatus('Converting locally…');
     try {
       if (type === 'xlsx-to-csv') {
         const csv = await xlsxToCsv(file); setText(csv); setStatus('CSV generated locally.'); return;
       }
-      const input = isCsv && file ? await file.text() : text;
-      const bytes = isJson ? jsonToXlsx(text) : await csvToXlsx(input);
+      const input = file ? await file.text() : text;
+      const bytes = isJson ? jsonToXlsx(input.replace(/^\uFEFF/,'')) : await csvToXlsx(input);
       const finalSlug = isCsv ? 'csv-to-excel' : 'json-to-excel';
       const filename = `orbitboard-${finalSlug}.xlsx`;
       downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), filename, finalSlug);
@@ -402,6 +403,7 @@ export function SpreadsheetFileTool({ type }) {
         />
       ) : (
         <>
+          {isJson && <LocalTextFileInput accept=".json,.txt,application/json,text/plain" disabled={busy||feedback.busy} onLoad={value=>{setFile(null);setText(value);setStatus('');}} label="Upload JSON file"/>}
           {isCsv && (
             <FileUploadWithDrive
               label="CSV File"
@@ -411,7 +413,7 @@ export function SpreadsheetFileTool({ type }) {
               onClear={() => { setFile(null); setText(''); setStatus('') }}
             />
           )}
-          <textarea value={text} onChange={e => { setText(e.target.value); if (isCsv) setFile(null) }} placeholder={isJson ? 'Paste a JSON array of objects…' : 'Paste CSV data or choose a file…'} className="w-full h-64 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
+          <textarea value={text} onChange={e => { setText(e.target.value); if (isCsv) setFile(null) }} placeholder={isJson ? 'Upload JSON or paste an array of objects…' : 'Paste CSV data or choose a file…'} className="w-full h-64 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
         </>
       )}
       <button disabled={busy || feedback.busy} onClick={() => feedback.run(convert, type === 'xlsx-to-csv' ? 'csv' : 'xlsx')} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px] disabled:opacity-50">
@@ -434,6 +436,7 @@ export function CsvToJson() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".csv,.txt,text/csv,text/plain" onLoad={value=>{setInput(value);setOutput('');setError('');}} label="Upload CSV file"/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-52 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <button onClick={convert} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px]">Convert to JSON</button>
       {error && <p className="text-sm text-red-400">{error}</p>}
