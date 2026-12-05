@@ -10,7 +10,10 @@ import { createServer } from 'vite';
 const SITE = 'https://orbitboard.in';
 const DIST = path.resolve('dist');
 const PUBLIC = path.resolve('public');
-const SITEMAP_LASTMOD = '2026-10-31';
+// Dates represent known editorial updates, not deployment timestamps.
+const UPDATED_TOOLS = new Set(["experience","diff-checker","weight-converter","gif-maker","image-resizer","image-compressor","pf-and-esi-calculator","bank-reconciliation","notice-period","html-viewer","income-tax-india","fd-maturity-calculator","percentage","pdf-merge","video-to-gif","emi","hsn-sac-search","gratuity-calculator"]);
+const UPDATED_ON = '2026-12-05';
+const lastmodTag = (date) => date ? `    <lastmod>${date}</lastmod>\n` : '';
 
 const esc = (s = '') =>
   String(s)
@@ -131,8 +134,9 @@ const STATIC_ROUTES = [
 
 function headForTool(tool, content) {
   const url = `${SITE}/tools/${tool.slug}`;
-  const title = content?.title || `${tool.name} (Free Online Tool) | OrbitBoard`;
-  const description = content?.metaDescription || tool.description;
+  const baseTitle = content?.title || `${tool.name} (Free Online Tool)`;
+  const title = baseTitle.includes('OrbitBoard') ? baseTitle : `${baseTitle} | OrbitBoard`;
+  const description = content?.metaDescription || content?.intro || tool.description;
   const keywords = content?.keywords || `${tool.name}, free online tool`;
   const faq = content?.faq || [];
 
@@ -311,7 +315,7 @@ function applyHead(template, h) {
 function rootWithContent(template, noscript, extra = '') {
   const body = noscript.replace(/^<noscript>/, '').replace(/<\/noscript>$/, '');
   const visible = body.replace('</main>', extra + '</main>');
-  return template.replace('<div id="root"></div>', () => '<div id="root"><div class="mx-auto max-w-4xl px-5 py-8 space-y-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_a]:underline">' + visible + '</div></div>' + noscript.replace('<main>','<main hidden aria-hidden="true">'));
+  return template.replace('<div id="root"></div>', () => '<div id="root"><div class="mx-auto max-w-4xl px-5 py-8 space-y-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_a]:underline">' + visible + '</div></div>' + '<noscript><p>Enable JavaScript to use the interactive workspace.</p></noscript>');
 }
 function emiLinks(variants, current) {
   return '<nav aria-label="Popular loan amounts and tenures"><h2>Popular loan amounts &amp; tenures</h2><ul><li><a href="/tools/emi">Main EMI calculator</a></li>' + variants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==current).map(v=>'<li><a href="/tools/'+esc(v.slug)+'">'+esc(v.name)+'</a></li>').join('')+'</ul></nav>';
@@ -345,16 +349,16 @@ function generateSitemapXml(staticRoutes, liveTools, variants) {
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
   for (const r of staticRoutes) {
-    xml += `  <url>\n    <loc>${r.canonicalUrl}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${r.canonicalUrl}</loc>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
   }
 
   for (const tool of liveTools) {
-    xml += `  <url>\n    <loc>${SITE}/tools/${tool.slug}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${SITE}/tools/${tool.slug}</loc>\n${lastmodTag(UPDATED_TOOLS.has(tool.slug) ? UPDATED_ON : null)}    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
   }
 
   for (const v of variants) {
     if (v.canonicalUrl !== `${SITE}/tools/${v.slug}`) continue;
-    xml += `  <url>\n    <loc>${SITE}/tools/${v.slug}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${SITE}/tools/${v.slug}</loc>\n${lastmodTag(v.baseToolSlug === 'emi' ? UPDATED_ON : null)}    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
   }
 
   xml += `</urlset>\n`;
@@ -486,8 +490,8 @@ async function main() {
     await writeFile(path.join(DIST, 'sitemap.xml'), sitemapXml, 'utf8');
     console.log(
       `Generated sitemap.xml with ${
-        STATIC_ROUTES.length + LISTED_TOOLS.length + variants.length
-      } URLs (lastmod: ${SITEMAP_LASTMOD}) to public/ and dist/`
+        STATIC_ROUTES.length + LISTED_TOOLS.length + variants.filter(v=>v.canonicalUrl===`${SITE}/tools/${v.slug}`).length
+      } canonical URLs to public/ and dist/`
     );
   } finally {
     await server.close();
