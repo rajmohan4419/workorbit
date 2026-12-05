@@ -1,5 +1,5 @@
 {
-  "name": "orbitboard-staging",
+  "name": "workorbit",
   "main": "cloudflare/staging-worker.js",
   "compatibility_date": "2026-12-05",
   "compatibility_flags": [
@@ -11,5 +11,8 @@
     "binding": "ASSETS",
     "run_worker_first": true,
     "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://tvgatwhydoseekkosgkb.supabase.co"
   }
 }
