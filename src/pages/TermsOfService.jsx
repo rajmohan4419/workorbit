@@ -29,7 +29,7 @@ export default function TermsOfService() {
               Terms of Service
             </h1>
             <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
-              Last updated: October 2026 • Please read these terms carefully before using OrbitBoard.
+              Last updated: December 2026 • Please read these terms carefully before using OrbitBoard.
             </p>
           </div>
         </div>
@@ -87,6 +87,13 @@ export default function TermsOfService() {
             <p className="text-sm text-stone-600 dark:text-stone-300 leading-7">
               These terms shall be governed by and construed in accordance with the laws of India. Any questions regarding these terms should be directed to <a href="mailto:support@orbitboard.in" className="text-accent-600 font-semibold underline">support@orbitboard.in</a>.
             </p>
+          </section>
+          <section id="widgets" className="space-y-4 border-t border-[var(--orbit-border)] pt-8">
+            <h2 className="text-xl font-bold">6. Embeddable widgets — limited licence and acceptable use</h2>
+            <p className="text-sm leading-7">Subject to these terms, OrbitBoard grants you a limited, non-exclusive, revocable, non-transferable licence to display its designated widgets using the official embed code on lawful websites you own or are authorised to manage. Commercial use on those websites is permitted under the applicable widget plan. All rights in the widget software, branding and service are reserved to their respective owners.</p>
+            <p className="text-sm leading-7">You must retain visible OrbitBoard attribution and the terms link unless expressly authorised in writing or under a paid plan. You must not copy, mirror, rehost, redistribute, sublicense, resell or offer the widget software or embed service as your own product; nor modify the embed to hide attribution, circumvent access controls or usage limits, or falsely imply endorsement. Sharing the official public tool link and lawful use of individual calculation results are permitted.</p>
+            <p className="text-sm leading-7">Do not use widgets for unlawful, fraudulent, deceptive, discriminatory or abusive activities, malware delivery, misleading financial claims, unauthorised collection of personal data, automated traffic inflation, or interference with OrbitBoard's infrastructure. Website operators are responsible for their own content, privacy notices, permissions and applicable legal obligations.</p>
+            <p className="text-sm leading-7">Widgets are informational estimates, not professional advice or guaranteed outcomes. Do not rely on them as the sole basis for safety-critical, financial, tax or legal decisions. OrbitBoard may restrict or revoke access for misuse, security risks or breach of these terms, subject to applicable law. For licensing or abuse reports, contact <a href="mailto:support@orbitboard.in" className="underline">support@orbitboard.in</a>.</p>
           </section>
         </main>
       </div>

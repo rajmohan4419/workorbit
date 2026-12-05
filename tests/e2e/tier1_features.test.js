@@ -355,7 +355,7 @@ describe('Tier 1: Feature Coverage (F1 to F18)', () => {
   // =========================================================================
   describe('F7: Content Security Policy in vercel.json', () => {
     const vercel = readProjectJson('vercel.json');
-    const cspHeader = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$).*)")?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
+    const cspHeader = vercel?.headers?.find(h => h.source === "/((?!ad-frame(?:\\.html)?$|widgets(?:/|$)).*)")?.headers?.find(k => k.key === 'Content-Security-Policy')?.value || '';
 
     it('T1.F7.1: vercel.json exists and defines Content-Security-Policy header', () => {
       expect(vercel).toBeDefined();
