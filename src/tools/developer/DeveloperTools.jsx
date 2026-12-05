@@ -8,6 +8,7 @@ import { num } from '../../lib/toolFormat';
 export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   const feedback = useExportFeedback('document');
   const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
   const copy = async () => { try { await navigator.clipboard.writeText(content); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { void 0; } };
   const download = () => {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -15,14 +16,17 @@ export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
-      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 min-h-[44px]">
+    <div className="min-w-0 space-y-2 pt-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={copy} className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 px-4 py-2.5 text-sm font-semibold hover:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500 h-11 min-h-[44px]">
         {copied ? 'Copied!' : 'Copy result'}
       </button>
-      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 min-h-[44px]">
+      <button type="button" disabled={feedback.busy} onClick={() => feedback.run(download, 'txt', 'Download started.')} className="rounded-xl bg-accent-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-300 h-11 min-h-[44px]">
         Export .txt
       </button>
-      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} />}
+      {content && <ShareGeneratedFileButton blob={new Blob([content], { type: 'text/plain' })} filename={filename} disabled={feedback.busy} onStatus={setShareStatus} />}
+    </div>
+    <p role="status" className="text-xs text-stone-600 dark:text-stone-300 break-words">{shareStatus}</p>
     </div>
   );
 }
@@ -37,13 +41,11 @@ export function PasswordGenerator() {
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState('');
 
-  const poolSize = (useUpper ? (excludeAmbiguous ? 24 : 26) : 0) +
-                   (useLower ? (excludeAmbiguous ? 24 : 26) : 0) +
-                   (useNumbers ? (excludeAmbiguous ? 8 : 10) : 0) +
-                   (useSymbols ? 26 : 0);
-
-  const entropy = password && poolSize > 0 ? Math.round(length * Math.log2(poolSize)) : 0;
-  const strength = entropy < 40 ? 'Weak' : entropy < 65 ? 'Moderate' : entropy < 90 ? 'Strong' : 'Very Strong';
+  const [generatedEntropy, setGeneratedEntropy] = useState(0);
+  const entropy = password ? generatedEntropy : 0;
+  const strength = !password ? 'Not generated' : entropy < 40 ? 'Weak' : entropy < 65 ? 'Moderate' : entropy < 90 ? 'Strong' : 'Very Strong';
+  const level = !password ? 0 : entropy < 40 ? 1 : entropy < 65 ? 2 : entropy < 90 ? 3 : 4;
+  const strengthColors = ['bg-red-500', 'bg-amber-500', 'bg-lime-600', 'bg-emerald-600'];
 
   const generate = () => {
     let chars = '';
@@ -51,14 +53,17 @@ export function PasswordGenerator() {
     if (useLower) chars += excludeAmbiguous ? 'abcdefghijkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz';
     if (useNumbers) chars += excludeAmbiguous ? '23456789' : '0123456789';
     if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-    if (!chars) { setPassword(''); return; }
-    const array = new Uint32Array(length);
-    crypto.getRandomValues(array);
+    if (!chars) { setPassword(''); setGeneratedEntropy(0); return; }
+    const limit = Math.floor(2 ** 32 / chars.length) * chars.length;
+    const sample = new Uint32Array(1);
     let res = '';
-    for (let i = 0; i < length; i++) {
-      res += chars[array[i] % chars.length];
+    while (res.length < length) {
+      crypto.getRandomValues(sample);
+      if (sample[0] < limit) res += chars[sample[0] % chars.length];
     }
     setPassword(res);
+    setGeneratedEntropy(Math.round(length * Math.log2(chars.length)));
+    setCopied(false);
   };
 
   const copyToClipboard = async () => {
@@ -149,7 +154,16 @@ export function PasswordGenerator() {
 
         <div className="space-y-3">
           <Result label="Entropy Score" value={`${entropy} bits`} highlight />
-          <Result label="Password Strength" value={strength} highlight={strength === 'Very Strong' || strength === 'Strong'} />
+          <section className="rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium text-stone-600 dark:text-stone-300">Password Strength</span>
+              <strong aria-live="polite">{strength}</strong>
+            </div>
+            <div role="meter" aria-label="Estimated password strength" aria-valuemin={0} aria-valuemax={4} aria-valuenow={level} aria-valuetext={strength} className="grid grid-cols-4 gap-1.5">
+              {strengthColors.map((_, index) => <span key={index} aria-hidden="true" className={`h-2.5 rounded-full transition-colors ${index < level ? strengthColors[level - 1] : 'bg-stone-200 dark:bg-stone-700'}`} />)}
+            </div>
+            <p className="text-xs text-stone-500 dark:text-stone-400">Estimated entropy of the generated password. Regenerate after changing settings.</p>
+          </section>
         </div>
       </div>
     </div>
