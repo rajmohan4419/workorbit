@@ -14,5 +14,14 @@
   },
   "vars": {
     "SUPABASE_URL": "https://tvgatwhydoseekkosgkb.supabase.co"
-  }
+  },
+  "rules": [
+    {
+      "type": "Data",
+      "globs": [
+        "**/*.woff"
+      ],
+      "fallthrough": true
+    }
+  ]
 }
