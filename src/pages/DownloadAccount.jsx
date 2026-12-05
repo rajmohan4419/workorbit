@@ -16,7 +16,7 @@ export default function DownloadAccount() {
     if (!session?.access_token) return;
     const controller = new AbortController();
     fetch('/api/downloads', { headers: { Authorization: `Bearer ${session.access_token}` }, signal: controller.signal })
-      .then(async response => { if (!response.ok) throw new Error('Download usage is temporarily unavailable.'); const body = await response.json(); if (!body.pdf) throw new Error('Download balance is temporarily unavailable.'); return body; })
+      .then(async response => { if (!response.ok) throw new Error('Download usage is temporarily unavailable.'); const body = await response.json().catch(() => null); if (!body?.pdf) throw new Error('Download balance is temporarily unavailable.'); return body; })
       .then(data => { if (!controller.signal.aborted) { setUsage({ owner: session.user.id, ...data }); setError(''); } })
       .catch(err => { if (!controller.signal.aborted) setError(err.message); });
     return () => controller.abort();

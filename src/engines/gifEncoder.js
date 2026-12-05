@@ -1,3 +1,5 @@
+import { drawGifFrame } from '../tools/everyday/gifLayout.js';
+
 /**
  * Pure client-side GIF89a encoder with median-cut color quantization and LZW compression.
  * Zero external dependencies. Works directly in all modern browsers.
@@ -212,7 +214,7 @@ export function createGif(width, height, frames, delayMs = 200, repeat = 0) {
 /**
  * Encode an animated GIF from a sequence of HTML5 Image elements or Canvas elements.
  */
-export async function encodeGifFromImages(images, { width = 480, height = 360, delayMs = 300, onProgress }) {
+export async function encodeGifFromImages(images, { width = 480, height = 360, delayMs = 300, mode = 'fit', onProgress }) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -222,13 +224,7 @@ export async function encodeGifFromImages(images, { width = 480, height = 360, d
 
   for (let i = 0; i < images.length; i++) {
     const img = images[i];
-    ctx.clearRect(0, 0, width, height);
-
-    // Maintain aspect ratio with black/transparent letterboxing or centered cover
-    const scale = Math.min(width / img.width, height / img.height);
-    const x = (width - img.width * scale) / 2;
-    const y = (height - img.height * scale) / 2;
-    ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+    drawGifFrame(ctx, img, {width,height,mode});
 
     const imgData = ctx.getImageData(0, 0, width, height);
     const { palette, indices } = quantizeRgba(imgData.data, 256);

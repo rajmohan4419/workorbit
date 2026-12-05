@@ -111,7 +111,7 @@ describe('HtmlViewer component & previewDocument sanitizer', () => {
       expect(clearBtn).toBeDefined();
       expect(clearBtn.disabled).toBe(true);
 
-      expect(container.textContent).toContain('Enter HTML or load the example to see a preview.');
+      expect(container.textContent).toContain('Upload a file, enter HTML or load the example to see a preview.');
       expect(container.querySelector('iframe')).toBeNull();
     });
 
@@ -188,7 +188,7 @@ describe('HtmlViewer component & previewDocument sanitizer', () => {
       expect(textarea.value).toBe('');
       expect(clearBtn.disabled).toBe(true);
       expect(container.querySelector('iframe')).toBeNull();
-      expect(container.textContent).toContain('Enter HTML or load the example to see a preview.');
+      expect(container.textContent).toContain('Upload a file, enter HTML or load the example to see a preview.');
     });
   });
 });
