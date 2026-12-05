@@ -657,12 +657,11 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite', () => {
       expect(html).toContain('href="/tools"');
     });
 
-    it('T5.4.3: vercel.json rewrites exclude /api/ and route unknown paths to SPA fallback', () => {
+    it('T5.4.3: vercel.json limits SPA fallback to account and leaves unknown routes to native 404', () => {
       const vercel = readProjectJson('vercel.json');
       expect(vercel.rewrites).toBeDefined();
-      const apiExclusion = vercel.rewrites.find((r) => r.source.includes('(?!api/)'));
-      expect(apiExclusion).toBeDefined();
-      expect(apiExclusion.destination).toBe('/index.html');
+      expect(vercel.rewrites.filter(r=>r.destination==='/index.html').map(r=>r.source)).toEqual(['/account']);
+      expect(vercel.rewrites.some(r=>r.source.includes('(?!api/)'))).toBe(false);
     });
 
     it('T5.4.4: vercel.json CSP contains no unsafe-eval and script-src includes exact Consent Mode SHA-256 hash', () => {
