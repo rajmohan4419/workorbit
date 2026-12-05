@@ -98,6 +98,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'notice-period': {
+    article: ["Enter the relevant notice dates and duration. Use the calculator to estimate dates, then confirm the actual last working day with HR because weekends, policy and contractual rules may change the result."],
     title: 'Notice Period Calculator | Month Notice Period & Employment Contracts',
     h1: 'Notice Period Calculator - Month Notice Period & UK Employment Contracts',
     metaDescription: 'Calculate your last working day with our notice period calculator. Check written notice, 30 days, 90 days, week notice, month notice period, and UK employment contracts.',
@@ -108,7 +109,7 @@ export const TOOL_CONTENT = {
       'Enter your notice period in days or weeks (e.g. 30 days, 90 days, 1 week notice, 1 month notice period).',
       'Check the calculated last working day, calendar days, or working day result and confirm with your contract.'
     ],
-    faq: [
+    faq: [["How should I use a notice period calculator for resignation?","Enter your resignation date and applicable notice duration. Treat the calculated end date as an estimate until your employer confirms the contractual last working day."],
       ['What is the statutory minimum notice period in the UK?', 'In the UK, statutory notice depends on length of service: at least 1 week notice if employed between 1 month and 2 years, and 1 week for each year served up to 12 weeks for longer notice periods. Always check your contract.'],
       ['Does a 1 month notice period mean 30 days or calendar days?', 'A 1 month notice period usually runs from the date written notice is served to the corresponding date in the next month, counted in calendar days rather than purely 30 days or working day counts.'],
       ['What happens during payment in lieu of notice or garden leave?', 'Under payment in lieu of notice (PILON), your employment ends immediately with compensation. During garden leave, you remain employed during your notice period but do not perform active duties.'],
@@ -119,13 +120,14 @@ export const TOOL_CONTENT = {
     ]
   },
   'experience': {
+    article: ["Enter the joining date and last working date to count completed calendar years and months, plus remaining days. For example, January 1, 2020 to January 1, 2025 is exactly five years. Separate employment periods must currently be calculated separately."],
     title: "Experience Counter & Calculator — Exact Years, Months & Days",
     h1: "Experience Counter & Calculator",
     metaDescription: "Free online work experience counter. Calculate years, months and days between two dates instantly. No sign-up required.",
     intro: "Enter your joining date and last working date to calculate elapsed work experience. Use today for your current job.",
     keywords: 'calculate work experience, job experience calculator, experience counter, experience calculator',
     how: ["Enter your joining date.","Enter your last working date or today.","Read the complete calendar years, months and remaining days, plus total elapsed days."],
-    faq: [["How do I calculate work experience?","Enter the start and end dates of employment. The calculator counts elapsed calendar time, excluding the start day."],["Can I calculate experience for my CV?","Yes. Use the dates on your employment records. This tool calculates one employment period at a time; overlapping jobs should not be counted twice."],["How are leap years handled?","The calendar calculation uses actual month lengths and clamps anniversaries to the last day of shorter months."],["Does the experience counter include the joining day?","It measures elapsed time between the dates, so identical start and end dates return zero days. For inclusive employment records, follow your employer's counting policy."],["Can this calculator combine employment with several companies?","The current calculator handles one employment period at a time. Calculate separate periods individually and avoid double-counting overlapping dates."],["What happens if my last working date is before my joining date?","The calculator displays a validation message rather than a negative duration. Correct the dates before using the result."]]
+    faq: [["How does an experience counter work for a single job?","Enter the two employment dates to see elapsed calendar years, months and days, without estimating each month as 30 days."],["How do I calculate work experience?","Enter the start and end dates of employment. The calculator counts elapsed calendar time, excluding the start day."],["Can I calculate experience for my CV?","Yes. Use the dates on your employment records. This tool calculates one employment period at a time; overlapping jobs should not be counted twice."],["How are leap years handled?","The calendar calculation uses actual month lengths and clamps anniversaries to the last day of shorter months."],["Does the experience counter include the joining day?","It measures elapsed time between the dates, so identical start and end dates return zero days. For inclusive employment records, follow your employer's counting policy."],["Can this calculator combine employment with several companies?","The current calculator handles one employment period at a time. Calculate separate periods individually and avoid double-counting overlapping dates."],["What happens if my last working date is before my joining date?","The calculator displays a validation message rather than a negative duration. Correct the dates before using the result."]]
   },
   'length-converter': {
     intro: 'Convert common metric and imperial length units instantly in your browser.',
@@ -146,6 +148,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'weight-converter': {
+    article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Use the weight-to-price field for the same calculation."],
     title: "Weight Converter & Grams Calculator — KG, Grams & Price",
     h1: "Weight Converter & Grams Calculator",
     metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the price of a weighed quantity using a price per kilogram.",
@@ -156,7 +159,7 @@ export const TOOL_CONTENT = {
       'Select your starting unit of weight (e.g., grams, kilograms kg, ounces, pounds).',
       'Choose the target metric system or imperial unit to view the conversion table result.'
     ],
-    faq: [
+    faq: [["How do I calculate weight in grams and its price?","Multiply kilograms by 1,000 to get grams. To price a quantity, divide grams by 1,000 and multiply by the price per kilogram."],
       ['How to calculate grams from kilograms kg?', 'To convert from gram to kilograms kg, divide the total number of grams by 1,000 (1 kg = 1,000 g). To calculate grams from kg, multiply kilograms by 1,000.'],
       ['What is the standard unit of weight in the metric system?', 'In the metric system, the base unit of weight (or mass) is the gram (g), with kilograms kg serving as the SI base unit for heavier measurements.'],
       ['Where can I use a weight conversion table?', 'A conversion table helps convert from gram to pounds, ounces, kilograms kg, and tonnes in science, cooking, shipping, and technical engineering.'],
@@ -306,15 +309,17 @@ export const TOOL_CONTENT = {
     ]
   },
   'gif-maker': {
+    article: ["Add two or more photos and arrange their sequence. At 0.5 seconds per frame, four images create a two-second cycle. Choose a smaller output dimension if the file is too large."],
     title: "Image to GIF Maker — Free Online Animated GIF Converter (No Watermark)",
     h1: "Image to GIF Maker",
     metaDescription: "Turn JPG, PNG or multiple photos into animated GIFs. Arrange frames, adjust frame speed and size in your browser—free, no watermark.",
     intro: "Create an animated GIF from two or more images. Arrange the frame order, select playback speed and output size, then preview and download.",
     keywords: 'GIF maker, create GIF from images, image to GIF, animated GIF creator, online GIF maker',
     how: ["Add at least two images.","Arrange frames using the up and down buttons.","Choose frame duration and output dimensions.","Create, preview, download or share the GIF on supported devices."],
-    faq: [["How do I turn images into an animated GIF?","Add two or more images in the order you want them to play, choose the time per frame and select Create GIF."],["Can I change the frame order?","Yes. Use the up and down buttons to rearrange the images."],["How can I make the GIF smaller?","Choose a smaller output size or fewer frames. GIF file size depends on image content and encoding."],["Are my images uploaded?","GIF encoding runs locally in your browser. Connected-drive file selection is a separate workflow."],["What does frame time in seconds mean in this GIF maker?","Frame time controls how long each image is displayed before the next frame appears. For example, 0.5 seconds displays approximately two frames per second."],["Can I share the generated animation directly from my phone?","Use Share file after generating your GIF if your browser supports native file sharing. Otherwise, download the GIF and attach it manually in your preferred app."]]
+    faq: [["Can I use the image to GIF maker for a photo slideshow?","Yes. Add photos in sequence, set the frame time, generate the animation and preview it before downloading the GIF."],["How do I turn images into an animated GIF?","Add two or more images in the order you want them to play, choose the time per frame and select Create GIF."],["Can I change the frame order?","Yes. Use the up and down buttons to rearrange the images."],["How can I make the GIF smaller?","Choose a smaller output size or fewer frames. GIF file size depends on image content and encoding."],["Are my images uploaded?","GIF encoding runs locally in your browser. Connected-drive file selection is a separate workflow."],["What does frame time in seconds mean in this GIF maker?","Frame time controls how long each image is displayed before the next frame appears. For example, 0.5 seconds displays approximately two frames per second."],["Can I share the generated animation directly from my phone?","Use Share file after generating your GIF if your browser supports native file sharing. Otherwise, download the GIF and attach it manually in your preferred app."]]
   },
   'image-resizer': {
+    article: ["Set the required pixel dimensions for a photo. If you are resizing for a form or website, check the output dimensions before submitting. Pixel dimensions and encoded file size are different; use the MB reducer for a file-size limit."],
     metaDescription: "Resize images to exact pixel dimensions. Supports JPG, PNG and WebP in your browser without uploading your images.",
     title: "Free Image Resizer: JPG, PNG, WebP to Any Size",
     intro: 'Resize JPG, PNG and WebP images to exact dimensions in your browser.',
@@ -324,7 +329,7 @@ export const TOOL_CONTENT = {
       'Set the target width and optional height.',
       'Choose the output format and download it.'
     ],
-    faq: [
+    faq: [["How do I resize an image online when a form specifies pixels?","Enter the required width and height in pixels and check the resulting image. For a KB or MB requirement, use the separate image compressor."],
       ['How do I maintain proportional aspect ratio when resizing an image?', 'Enable the Aspect Ratio Lock toggle before entering new dimensions. When locked, typing a revised pixel width automatically calculates and updates the corresponding height proportionally, preventing unnatural stretching, distortion, or squishing of your photograph or design. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
       ['What resampling algorithm is used to scale down high-resolution images smoothly?', 'The resizer leverages your browser hardware-accelerated canvas pipeline utilizing multi-pass bicubic and bilinear interpolation algorithms. This produces smooth anti-aliased edges and prevents jagged pixelation or moire patterns when downscaling high-megapixel camera photos. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
       ['Does enlarging an image beyond its native resolution cause pixelation or blur?', 'Yes. Enlarging a low-resolution bitmap cannot invent new photographic details that were absent in the original file. While interpolation softens harsh pixel blocks, significant upscaling inherently produces soft or blurry results compared to native high-resolution photography. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
@@ -368,13 +373,14 @@ export const TOOL_CONTENT = {
     ]
   },
   'image-compressor': {
+    article: ["Choose a target such as 100 KB, 200 KB or 1 MB and select JPEG or WebP output. Target mode may reduce quality and dimensions. Check the measured output size; very small targets may be unreachable."],
     title: "MB Reducer & Image Compressor — Reduce Photo Size to KB/MB Free",
     h1: "MB Reducer & Image Compressor",
     metaDescription: "Free online MB reducer for JPG, PNG and WebP input photos. Target 100 KB, 200 KB or 1 MB with local browser compression and actual size results.",
     intro: "Reduce the size of a photo for forms, email or websites. Choose a target size or adjust quality, then check the output size before downloading.",
     keywords: 'online compressor, size compressor, online mb reducer, reduce image, compress image',
     how: ["Select an image.","Choose JPEG or WebP and set a target size or quality.","Compress, check the actual output size and download."],
-    faq: [["Can I reduce an image to 100 KB or 1 MB?","Enter the target size and unit. Compression attempts to meet the limit by reducing quality and, if needed, dimensions. If it cannot reach the limit, the tool reports the actual size."],["Does compression change the image dimensions?","Quality mode preserves dimensions; target-size mode may reduce dimensions to meet the limit."],["Can I compress PDF or video files here?","No. This tool handles images. Use the dedicated PDF tools for PDF files."],["Are images uploaded?","Image compression runs locally in your browser. Choosing a file from a connected drive is a separate data flow."],["Which output formats can I choose for the MB reducer?","Choose JPEG or WebP, subject to browser encoding support. JPEG replaces transparent areas with white; WebP can retain transparency."],["Why is the compressed image sometimes larger than the original?","An already optimized image may become larger when re-encoded at a higher quality or in another format. Compare the reported sizes and try a lower quality or a smaller target."]]
+    faq: [["How does an online MB reducer handle strict upload limits?","Enter the maximum permitted size in KB or MB. Review the measured output before downloading, because not every image can meet every requested limit."],["Can I reduce an image to 100 KB or 1 MB?","Enter the target size and unit. Compression attempts to meet the limit by reducing quality and, if needed, dimensions. If it cannot reach the limit, the tool reports the actual size."],["Does compression change the image dimensions?","Quality mode preserves dimensions; target-size mode may reduce dimensions to meet the limit."],["Can I compress PDF or video files here?","No. This tool handles images. Use the dedicated PDF tools for PDF files."],["Are images uploaded?","Image compression runs locally in your browser. Choosing a file from a connected drive is a separate data flow."],["Which output formats can I choose for the MB reducer?","Choose JPEG or WebP, subject to browser encoding support. JPEG replaces transparent areas with white; WebP can retain transparency."],["Why is the compressed image sometimes larger than the original?","An already optimized image may become larger when re-encoded at a higher quality or in another format. Compare the reported sizes and try a lower quality or a smaller target."]]
   },
   'image-to-gif': {
     title: 'Image to GIF Maker - Convert Photos & Pictures to Animated GIF | OrbitBoard',
@@ -398,6 +404,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'video-to-gif': {
+    article: ["Choose a supported video and use the workspace to create a GIF locally. Short clips and smaller dimensions generally need less processing and produce smaller files. Preview the animation before downloading."],
     title: 'Video to GIF Maker - Convert MP4, WebM & MOV to GIF | OrbitBoard',
     h1: 'Video to GIF Maker | Convert Video Clips to Animated GIF',
     metaDescription: 'Free online video to GIF converter. Convert MP4, WebM, and MOV video clips into high quality animated GIFs directly in your browser with start and end time trimming.',
@@ -408,7 +415,7 @@ export const TOOL_CONTENT = {
       'Choose the start time, end time, and target frame rate (FPS).',
       'Click Convert Video to GIF and download the optimized GIF animation.'
     ],
-    faq: [
+    faq: [["Can I convert video to GIF local to my device?","The GIF encoding is performed in the browser. Choose a supported video, generate the animation and preview the result before downloading."],
       ['How does this tool convert video clips into animated GIF files locally?', 'The converter loads your video file into a native browser video element, captures frame buffers at regular millisecond intervals, quantizes color palettes using client-side algorithms, and compiles the frames into an animated GIF without server communication. OrbitBoard ensures that no sensitive customer documents, private files, or intellectual property are ever sent over the network or analyzed by remote systems.'],
       ['Which video container formats can I convert into animated GIFs in my browser?', 'The tool supports all standard video formats natively decodable by modern web browsers, including MP4 (H.264), WebM (VP8/VP9), and MOV files recorded on smartphones, screencast utilities, and digital cameras. This client-side processing pipeline ensures reliable formatting fidelity, instant response times, and predictable performance on any modern desktop or mobile device.'],
       ['Can I trim a specific start and end timestamp before converting video to GIF?', 'Yes. Use the interactive time scrubbing sliders or enter exact start and end timestamps to convert only the highlights of your video clip, saving valuable processing time and keeping your output GIF file size small and shareable. This client-side processing pipeline ensures reliable formatting fidelity, instant response times, and predictable performance on any modern desktop or mobile device.'],
@@ -436,6 +443,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'pdf-merge': {
+    article: ["Choose the PDFs you want to combine and check their order before merging. Open the resulting file to confirm the page sequence before sharing or archiving it. Merging combines pages rather than compressing them."],
     intro: 'Combine multiple PDF files into a single document without uploading them.',
     keywords: 'merge pdf, combine pdf files, pdf merger online',
     how: [
@@ -443,7 +451,7 @@ export const TOOL_CONTENT = {
       'Click Merge PDFs.',
       'Download the combined document.'
     ],
-    faq: [
+    faq: [["How do I merge PDF files in the correct order?","Add the files and review their ordering in the merge workspace, then generate the combined PDF and inspect its page sequence before using it."],
       ['How does this tool combine multiple separate PDF documents into a single file?', 'The tool reads the binary cross-reference tables and page trees of each uploaded PDF, merges the content streams and embedded font dictionaries into a unified document structure, and generates a single cohesive PDF in seconds. The output document strictly adheres to global ISO PDF specifications, guaranteeing universal rendering fidelity across Adobe Acrobat, web browsers, and mobile operating systems.'],
       ['Can I rearrange the order of individual PDF documents before merging them?', 'Yes. An interactive drag-and-drop workspace displays each uploaded PDF as a movable card. You can reorder the documents to establish your desired page sequence before initiating the final compilation. The output document strictly adheres to global ISO PDF specifications, guaranteeing universal rendering fidelity across Adobe Acrobat, web browsers, and mobile operating systems.'],
       ['Does merging PDFs preserve internal vector graphics, hyperlinks, and text formatting?', 'Yes. The merger copies original PDF page dictionaries and content streams verbatim without rasterizing text or recompressing images. Vector graphics, selectable text streams, and document layouts remain perfectly preserved. The output document strictly adheres to global ISO PDF specifications, guaranteeing universal rendering fidelity across Adobe Acrobat, web browsers, and mobile operating systems.'],
@@ -591,6 +599,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'html-viewer': {
+    article: ["Use the workspace to inspect HTML markup and preview its rendering. Test a small example first, such as a heading and paragraph. Do not paste confidential code or untrusted scripts into a document you plan to distribute."],
     title: 'HTML Viewer Online | Live HTML & CSS Preview',
     intro: 'Paste or edit HTML and see the rendered result as you type. Use the preview to check headings, tables, inline CSS, or a small layout before adding it to a page. Your markup stays in your browser.',
     keywords: 'HTML viewer online, live HTML preview, HTML CSS preview',
@@ -599,7 +608,7 @@ export const TOOL_CONTENT = {
       'Check the live preview and edit the HTML or inline CSS to update it.',
       'Select Clear to start with an empty editor.'
     ],
-    faq: [
+    faq: [["What can I inspect with an online HTML viewer?","Use the HTML workspace to inspect markup and its rendered appearance. Check headings, text and layout before publishing or sharing the document."],
       ['How does the HTML Viewer provide real-time previewing as I write markup?', 'The HTML Viewer binds an active input listener to the code editor. As you type HTML, SVG, or inline CSS declarations, the viewer dynamically compiles the markup and updates an isolated sandbox preview window using responsive rendering, allowing you to debug layout issues and styling nuances immediately.'],
       ['Is the HTML preview sandbox isolated to prevent malicious script execution?', 'Yes. The rendering canvas runs within a restricted iframe environment equipped with strict sandbox security policies. This restricts unauthorized top-level window redirects, parent cookie inspection, and local storage tampering while still permitting safe DOM styling, flexbox debugging, and structural visual inspection.'],
       ['Can I test responsive mobile views in the HTML Viewer?', 'Yes. You can resize the preview viewport container to evaluate how your HTML markup, media queries, flex containers, and CSS grid structures adapt across smartphone, tablet, and desktop display widths. This makes it ideal for testing responsive email templates and modular web components.'],
@@ -730,6 +739,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'diff-checker': {
+    article: ["Paste the original and revised text into the two inputs. Review differences to identify changes in documents, configuration or code before copying the result. Avoid including secrets in text you share."],
     title: 'Code Compare Online Free - Side by Side Text Diff Checker',
     h1: 'Code Compare Online Free - Text & Code Diff Checker',
     metaDescription: 'Free code compare online free tool to compare two text files line by line and side by side with level highlight text diff checker.',
@@ -740,7 +750,7 @@ export const TOOL_CONTENT = {
       'Click the compare button to execute comparison runs.',
       'Review differences with level highlight line by line or side by side in unified view.'
     ],
-    faq: [
+    faq: [["How can I compare text online for revisions?","Paste both versions into the diff workspace and review the differences. For code, check whitespace and formatting changes before deciding which version to keep."],
       ['How does the Diff Checker detect differences between two text versions?', 'The diff engine uses the Myers difference algorithm to compare original and modified text line by line and character by character. It identifies inserted lines, deleted content, and modified segments, highlighting deletions in red and additions in green for immediate visual contrast and debugging.'],
       ['Does the text comparison tool support character-level inline difference highlighting?', 'Yes. In addition to marking entire altered lines, the tool analyzes modified sentences to highlight the exact words, punctuation marks, or code characters that changed within that line. This makes identifying subtle typo fixes, variable name adjustments, and configuration tweaks effortless.'],
       ['Can I switch between side-by-side split view and unified unified diff view?', 'Yes. You can toggle between a two-column split view (comparing original and modified text side by side) and a unified single-column view that shows insertions and deletions sequentially. Both views include line numbers to assist in code review and documentation auditing.'],
@@ -770,6 +780,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'percentage': {
+    article: ["For 10 lakh ka 20%, choose Lakh, enter 10 as the base and 20 as the percentage. The result is 2,00,000; adding it gives 12,00,000 and subtracting gives 8,00,000."],
     metaDescription: "Calculate X% of any number, including lakhs and crores, percentage increase or decrease, marks and discounts. Free online calculator.",
     h1: "Percentage Calculator",
     title: "Percentage Calculator — Quick Online % Increase, Decrease & Lakh Math",
@@ -780,7 +791,7 @@ export const TOOL_CONTENT = {
       'Enter the percentage.',
       'Review the percentage amount and increased value.'
     ],
-    faq: [
+    faq: [["What is 10 lakh ka 20% in rupees?","Twenty percent of ten lakh is ₹2,00,000. Multiply 10,00,000 by 20 and divide by 100."],
       ['How do I calculate what percentage one number represents of another?', 'To find what percentage number A is of number B, divide A by B and multiply the resulting quotient by 100. For example, if you scored 42 out of 50 on an exam, dividing 42 by 50 yields 0.84, which equals 84%. The calculator performs this math instantly and displays the intermediate proportion.'],
       ['How is percentage increase between two sequential values calculated?', 'Percentage increase measures relative growth between an initial value and a subsequent new value. Subtract the baseline value from the revised value, divide that difference by the original baseline value, and multiply by 100. For instance, growing revenue from $50,000 to $65,000 represents a $15,000 gain, yielding an exact 30% percentage increase.'],
       ['How does percentage decrease or retail discount calculation work?', 'To compute a percentage decrease or store discount, subtract the discounted price from the original sticker price, divide by the original price, and multiply by 100. If an item originally priced at $80 is marked down to $60, you save $20, which represents an exact 25% discount reduction from the initial retail price.'],
@@ -857,6 +868,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'fd-maturity-calculator': {
+    article: ["Enter the deposit amount, annual rate and term. Choose the compounding frequency used by the bank. Compare the gross maturity and interest with the bank quotation; tax and early withdrawal conditions can affect net proceeds."],
     metaDescription: "Estimate fixed deposit maturity and gross interest using your deposit amount, annual rate, tenure and compounding frequency.",
     title: "FD Maturity Calculator – Quarterly & Cumulative Interest",
     intro: 'Check how much a fixed deposit will be worth at maturity, with interest compounded at the frequency your bank uses.',
@@ -866,7 +878,7 @@ export const TOOL_CONTENT = {
       'Enter the interest rate per year offered by the bank.',
       'Enter the tenure in years and months, then choose the compounding frequency. Most banks compound quarterly.'
     ],
-    faq: [
+    faq: [["What does an FD maturity calculator show before tax?","It estimates the principal plus compounded interest using the rate, term and frequency you enter. The displayed gross maturity does not subtract TDS or other tax."],
       ['How do commercial banks calculate compound interest on fixed deposits in India?', 'Most Indian commercial banks compound fixed deposit interest on a quarterly basis using the formula `A = P × (1 + r ÷ 4)^(4 × t)`, where P is principal, r is annual interest rate, and t is tenure in years. Interest accrued each quarter is added to the principal for subsequent compounding.'],
       ['Is the calculated fixed deposit maturity amount subject to Tax Deducted at Source (TDS)?', 'Yes. Banks deduct 10% TDS on cumulative FD interest if annual interest from all branches exceeds ₹40,000 for regular individuals or ₹50,000 for senior citizens (under Section 194A). Non-PAN accounts face 20% TDS under Section 206AA. This calculator shows gross pre-tax maturity.'],
       ['Do senior citizens receive preferential interest rates on bank fixed deposits?', 'Yes. Indian commercial banks typically offer senior citizens (aged 60 years and above) an additional 0.50% to 0.75% interest per annum above standard headline deposit rates across various tenure buckets. This preferential interest margin accelerates cumulative quarterly interest compounding significantly over multi-year deposit terms.'],
@@ -1225,6 +1237,7 @@ export const TOOL_CONTENT = {
     metaDescription: "Estimate Indian ordinary-income tax using the selected year and regime, including applicable deductions, rebate, surcharge and cess.",
     title: "Income Tax Calculator India – Old vs New Regime",
     article: [
+      "Select the income year, regime and applicable age band, then enter ordinary taxable income inputs and relevant deductions. Use the estimate for comparison rather than treating it as a filed return.",
         "Statutory Framework for Indian Personal Taxation (AY 2026–27 / FY 2025–26): Individual income taxation in India is administered under the Income Tax Act, 1961, by the Central Board of Direct Taxes (CBDT). Annual tax liabilities depend on the taxpayer’s residential status, total composite taxable earnings, applicable statutory deductions, and the election of either the default New Tax Regime (Section 115BAC) or the traditional Old Tax Regime.",
         "The New Tax Regime (Section 115BAC) Detailed Slabs: Following amendments under recent Union Budgets, the New Tax Regime provides streamlined progressive brackets: Nil tax up to ₹4,00,000; 5% from ₹4,00,001 to ₹8,00,000; 10% from ₹8,00,001 to ₹12,00,000; 15% from ₹12,00,001 to ₹16,00,000; 20% from ₹16,00,001 to ₹20,00,000; 25% from ₹20,00,001 to ₹24,00,000; and 30% on income exceeding ₹24,00,000. For salaried employees, a standard deduction of ₹75,000 applies automatically, and a Section 87A rebate of up to ₹60,000 applies to resident individuals with ordinary taxable income up to ₹12,00,000 (salary up to ₹12.75 Lakh after the standard deduction). Special-rate income is excluded and marginal relief may apply just above the threshold.",
         "The Old Tax Regime & Chapter VI-A Deductions: The Old Tax Regime maintains traditional brackets (Nil up to ₹2.5L, 5% up to ₹5L, 20% up to ₹10L, and 30% above ₹10L) with a standard deduction of ₹50,000. However, it permits extensive itemized deductions: Section 80C (up to ₹1.5L across EPF, PPF, ELSS, life insurance), Section 80D (health insurance premiums up to ₹25,000 for self/family and ₹50,000 for senior citizen parents), Section 24(b) (home loan interest up to ₹2,00,000 on self-occupied property), and Section 10(13A) HRA exemption. Salaried employees claiming total annual deductions exceeding ₹3.75 Lakh to ₹4.0 Lakh frequently find the Old Regime mathematically advantageous.",
@@ -1237,7 +1250,7 @@ export const TOOL_CONTENT = {
       'Choose the new or old tax regime and age band.',
       'Review estimated tax, rebate, surcharge and cess.'
     ],
-    faq: [
+    faq: [["Can I use an income tax estimator to plan my salary deductions?","Yes, estimate ordinary-income tax using the selected year and regime. Confirm eligibility, deductions and other income separately before filing an income tax return."],
       ['Which assessment year and financial year rules does this Indian tax calculator use?', 'Select AY 2025-26 (income FY 2024-25), AY 2026-27 (income FY 2025-26), or Tax Year 2026-27 (income FY 2026-27). Earlier assessment years retain the Income-tax Act, 1961 terminology; the current Tax Year uses the Income-tax Act, 2025. Only ordinary slab-rate income is supported.'],
       ['What is the difference between the Old and New Tax Regimes in India?', 'The New Tax Regime provides lower progressive tax slab rates and an enhanced ₹75,000 standard deduction, but disallows itemized deductions like Section 80C, 80D mediclaim, and HRA exemption. The Old Regime retains higher slab rates but allows individuals to claim full tax exemptions and Chapter VI-A investment deductions.'],
       ['How is the Section 87A rebate applied for salaried taxpayers?', 'For resident individuals, new-regime ordinary-income rebate thresholds are ₹7 lakh for AY 2025-26 and ₹12 lakh for AY 2026-27 / Tax Year 2026-27, with marginal relief just above the threshold. The relevant rebate section is 87A under the 1961 Act or 156 under the 2025 Act. Old-regime rebate is up to ₹12,500 for taxable income up to ₹5 lakh.'],
@@ -1322,6 +1335,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'bank-reconciliation': {
+    article: ["Export bank and ledger transactions to CSV or Excel, check the mapped dates and amount directions, and run matching. Review ambiguous and unmatched items manually before exporting. Reconciliation preview and paid exports are different features."],
     title: "Free Bank Reconciliation Tool — Match Bank Statement & Ledger (CSV/Excel)",
     h1: "Bank Statement & Ledger Reconciliation",
     metaDescription: "Reconcile bank statements against your accounting ledger. Import CSV or Excel files, auto-match entries and review missing transactions. Paid exports may apply.",
@@ -1335,7 +1349,7 @@ export const TOOL_CONTENT = {
       'Adjust matching tolerance (e.g. +/- 3 days) if needed.',
       'Review Matched items, Unpresented Cheques, and Transit Deposits, then export the completed audit report in Excel.'
     ],
-    faq: [
+    faq: [["How can I use online ledger reconciliation free of manual matching?","Import both files and confirm column mapping before running the automatic matching preview. Review competing matches and unmatched items; export entitlements may apply."],
       ['How does the bank reconciliation engine match statements against cash ledger entries?', 'The automated reconciliation algorithm reads uploaded statement files, automatically detects key columns like dates, transaction narrations, reference numbers, and debit or credit amounts, and executes multi-pass matching. It compares equal paise amounts using reference IDs or date/narration evidence. A pair must be unique in both directions; ties and competing claims remain unmatched and are exported for review.'],
       ['What are unpresented cheques and how does this reconciliation tool isolate them?', 'Unpresented cheques represent payments recorded in your internal accounting ledger that have not yet been cleared or debited by your bank. The tool groups ledger payments (credits in the cash book) that have no matching bank statement transactions within the reconciliation window, highlighting them on an audit dashboard to monitor uncleared outgoing liabilities.'],
       ['How does the configurable date tolerance window prevent false mismatches?', 'Cheques, NEFT, and RTGS settlements frequently reflect bank value dates several business days after internal accounting voucher creation. By adjusting the date tolerance window from zero up to 14 days, you allow the engine to match transactions that cleared with slight timing delays without flagging them as accounting discrepancies.'],
@@ -1437,6 +1451,7 @@ export const TOOL_CONTENT = {
     ]
   },
   'pf-and-esi-calculator': {
+    article: ["Enter the relevant wages and statutory configuration in the workspace to estimate employee and employer contributions. Check whether a wage ceiling, exemption or special rule applies before using results for payroll."],
     title: 'PF and ESI Calculator Online | Calculate EPF, EPS, EDLI & ESI Contributions',
     h1: 'PF and ESI Statutory Calculator',
     metaDescription: 'Calculate EPF, EPS, EDLI, and ESI employee deductions and employer contributions with statutory wage ceilings. Table-driven configuration for Indian payroll compliance.',
@@ -1449,7 +1464,7 @@ export const TOOL_CONTENT = {
       'Select whether the employee is covered under disability provisions (₹25,000 ESI ceiling).',
       'Review the complete employee deduction and employer contribution breakdown.'
     ],
-    faq: [
+    faq: [["What inputs are needed for ESI calculation on salary?","Use the applicable ESI wages and contribution settings. Review the employee and employer amounts separately and verify coverage and eligibility for the pay period."],
       ['How is employer EPF contribution split between the Provident Fund and Pension Scheme?', 'Out of the total 12% employer statutory contribution, 8.33% is directed to the Employees Pension Scheme (EPS), capped at ₹1,250 per month based on the ₹15,000 statutory wage ceiling. The remaining 3.67% of basic wage is deposited into the employee EPF account.'],
       ['What is the statutory wage ceiling for mandatory EPF and ESI coverage in India?', 'For EPF, the statutory wage threshold is ₹15,000 per month (Basic + DA); contributions above this threshold are voluntary. For ESI, coverage is mandatory for employees earning a gross monthly wage up to ₹21,000 (or ₹25,000 for employees with certified disabilities).'],
       ['What is the EDLI contribution rate and who pays for this insurance benefit?', 'The Employees Deposit Linked Insurance (EDLI) scheme provides statutory life insurance coverage to active EPF members. Employers contribute 0.50% of basic wages (statutorily capped at ₹75 per month per employee) toward the EDLI fund, with employees making zero financial deduction from their monthly salaries.'],
