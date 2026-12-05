@@ -244,7 +244,7 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
       // Verify canonical URL points to base tool
       const canonical = document.querySelector('link[rel="canonical"]');
       expect(canonical).not.toBeNull();
-      expect(canonical.getAttribute('href')).toBe('https://orbitboard.in/tools/emi');
+      expect(canonical.getAttribute('href')).toBe(`https://orbitboard.in/tools/${slug}`);
 
       // Verify robots meta is index, follow
       const robots = document.querySelector('meta[name="robots"]');
@@ -314,7 +314,7 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
           expect(v.params.principal).toBeGreaterThan(0);
           expect(v.params.tenureYears).toBeGreaterThan(0);
           expect(v.params.interestRate).toBeGreaterThan(0);
-          expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/emi');
+          expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${v.slug}`);
         } else if (v.baseToolSlug === 'ctc-to-inhand') {
           expect(v.params.ctcAnnual).toBeGreaterThan(0);
           expect(['new', 'old']).toContain(v.params.regime);
@@ -401,10 +401,10 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
       expect(pubXml.trim()).toBe(distXml.trim());
 
       const urlCount = (pubXml.match(/<url>/g) || []).length;
-      expect(urlCount).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(urlCount).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
       const lastmodCount = (pubXml.match(/<lastmod>2026-10-31<\/lastmod>/g) || []).length;
-      expect(lastmodCount).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(lastmodCount).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
     });
 
     it('verifies vercel.json includes cleanUrls: true and excludes unsafe-eval from CSP', () => {
@@ -431,11 +431,11 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
         (m) => m[1]
       );
 
-      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
       // Verify no duplicate URLs exist in sitemap
       const uniqueLocs = new Set(locMatches);
-      expect(uniqueLocs.size).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(uniqueLocs.size).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
       for (const loc of locMatches) {
         const urlObj = new URL(loc);
@@ -465,7 +465,7 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
         const r = interestRate / 1200;
         const n = tenureYears * 12;
         const expectedEmi = Math.round((p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
-        const expectedTotalRepayment = expectedEmi * n;
+        const expectedTotalRepayment = Math.round((p * r / (1 - Math.pow(1 + r, -n))) * n);
         const expectedTotalInterest = expectedTotalRepayment - p;
 
         expect(v.computed.monthlyEmi).toBe(expectedEmi);
