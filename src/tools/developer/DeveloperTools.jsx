@@ -1,13 +1,13 @@
 import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { directDownloadBlob } from '../../lib/toolFormat';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Field, Result } from '../../components/tools/ToolFields';
 import { num } from '../../lib/toolFormat';
 
 export function LocalTextFileInput({ accept='.txt,text/plain', onLoad, label='Upload file', disabled=false }) {
   const [status,setStatus]=useState('');
-  const version=useRef(0);
+  const version=useRef(0),picker=useRef(null);
   async function load(event){
     const file=event.target.files?.[0];event.target.value='';
     if(!file)return;
@@ -20,7 +20,7 @@ export function LocalTextFileInput({ accept='.txt,text/plain', onLoad, label='Up
       onLoad(value.replace(/^\uFEFF/,''));setStatus('Loaded locally: '+file.name);
     }catch{if(request===version.current)setStatus('Unable to read file. Please try again.');}
   }
-  return <div className="space-y-1"><label className="block text-sm font-semibold">{label}<input aria-label={label} type="file" accept={accept} disabled={disabled} onChange={load} className="block w-full mt-2 text-sm"/></label><p role="status" className="text-xs text-stone-600 dark:text-stone-300">{status||'Choose a local text file up to 5 MB, or paste below.'}</p></div>;
+  return <div className="space-y-1"><input ref={picker} aria-label={label} type="file" accept={accept} disabled={disabled} onChange={load} className="hidden"/><button type="button" disabled={disabled} onClick={()=>picker.current?.click()} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px] disabled:opacity-50">{label}</button><p role="status" className="text-xs text-stone-600 dark:text-stone-300">{status||'Choose a local text file up to 5 MB, or paste below.'}</p></div>;
 }
 
 export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
@@ -229,22 +229,78 @@ export function JsonToCsv() {
   );
 }
 
-export function Base64Tool() {
-  const [input, setInput] = useState('Hello OrbitBoard'); const [mode, setMode] = useState('encode'); let output = '', error = '';
-  try { output = mode === 'encode' ? btoa(unescape(encodeURIComponent(input))) : decodeURIComponent(escape(atob(input))); } catch { error = 'Invalid Base64 input'; }
+export function decodeBase64Bytes(input) {
+  const raw=input.trim().replace(/^data:[^,]*;base64,/i,'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  if(!/^[A-Za-z0-9+/]*={0,2}$/.test(raw)||raw.length%4===1||(/=/.test(raw)&&raw.length%4!==0))throw new Error('Invalid Base64 input');
+  const bytes=Uint8Array.from(atob(raw.padEnd(Math.ceil(raw.length/4)*4,'=')),c=>c.charCodeAt(0));
+  const starts=(...signature)=>signature.every((v,i)=>bytes[i]===v);
+  const ascii=(start,end)=>String.fromCharCode(...bytes.slice(start,end));
+  let type='application/octet-stream',ext='bin',text=null;
+  if(ascii(0,6)==='GIF89a'||ascii(0,6)==='GIF87a'){type='image/gif';ext='gif';}
+  else if(starts(137,80,78,71,13,10,26,10)){type='image/png';ext='png';}
+  else if(starts(255,216,255)){type='image/jpeg';ext='jpg';}
+  else if(ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'){type='image/webp';ext='webp';}
+  else if(ascii(0,5)==='%PDF-'){type='application/pdf';ext='pdf';}
+  else if(starts(80,75,3,4)||starts(80,75,5,6)){type='application/zip';ext='zip';}
+  else {try{const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)){text=value;type='text/plain';ext='txt';}}catch{/* valid binary, not UTF-8 */}}
+  return {bytes,type,ext,text};
+}
 
-  return (
-    <div className="space-y-4">
-      <LocalTextFileInput accept=".txt,text/plain" onLoad={setInput}/>
-      <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
-      <div className="flex gap-2">
-        <button onClick={() => setMode('encode')} className="rounded-xl bg-accent-600 text-white px-4 py-2.5 text-sm font-semibold min-h-[44px]">Encode</button>
-        <button onClick={() => setMode('decode')} className="rounded-xl border border-[var(--orbit-border)] px-4 py-2.5 text-sm font-semibold min-h-[44px]">Decode</button>
-      </div>
-      <textarea readOnly value={error || output} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 font-mono text-base" />
-      <ExportActions content={error || output} filename="orbitboard-base64.txt" />
+export function Base64Tool() {
+  const [input,setInput]=useState('Hello OrbitBoard'),[mode,setMode]=useState('encode');
+  const [file,setFile]=useState(null),[status,setStatus]=useState(''),[imageUrl,setImageUrl]=useState('');
+  const picker=useRef(null),sequence=useRef(0);
+  const [result,setResult]=useState(null),[error,setError]=useState('');
+  function clear(){setResult(null);setError('');setStatus('');}
+  function change(value){++sequence.current;setFile(null);setInput(value);clear();}
+  async function load(event){
+    const selected=event.target.files?.[0];event.target.value='';if(!selected)return;
+    const version=++sequence.current;clear();
+    if(selected.size>5*1024*1024){setStatus('Choose a file up to 5 MB.');return;}
+    try{
+      if(mode==='decode'){const value=await selected.text();if(version!==sequence.current)return;setInput(value.replace(/^\uFEFF/,''));setFile(null);}
+      else {setFile(selected);setInput('');}
+      setStatus('Loaded locally: '+selected.name);
+    }catch{if(version===sequence.current)setError('Unable to read file.');}
+  }
+  async function convert(next){
+    const version=++sequence.current;setMode(next);clear();
+    try{
+      if(next==='decode'){
+        if(file)throw new Error('Choose a Base64 text file or paste Base64 to decode.');
+        if(!input.trim())throw new Error('Enter Base64 data first.');
+        const decoded=decodeBase64Bytes(input);
+        setResult({...decoded,blob:new Blob([decoded.bytes],{type:decoded.type}),filename:'orbitboard-decoded.'+decoded.ext});
+      }else{
+        const bytes=file?new Uint8Array(await file.arrayBuffer()):new TextEncoder().encode(input);
+        if(version!==sequence.current)return;
+        let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        const text=btoa(binary);setResult({text,filename:'orbitboard-base64.txt'});
+      }
+    }catch(e){if(version===sequence.current)setError(e.message||'Conversion failed.');}
+  }
+  useEffect(()=>{
+    if(!result?.blob||!result.type.startsWith('image/')){setImageUrl('');return;}
+    const url=URL.createObjectURL(result.blob);setImageUrl(url);return()=>URL.revokeObjectURL(url);
+  },[result]);
+  return <div className="space-y-4">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" aria-pressed={mode==='encode'} onClick={()=>{++sequence.current;setMode('encode');clear();}} className={'rounded-xl px-4 py-3 font-semibold border '+(mode==='encode'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Text / file to Base64</button>
+      <button type="button" aria-pressed={mode==='decode'} onClick={()=>{++sequence.current;setMode('decode');setFile(null);clear();}} className={'rounded-xl px-4 py-3 font-semibold border '+(mode==='decode'?'bg-accent-600 text-white':'border-[var(--orbit-border)]')}>Base64 to text / file</button>
     </div>
-  );
+    <input ref={picker} type="file" aria-label="Upload file" accept={mode==='decode'?'.txt,.base64,text/plain':undefined} onChange={load} className="hidden"/>
+    <button type="button" onClick={()=>picker.current?.click()} className="rounded-xl bg-accent-600 text-white px-5 py-3 font-semibold min-h-[44px]">Upload file</button>
+    <p role="status" className="text-sm">{status||'Choose a local file up to 5 MB or paste content below.'}</p>
+    <textarea aria-label="Base64 input" value={input} onChange={e=>change(e.target.value)} placeholder={mode==='decode'?'Paste Base64 data…':'Enter text to encode…'} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base"/>
+    <button type="button" onClick={()=>convert(mode)} className="rounded-xl bg-accent-600 text-white px-5 py-3 font-semibold min-h-[44px]">{mode==='encode'?'Encode':'Decode'}</button>
+    {error&&<p role="alert" className="text-red-600">{error}</p>}
+    {result&&<section className="space-y-3" aria-label="Conversion result">
+      {result.blob&&<p className="font-semibold">Detected: {result.type} · {result.bytes.length.toLocaleString()} bytes</p>}
+      {imageUrl&&<img src={imageUrl} alt="Decoded image preview" className="max-w-full max-h-96 object-contain rounded-xl border"/>}
+      {result.text!==null&&result.text!==undefined&&<textarea aria-label="Conversion output" readOnly value={result.text} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 font-mono text-base"/>}
+      {result.blob&&result.text===null?<div className="flex flex-wrap gap-2"><button type="button" onClick={()=>directDownloadBlob(result.blob,result.filename)} className="rounded-xl bg-accent-600 text-white px-4 py-3 font-semibold">Download .{result.ext}</button><ShareGeneratedFileButton blob={result.blob} filename={result.filename} onStatus={setStatus}/></div>:<ExportActions content={result.text} filename={result.filename}/>}
+    </section>}
+  </div>;
 }
 
 export function JwtDecoder() {
