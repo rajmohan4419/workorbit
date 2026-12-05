@@ -590,7 +590,7 @@ export default function ToolPage() {
       const baseInfo = TOOL_CONTENT[variant.baseToolSlug] || {};
       return {
         ...baseInfo,
-        title: variant.name,
+        title: variant.title || variant.name,
         metaDescription: variant.description,
         intro: variant.intro,
         h1: variant.name,
