@@ -1,7 +1,5 @@
 /* Local CSS/SVG effects: no animation assets or network requests. */
 .orbit-feedback-dock{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:150;width:min(370px,calc(100vw - 32px));pointer-events:none;color:#292524;font-family:inherit}
-.orbit-feedback-sound{pointer-events:auto;display:flex;gap:6px;align-items:center;min-height:36px;margin-bottom:8px;padding:6px 12px;border:1px solid #e7e5e4;border-radius:20px;background:#fff;color:#57534e;font-size:11px;box-shadow:0 2px 8px #29252408;cursor:pointer}
-.orbit-feedback-sound:focus-visible{outline:2px solid #7c3aed;outline-offset:3px}
 .orbit-feedback-card{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:94px;padding:16px;border:1px solid #ede9fe;border-radius:16px;background:#fff;box-shadow:0 8px 30px #4c1d9510;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s}
 .orbit-feedback-card.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
 .orbit-feedback-icon{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;background:#f5f3ff;color:#7c3aed;border-radius:50%;font-weight:600}
@@ -15,5 +13,5 @@
 /* Subtle single-pass sheen for React/Vite; no motion runtime needed. */
 .orbit-feedback-button{position:relative;overflow:hidden;isolation:isolate}.orbit-feedback-button:enabled:hover::after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff25 50%,transparent 70%);transform:translateX(-100%);animation:orbit-feedback-sheen .65s ease-out 1}
 @keyframes orbit-feedback-spin{to{transform:rotate(360deg)}}@keyframes orbit-feedback-draw{from{stroke-dashoffset:24}}@keyframes orbit-feedback-sheen{to{transform:translateX(100%)}}
-@media(max-width:640px){.orbit-feedback-dock{left:12px;bottom:max(10px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px))}.orbit-feedback-card{padding:12px;min-height:88px}.orbit-feedback-sound{min-height:44px}}
+@media(max-width:640px){.orbit-feedback-dock{left:12px;bottom:max(10px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px))}.orbit-feedback-card{padding:12px;min-height:88px}}
 @media(prefers-reduced-motion:reduce){.orbit-feedback-dock *,.orbit-feedback-button::after{animation:none!important;transition:none!important;transform:none!important}.orbit-feedback-confetti{display:none}.orbit-feedback-spinner{border-color:#7c3aed}.orbit-feedback-card.is-visible{transform:none}}
