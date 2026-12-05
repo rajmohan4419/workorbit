@@ -268,7 +268,7 @@ export function GlobalPreviewModal() {
     if(loading)return;
     if(ownerRef.current!==undefined && ownerRef.current!==owner){
       clearSavedDownloads();
-      window.dispatchEvent(new CustomEvent('orbitboard:download-owner-changed'));
+      window.dispatchEvent(new CustomEvent('orbitboard:download-owner-changed',{detail:{previousOwner:ownerRef.current}}));
       if(ownerRef.current!==null)clearNotificationHistory();
       setQueue(items=>items.filter(item=>!item.savedId));
     }
