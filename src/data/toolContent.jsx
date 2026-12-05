@@ -117,25 +117,13 @@ export const TOOL_CONTENT = {
     ]
   },
   'experience': {
-    title: 'Job Experience Calculator & Experience Counter - Calculate Work Experience',
-    h1: 'Calculate Work Experience | Job Experience Calculator & Experience Counter',
-    metaDescription: 'Use our free job experience calculator and experience counter to calculate work experience between start date and end date.',
-    intro: 'Calculate work experience between two dates instantly using our job experience calculator and experience counter.',
+    title: "Work Experience Calculator – Years, Months & Days | OrbitBoard",
+    h1: "Work Experience Calculator",
+    metaDescription: "Calculate job experience between joining and leaving dates in years, months and days. Free experience counter for resumes and employment records.",
+    intro: "Enter your joining date and last working date to calculate elapsed work experience. Use today for your current job.",
     keywords: 'calculate work experience, job experience calculator, experience counter, experience calculator',
-    how: [
-      'Enter your start date in the date picker.',
-      'Enter your end date (or leave as today’s date).',
-      'Review your calculated total work experience in years, months, and total days.'
-    ],
-    faq: [
-      ['How does the job experience calculator compute work experience?', 'The experience calculator finds the total calendar days between your start date and end date, then converts them into complete years and remaining months. Leap years and varying month lengths are handled automatically using JavaScript date arithmetic.'],
-      ['Can I use an experience counter for resume calculations?', 'Yes. Enter your joining date and either your last working day or today\\\'s date to get a precise years-and-months figure ready for your CV, background verification form, or LinkedIn profile. The result updates instantly as you change either date.'],
-      ['How are partial months handled in the experience calculator?', 'The tool reports complete months. If you worked 2 years and 17 days beyond the last complete month, it shows 2 years and 0 months rather than rounding up. This matches the conservative approach most HR teams use for verification.'],
-      ['Can I add multiple employment periods together?', 'Currently the calculator handles a single date range per session. For cumulative career tenure across multiple employers, calculate each period separately and add the totals. A multi-period feature is on the roadmap.'],
-      ['Does the calculator adjust for time zones or location?', 'No. The tool uses the calendar date you enter, not a timestamp with time-zone adjustment. Enter local calendar dates as recorded in your employment contract or offer letter for the most accurate result.'],
-      ['Frequently asked questions about calculating work experience', 'Frequently asked questions include how leap years are handled, how partial months are rounded, and how to combine multiple employment periods.'],
-      ['Is my employment date data sent to a server?', 'No. Date arithmetic runs entirely in your browser. Your start date, end date, and calculated experience are never transmitted to OrbitBoard servers or stored in any database.']
-    ]
+    how: ["Enter your joining date.","Enter your last working date or today.","Read the complete calendar years, months and remaining days, plus total elapsed days."],
+    faq: [["How do I calculate work experience?","Enter the start and end dates of employment. The calculator counts elapsed calendar time, excluding the start day."],["Can I calculate experience for my CV?","Yes. Use the dates on your employment records. This tool calculates one employment period at a time; overlapping jobs should not be counted twice."],["How are leap years handled?","The calendar calculation uses actual month lengths and clamps anniversaries to the last day of shorter months."]]
   },
   'length-converter': {
     intro: 'Convert common metric and imperial length units instantly in your browser.',
@@ -316,24 +304,13 @@ export const TOOL_CONTENT = {
     ]
   },
   'gif-maker': {
-    intro: 'Turn a sequence of images into an animated GIF. Reorder frames, set playback speed and choose output dimensions without uploading your files.',
+    title: "Image to GIF Maker – Create Animated GIFs Online | OrbitBoard",
+    h1: "Image to GIF Maker",
+    metaDescription: "Turn JPG, PNG and other browser-readable images into animated GIFs. Arrange frames, set timing, preview and download your GIF.",
+    intro: "Create an animated GIF from two or more images. Arrange the frame order, select playback speed and output size, then preview and download.",
     keywords: 'GIF maker, create GIF from images, image to GIF, animated GIF creator, online GIF maker',
-    how: [
-      'Add at least two JPG, PNG, WebP or GIF images.',
-      'Reorder the frames and set the duration for each frame.',
-      'Choose the output width and quality, then generate your GIF.',
-      'Preview the animation and download it.'
-    ],
-    faq: [
-      ['How do I control animation playback speed and frame delay in the GIF maker?', 'You can set a global frame delay in milliseconds or specify a target playback frame rate such as 10 or 15 frames per second. Customizing frame intervals allows you to create fast action loops or slow, step-by-step instructional slideshows effortlessly.'],
-      ['Can I rearrange the frame sequence and delete specific frames in my animation?', 'Yes. The visual timeline displays every uploaded frame sequentially. You can drag and drop thumbnail cards to reorder frames, duplicate key action moments, or delete redundant frames to fine-tune motion and improve overall narrative pacing. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['How can I reduce the resulting GIF file size to stay under chat upload limits?', 'To decrease GIF file size, reduce the canvas resolution, lower the frame count by removing duplicate frames, or increase frame delay. Because GIF stores uncompressed frame diffs, smaller dimensions and fewer frames yield dramatically smaller file sizes. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['Does the GIF maker support transparent background graphics and overlays?', 'Yes. The GIF specification supports 1-bit index transparency, allowing a single designated palette color to render as completely transparent. Note that semi-transparent alpha dropshadows are converted using edge dithering against transparent backdrops. This client-side processing pipeline ensures reliable formatting fidelity, instant response times, and predictable performance on any modern desktop or mobile device.'],
-      ['Are my source frames uploaded to external cloud rendering servers?', 'No. The GIF assembly and palette quantization engine executes locally inside your web browser via client-side JavaScript. Your photos, illustrations, and video stills remain strictly on your local device with zero cloud uploads or third-party tracking. OrbitBoard ensures that no sensitive customer documents, private files, or intellectual property are ever sent over the network or analyzed by remote systems.'],
-      ['What is the recommended number of frames for smooth browser-based GIF rendering?', 'For optimal browser performance and responsive encoding, animations between 10 and 60 frames work best. Encoding hundreds of high-resolution frames simultaneously can consume significant browser memory and cause rendering slowdowns on lower-powered devices. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['Can I change the order of frames?', 'Yes. Drag frames into a new order or use the move-up and move-down controls.'],
-      ['Can I use different image sizes?', 'Yes. Frames are fitted inside a common output canvas while preserving their aspect ratio. Empty space is filled with white.']
-    ]
+    how: ["Add at least two images.","Arrange frames using the up and down buttons.","Choose frame duration and output dimensions.","Create, preview, download or share the GIF on supported devices."],
+    faq: [["How do I turn images into an animated GIF?","Add two or more images in the order you want them to play, choose the time per frame and select Create GIF."],["Can I change the frame order?","Yes. Use the up and down buttons to rearrange the images."],["How can I make the GIF smaller?","Choose a smaller output size or fewer frames. GIF file size depends on image content and encoding."],["Are my images uploaded?","GIF encoding runs locally in your browser. Connected-drive file selection is a separate workflow."]]
   },
   'image-resizer': {
     intro: 'Resize JPG, PNG and WebP images to exact dimensions in your browser.',
@@ -387,26 +364,13 @@ export const TOOL_CONTENT = {
     ]
   },
   'image-compressor': {
-    title: 'Online Compressor & Size Compressor - Online MB Reducer',
-    h1: 'Online Compressor & Size Compressor | Online MB Reducer',
-    metaDescription: 'Free online compressor and size compressor tool. Reduce image and file size with this fast online mb reducer for smaller files.',
-    intro: 'Use our online compressor and size compressor to reduce image and file size. Adjust compression settings to compress image files to a smaller target file size.',
+    title: "Image Compressor & MB Reducer – Reduce Image Size Online | OrbitBoard",
+    h1: "Image Compressor & MB Reducer",
+    metaDescription: "Reduce JPG, PNG and WebP image size in your browser. Choose a target size in KB or MB and check the resulting file before downloading.",
+    intro: "Reduce the size of a photo for forms, email or websites. Choose a target size or adjust quality, then preview the compressed image before downloading.",
     keywords: 'online compressor, size compressor, online mb reducer, reduce image, compress image',
-    how: [
-      'Upload a large file or image to the online compressor.',
-      'Select your desired format and compression settings or compression levels.',
-      'Click Compress & Download to save the compressed file with a significantly reduced file size.'
-    ],
-    faq: [
-      ['How does the browser compress image files without sending them to a server?', 'The compressor loads your image into an in-memory HTML5 Canvas element, applies hardware-accelerated image scaling if desired, and re-encodes the pixel buffer using modern browser image encoders at your designated compression quality setting. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['What is the practical difference between lossy and lossless image compression?', 'Lossy compression (used in JPG and WebP) discards subtle color variations imperceptible to human vision, slashing file size by up to 80%. Lossless compression (used in PNG) preserves every exact pixel value, which is vital for logos and UI graphics but yields larger file sizes.'],
-      ['How much file size reduction can I realistically expect for standard photos?', 'Standard photographic images typically achieve a 50% to 80% reduction in file size with negligible visible loss in quality when compressed at an 80% to 85% quality threshold, dramatically speeding up website loading times and email delivery. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['Are proprietary brand assets or private personal images stored on remote servers?', 'No. OrbitBoard processes all compression tasks locally inside your web browser sandbox. Your personal photographs, sensitive product prototypes, and confidential documents remain completely private on your local device. OrbitBoard ensures that no sensitive customer documents, private files, or intellectual property are ever sent over the network or analyzed by remote systems.'],
-      ['Does compressing an image alter its physical pixel width and height?', 'Compressing alone optimizes internal file encoding and color quantization while keeping original pixel dimensions intact. You can also specify maximum width or height constraints to resize the image simultaneously for even greater storage savings. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['How can I inspect the compressed image quality before saving it to disk?', 'The tool displays an instant side-by-side preview showing the original file size alongside the new compressed file size and percentage saved. This allows you to fine-tune quality sliders until you achieve the ideal balance of sharpness and compactness. This automated client-side calculation executes in real time without latency, providing immediate feedback and accurate figures directly in your browser.'],
-      ['Can I reduce video file size or compress video for email?', 'When sending video for email, video compression for video formats like mp4 mov reduces overall file size to pass under the 25 mb limit. For images, our image resizer and online mb reducer compress image bytes directly.'],
-      ['Frequently asked questions about online compressor levels', 'Frequently asked questions include how to pick compression levels, how to target file size goals, and how a size compressor maintains visual quality on a large file.']
-    ]
+    how: ["Select an image.","Choose JPEG or WebP and set a target size or quality.","Compress, check the actual output size and download."],
+    faq: [["Can I reduce an image to 100 KB or 1 MB?","Enter the target size and unit. Compression attempts to meet the limit by reducing quality and, if needed, dimensions. If it cannot reach the limit, the tool reports the actual size."],["Does compression change the image dimensions?","Quality mode preserves dimensions; target-size mode may reduce dimensions to meet the limit."],["Can I compress PDF or video files here?","No. This tool handles images. Use the dedicated PDF tools for PDF files."],["Are images uploaded?","Image compression runs locally in your browser. Choosing a file from a connected drive is a separate data flow."]]
   },
   'image-to-gif': {
     title: 'Image to GIF Maker - Convert Photos & Pictures to Animated GIF | OrbitBoard',
