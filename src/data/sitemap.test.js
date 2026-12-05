@@ -59,17 +59,15 @@ describe('Sitemap Automation & Catalog Consistency Suite', () => {
     }
   });
 
-  it('contains every programmatic tool variant from toolVariants.json', () => {
+  it('includes EMI variants and excludes CTC aliases', () => {
     const sitemap = fs.readFileSync(PUBLIC_SITEMAP, 'utf8');
     expect(toolVariants.length).toBeGreaterThan(0);
     expect(toolVariants.length).toBeLessThanOrEqual(150);
 
     for (const variant of toolVariants) {
       const expectedUrl = `https://orbitboard.in/tools/${variant.slug}`;
-      expect(
-        sitemap,
-        `Sitemap must contain tool variant: ${variant.name} (${variant.slug})`
-      ).toContain(`<loc>${expectedUrl}</loc>`);
+      if (variant.baseToolSlug === 'emi') expect(sitemap).toContain(`<loc>${expectedUrl}</loc>`);
+      else expect(sitemap).not.toContain(`<loc>${expectedUrl}</loc>`);
     }
   });
 
@@ -94,7 +92,7 @@ describe('Sitemap Automation & Catalog Consistency Suite', () => {
     const urlMatches = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
     expect(urlMatches.length).toBeGreaterThan(0);
 
-    const expectedTotal = 7 + LISTED_TOOLS.length + toolVariants.length;
+    const expectedTotal = 7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length;
     expect(urlMatches.length).toBe(expectedTotal);
 
     for (const urlBlock of urlMatches) {
