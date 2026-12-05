@@ -4,7 +4,7 @@ import { handleDownloads } from '../api/downloads.js';
 
 const mainHeaders = config.headers[0].headers;
 const MAX_BODY_BYTES = 2048;
-const STAGING_HOST = 'workorbit.rajmohan4419.workers.dev';
+const STAGING_HOST = 'orbitboard-worker.rajmohan4419.workers.dev';
 
 function protect(response) {
   const headers = new Headers(response.headers);
