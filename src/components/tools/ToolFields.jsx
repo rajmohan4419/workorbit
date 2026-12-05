@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 // Shared input and result components for all tool modules.
 
@@ -56,11 +56,10 @@ export function SelectField({ label, value, onChange, children }) {
         <select
           value={value}
           onChange={e => onChange(e.target.value)}
-          className="orbit-control orbit-control--with-icon w-full appearance-none rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
+          className="orbit-control w-full rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
         >
           {children}
         </select>
-        <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-stone-500" />
       </div>
     </label>
   );
