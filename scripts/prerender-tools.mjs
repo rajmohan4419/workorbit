@@ -307,6 +307,15 @@ function applyHead(template, h) {
   return out;
 }
 
+// Static editorial HTML is visible before React mounts; React replaces it with the live workspace.
+function rootWithContent(template, noscript, extra = '') {
+  const body = noscript.replace(/^<noscript>/, '').replace(/<\/noscript>$/, '');
+  const visible = body.replace('</main>', extra + '</main>');
+  return template.replace('<div id="root"></div>', () => '<div id="root"><div class="mx-auto max-w-4xl px-5 py-8 space-y-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_a]:underline">' + visible + '</div></div>' + noscript.replace('<main>','<main hidden aria-hidden="true">'));
+}
+function emiLinks(variants, current) {
+  return '<nav aria-label="Popular loan amounts and tenures"><h2>Popular loan amounts &amp; tenures</h2><ul><li><a href="/tools/emi">Main EMI calculator</a></li>' + variants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==current).map(v=>'<li><a href="/tools/'+esc(v.slug)+'">'+esc(v.name)+'</a></li>').join('')+'</ul></nav>';
+}
 function noscriptBodyForTool(tool, content) {
   const how = (content?.how || []).map((s) => `<li>${esc(s)}</li>`).join('');
   const faq = (content?.faq || []).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
@@ -316,7 +325,7 @@ function noscriptBodyForTool(tool, content) {
     ? `<p>${esc(content.article)}</p>`
     : '';
 
-  return `<noscript><main><h1>${esc(tool.name)}</h1><p>${esc(
+  return `<noscript><main><h1>${esc(content?.h1 || tool.name)}</h1><p>${esc(
     content?.intro || tool.description
   )}</p>${how ? `<h2>How to use it</h2><ol>${how}</ol>` : ''}${
     article ? `<h2>Guide & Technical Reference</h2>${article}` : ''
@@ -424,13 +433,13 @@ async function main() {
     // 1. Prerender Static Routes
     let staticWritten = 0;
     for (const route of STATIC_ROUTES) {
-      const html = applyHead(template, {
+      const html = rootWithContent(applyHead(template, {
         url: route.canonicalUrl,
         canonicalUrl: route.canonicalUrl,
         title: route.title,
         description: route.description,
         keywords: route.keywords,
-      }).replace('<div id="root"></div>', `${route.noscript}<div id="root"></div>`);
+      }), route.noscript, route.path === '/tools' ? '<ul>'+LISTED_TOOLS.map(t=>'<li><a href="/tools/'+esc(t.slug)+'">'+esc(t.name)+'</a></li>').join('')+'</ul>' : '');
 
       const targetPath = path.join(DIST, route.distFile);
       await mkdir(path.dirname(targetPath), { recursive: true });
@@ -444,10 +453,7 @@ async function main() {
     for (const tool of LISTED_TOOLS) {
       const content = TOOL_CONTENT[tool.slug];
       const h = headForTool(tool, content);
-      const html = applyHead(template, h).replace(
-        '<div id="root"></div>',
-        `${noscriptBodyForTool(tool, content)}<div id="root"></div>`
-      );
+      const html = rootWithContent(applyHead(template, h), noscriptBodyForTool(tool, content), tool.slug === 'emi' ? emiLinks(variants, tool.slug) : '');
       const dir = path.join(DIST, 'tools', tool.slug);
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, 'index.html'), html, 'utf8');
@@ -459,10 +465,7 @@ async function main() {
     let variantsWritten = 0;
     for (const variant of variants) {
       const h = headForVariant(variant);
-      const html = applyHead(template, h).replace(
-        '<div id="root"></div>',
-        `${noscriptBodyForVariant(variant)}<div id="root"></div>`
-      );
+      const html = rootWithContent(applyHead(template, h), noscriptBodyForVariant(variant), variant.baseToolSlug === 'emi' ? emiLinks(variants, variant.slug) : '');
       const dir = path.join(DIST, 'tools', variant.slug);
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, 'index.html'), html, 'utf8');
