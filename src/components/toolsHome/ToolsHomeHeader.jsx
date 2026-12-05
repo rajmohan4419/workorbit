@@ -7,9 +7,9 @@ import { LISTED_TOOLS } from '../../data/toolCatalog';
 
 const groups = [
   { label:'All tools', icon:LayoutGrid, category:'All', slugs:['experience','image-compressor','emi','percentage','pdf-merge','json-formatter'] },
-  { label:'File tools', icon:Files, category:'Everyday', slugs:['image-compressor','image-resizer','gif-maker','video-to-gif','pdf-merge','pdf-compressor','image-to-pdf','pdf-to-jpg'] },
+  { label:'File tools', icon:Files, category:'Files', slugs:['image-compressor','image-resizer','gif-maker','video-to-gif','pdf-merge','pdf-compressor','image-to-pdf','pdf-to-jpg'] },
   { label:'Developer', icon:Code2, category:'Developer', slugs:['json-formatter','diff-checker','html-viewer','base64','jwt-decoder','uuid-generator','password-generator','unix-timestamp'] },
-  { label:'Calculators', icon:Calculator, category:'Finance', slugs:['emi','percentage','experience','weight-converter','income-tax-india','fd-maturity-calculator','ctc-to-inhand','gst'] },
+  { label:'Calculators', icon:Calculator, category:'Calculators', slugs:['emi','percentage','experience','weight-converter','income-tax-india','fd-maturity-calculator','ctc-to-inhand','gst'] },
   { label:'Business', icon:BriefcaseBusiness, category:'Business', slugs:['gst-invoice-generator','hsn-sac-search','bank-reconciliation','excel-engine','invoice-aging-report','saas-pricing-calculator'] },
 ];
 const catalogueUrl = group => group.category === 'All' ? '/tools' : '/tools?category='+group.category;
@@ -25,8 +25,8 @@ function ToolLinks({ group, onNavigate }) {
       })}
     </div>
     <div className="mt-2 border-t border-[var(--orbit-border)] pt-2">
-      <Link to={catalogueUrl(group)} onClick={onNavigate} className="flex items-center justify-between gap-2 rounded-lg bg-accent-50 dark:bg-accent-950/50 px-3 py-3 text-sm font-semibold text-accent-700 dark:text-accent-300">View all {group.category==='All'?'tools':group.label.toLowerCase()} <ArrowRight size={16} aria-hidden="true"/></Link>
-      {group.category==='Finance' && <Link to="/tools?category=Career" onClick={onNavigate} className="block rounded-lg px-3 py-2 text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">All career calculators</Link>}
+      <Link to={catalogueUrl(group)} onClick={onNavigate} className="flex items-center justify-between gap-2 rounded-lg bg-accent-50 dark:bg-accent-950/50 px-3 py-3 text-sm font-semibold text-accent-700 dark:text-accent-300">{group.category==='All'?'View all tools':group.category==='Business'?'View all business tools':group.category==='Developer'?'View all developer tools':'View all '+group.label.toLowerCase()} <ArrowRight size={16} aria-hidden="true"/></Link>
+      {group.category==='Calculators' && <Link to="/tools?category=Career" onClick={onNavigate} className="block rounded-lg px-3 py-2 text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">All career calculators</Link>}
     </div>
   </>;
 }
