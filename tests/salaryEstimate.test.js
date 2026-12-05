@@ -34,3 +34,16 @@ describe('current salary estimate',()=>{
   expect(estimateSalary({...base,state:'Punjab'})).toBeNull();
  });
 });
+
+describe('payslip-style reconciliation (synthetic data)',()=>{
+ it('includes and reverses noncash benefits and employer PF exactly once',()=>{
+  const r=estimateSalary({...base,ctc:1200000,basicPct:45,hraPct:50,nonCashMonthly:3500,month:11});
+  expect(r.monthlyGrossPresentation).toBe(100000);
+  expect(r.monthlyDeductions).toBe(9700);
+  expect(r.monthNet).toBe(90300);
+  expect(r.monthlyGrossPresentation-r.monthlyDeductions).toBeCloseTo(r.monthNet,2);
+  expect((r.basic+r.hra+r.specialAllowance+r.annualNonCash+r.employerPf)/12).toBeCloseTo(r.monthlyGrossPresentation,2);
+  const feb=estimateSalary({...base,ctc:1200000,basicPct:45,hraPct:50,nonCashMonthly:3500,month:2});
+  expect(feb.monthNet).toBe(90200);
+ });
+});
