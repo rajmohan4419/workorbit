@@ -3,7 +3,7 @@ import { Share2 } from 'lucide-react';
 import { isMeteredDocument } from '../../lib/monetization/documentFormat';
 import { shareGeneratedFile } from '../../lib/shareGeneratedFile';
 
-export default function ShareGeneratedFileButton({ blob, filename, disabled = false, className = '', onStatus }) {
+export default function ShareGeneratedFileButton({ blob, filename, disabled = false, className = '', onStatus, label = 'Share file' }) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const pending = useRef(false);
@@ -34,7 +34,7 @@ export default function ShareGeneratedFileButton({ blob, filename, disabled = fa
     <div className={`min-w-0 ${className}`}>
       <button type="button" disabled={disabled || busy} onClick={share}
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 h-11 min-h-[44px] rounded-xl border border-accent-500 text-accent-700 dark:text-accent-300 bg-white dark:bg-stone-900 hover:bg-accent-50 dark:hover:bg-accent-950 text-sm font-semibold disabled:opacity-50">
-        <Share2 size={16} aria-hidden="true" /> {busy ? 'Opening share menu…' : 'Share file'}
+        <Share2 size={16} aria-hidden="true" /> {busy ? 'Opening share menu…' : label}
       </button>
       {!onStatus && feedback && <p role="status" className="mt-2 text-xs text-stone-600 dark:text-stone-300">{feedback}</p>}
     </div>
