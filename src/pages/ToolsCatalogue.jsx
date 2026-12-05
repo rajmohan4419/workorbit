@@ -39,7 +39,7 @@ export default function ToolsCatalogue() {
 
   const filteredTools = useMemo(() => LISTED_TOOLS.filter(tool => {
     const fileTool = /^(pdf-|image-|gif-maker$|video-to-gif$|jpg-to-|png-to-|webp-to-|svg-to-|xlsx-to-|csv-to-|txt-to-|json-to-xlsx$)/.test(tool.slug);
-    const calculator = tool.category === 'Finance' && !['payslip-generator','salary-sheet-excel','gstr-2b-reconciliation'].includes(tool.slug) || tool.category === 'Career' || ['percentage','length-converter','weight-converter','temperature-converter','time-converter','timezone-converter'].includes(tool.slug);
+    const calculator = tool.category === 'Finance' && !['payslip-generator','salary-sheet-excel','gstr-2b-reconciliation'].includes(tool.slug) || tool.category === 'Career' || ['percentage','area-converter','length-converter','weight-converter','temperature-converter','time-converter','timezone-converter'].includes(tool.slug);
     const categoryMatch = category === 'All' || (category === 'Files' ? fileTool : category === 'Calculators' ? calculator : tool.category === category);
     const haystack = `${tool.name} ${tool.description} ${tool.slug}`.toLowerCase();
     return categoryMatch && haystack.includes(query.trim().toLowerCase());
