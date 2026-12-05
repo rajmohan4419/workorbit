@@ -255,13 +255,14 @@ describe('Tier 3: Cross-Feature Interactions & Pairwise Combinations (18 Tests)'
   // -------------------------------------------------------------------------
   // Interaction 17: Vercel 404 Routing (F10) + Prerendered Static Routes (F8)
   // -------------------------------------------------------------------------
-  it('T3.17: Vercel routing preserves static route HTML prerendering while handling SPA catch-all', () => {
+  it('T3.17: Vercel routing preserves static routes and limits SPA fallback to account', () => {
     const vercel = readProjectJson('vercel.json');
     expect(vercel.rewrites).toBeDefined();
-    // Non-API routes rewrite to index.html for SPA client hydration
-    const spaRewrite = vercel.rewrites.find(r => r.destination === '/index.html');
-    expect(spaRewrite).toBeDefined();
-    expect(spaRewrite.source).toContain('api/');
+    const rules = vercel.rewrites.filter(r => r.destination === '/index.html');
+    expect(rules.map(r => r.source)).toEqual(['/account']);
+    const match = new RegExp('^' + rules[0].source + '$');
+    expect(match.test('/account')).toBe(true);
+    for (const route of ['/api/invoices','/tools/video-to-gif','/tools/nonexistent','/assets/app.js','/not-found']) expect(match.test(route)).toBe(false);
   });
 
   // -------------------------------------------------------------------------

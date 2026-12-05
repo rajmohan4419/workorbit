@@ -6,11 +6,15 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createServer } from 'vite';
+import { computeLoanAmortization } from '../src/tools/finance/loanAmortization.js';
 
 const SITE = 'https://orbitboard.in';
 const DIST = path.resolve('dist');
 const PUBLIC = path.resolve('public');
-const SITEMAP_LASTMOD = '2026-10-31';
+// Dates represent known editorial updates, not deployment timestamps.
+const UPDATED_TOOLS = new Set(["experience","diff-checker","weight-converter","gif-maker","image-resizer","image-compressor","pf-and-esi-calculator","bank-reconciliation","notice-period","html-viewer","income-tax-india","fd-maturity-calculator","percentage","pdf-merge","video-to-gif","emi","hsn-sac-search","gratuity-calculator"]);
+const UPDATED_ON = '2026-12-05';
+const lastmodTag = (date) => date ? `    <lastmod>${date}</lastmod>\n` : '';
 
 const esc = (s = '') =>
   String(s)
@@ -131,8 +135,9 @@ const STATIC_ROUTES = [
 
 function headForTool(tool, content) {
   const url = `${SITE}/tools/${tool.slug}`;
-  const title = content?.title || `${tool.name} (Free Online Tool) | OrbitBoard`;
-  const description = content?.metaDescription || tool.description;
+  const baseTitle = content?.title || `${tool.name} (Free Online Tool)`;
+  const title = baseTitle.includes('OrbitBoard') ? baseTitle : `${baseTitle} | OrbitBoard`;
+  const description = content?.metaDescription || content?.intro || tool.description;
   const keywords = content?.keywords || `${tool.name}, free online tool`;
   const faq = content?.faq || [];
 
@@ -307,6 +312,23 @@ function applyHead(template, h) {
   return out;
 }
 
+// Static editorial HTML is visible before React mounts; React replaces it with the live workspace.
+function rootWithContent(template, noscript, extra = '') {
+  const body = noscript.replace(/^<noscript>/, '').replace(/<\/noscript>$/, '');
+  const visible = body.replace('</main>', extra + '</main>');
+  return template.replace('<div id="root"></div>', () => '<div id="root"><div class="mx-auto max-w-4xl px-5 py-8 space-y-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:font-semibold [&_a]:underline">' + visible + '</div></div>' + '<noscript><p>Enable JavaScript to use the interactive workspace.</p></noscript>');
+}
+function emiLinks(variants, current) {
+  return '<nav aria-label="Popular loan amounts and tenures"><h2>Popular loan amounts &amp; tenures</h2><ul><li><a href="/tools/emi">Main EMI calculator</a></li>' + variants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==current).map(v=>'<li><a href="/tools/'+esc(v.slug)+'">'+esc(v.name)+'</a></li>').join('')+'</ul></nav>';
+}
+function emiStaticSchedule(params) {
+  const {principal, interestRate, tenureYears} = params;
+  const schedule = computeLoanAmortization({principal, annualRatePct:interestRate, years:tenureYears});
+  const money = n => Math.round(n).toLocaleString('en-IN');
+  const rows = schedule.yearly.map(y=>'<tr><th scope="row">'+y.year+'</th><td>'+money(y.principalPaid)+'</td><td>'+money(y.interestPaid)+'</td><td>'+money(y.closingBalance)+'</td></tr>').join('');
+  const comparison = [10,15,20,25].map(years=>{const s=computeLoanAmortization({principal,annualRatePct:interestRate,years});return '<tr><th scope="row">'+years+'</th><td>'+money(s.emi)+'</td><td>'+money(s.totalInterest)+'</td></tr>';}).join('');
+  return '<section><h2>Year-wise amortization schedule</h2><p>Illustrative loan at '+esc(interestRate)+'% annual interest. Amounts in ₹, rounded to whole rupees.</p><div class="overflow-x-auto"><table><thead><tr><th>Year</th><th>Principal</th><th>Interest</th><th>Closing balance</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Compare loan tenures</h2><div class="overflow-x-auto"><table><thead><tr><th>Years</th><th>Monthly EMI</th><th>Total interest</th></tr></thead><tbody>'+comparison+'</tbody></table></div></section>';
+}
 function noscriptBodyForTool(tool, content) {
   const how = (content?.how || []).map((s) => `<li>${esc(s)}</li>`).join('');
   const faq = (content?.faq || []).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
@@ -316,7 +338,7 @@ function noscriptBodyForTool(tool, content) {
     ? `<p>${esc(content.article)}</p>`
     : '';
 
-  return `<noscript><main><h1>${esc(tool.name)}</h1><p>${esc(
+  return `<noscript><main><h1>${esc(content?.h1 || tool.name)}</h1><p>${esc(
     content?.intro || tool.description
   )}</p>${how ? `<h2>How to use it</h2><ol>${how}</ol>` : ''}${
     article ? `<h2>Guide & Technical Reference</h2>${article}` : ''
@@ -336,16 +358,16 @@ function generateSitemapXml(staticRoutes, liveTools, variants) {
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
   for (const r of staticRoutes) {
-    xml += `  <url>\n    <loc>${r.canonicalUrl}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${r.canonicalUrl}</loc>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`;
   }
 
   for (const tool of liveTools) {
-    xml += `  <url>\n    <loc>${SITE}/tools/${tool.slug}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${SITE}/tools/${tool.slug}</loc>\n${lastmodTag(UPDATED_TOOLS.has(tool.slug) ? UPDATED_ON : null)}    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
   }
 
   for (const v of variants) {
     if (v.canonicalUrl !== `${SITE}/tools/${v.slug}`) continue;
-    xml += `  <url>\n    <loc>${SITE}/tools/${v.slug}</loc>\n    <lastmod>${SITEMAP_LASTMOD}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>${SITE}/tools/${v.slug}</loc>\n${lastmodTag(v.baseToolSlug === 'emi' ? UPDATED_ON : null)}    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
   }
 
   xml += `</urlset>\n`;
@@ -424,13 +446,13 @@ async function main() {
     // 1. Prerender Static Routes
     let staticWritten = 0;
     for (const route of STATIC_ROUTES) {
-      const html = applyHead(template, {
+      const html = rootWithContent(applyHead(template, {
         url: route.canonicalUrl,
         canonicalUrl: route.canonicalUrl,
         title: route.title,
         description: route.description,
         keywords: route.keywords,
-      }).replace('<div id="root"></div>', `${route.noscript}<div id="root"></div>`);
+      }), route.noscript, route.path === '/tools' ? '<ul>'+LISTED_TOOLS.map(t=>'<li><a href="/tools/'+esc(t.slug)+'">'+esc(t.name)+'</a></li>').join('')+'</ul>' : '');
 
       const targetPath = path.join(DIST, route.distFile);
       await mkdir(path.dirname(targetPath), { recursive: true });
@@ -444,10 +466,7 @@ async function main() {
     for (const tool of LISTED_TOOLS) {
       const content = TOOL_CONTENT[tool.slug];
       const h = headForTool(tool, content);
-      const html = applyHead(template, h).replace(
-        '<div id="root"></div>',
-        `${noscriptBodyForTool(tool, content)}<div id="root"></div>`
-      );
+      const html = rootWithContent(applyHead(template, h), noscriptBodyForTool(tool, content), tool.slug === 'emi' ? emiLinks(variants, tool.slug) : '');
       const dir = path.join(DIST, 'tools', tool.slug);
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, 'index.html'), html, 'utf8');
@@ -459,10 +478,7 @@ async function main() {
     let variantsWritten = 0;
     for (const variant of variants) {
       const h = headForVariant(variant);
-      const html = applyHead(template, h).replace(
-        '<div id="root"></div>',
-        `${noscriptBodyForVariant(variant)}<div id="root"></div>`
-      );
+      const html = rootWithContent(applyHead(template, h), noscriptBodyForVariant(variant), variant.baseToolSlug === 'emi' ? emiStaticSchedule(variant.params) + emiLinks(variants, variant.slug) : '');
       const dir = path.join(DIST, 'tools', variant.slug);
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, 'index.html'), html, 'utf8');
@@ -483,8 +499,8 @@ async function main() {
     await writeFile(path.join(DIST, 'sitemap.xml'), sitemapXml, 'utf8');
     console.log(
       `Generated sitemap.xml with ${
-        STATIC_ROUTES.length + LISTED_TOOLS.length + variants.length
-      } URLs (lastmod: ${SITEMAP_LASTMOD}) to public/ and dist/`
+        STATIC_ROUTES.length + LISTED_TOOLS.length + variants.filter(v=>v.canonicalUrl===`${SITE}/tools/${v.slug}`).length
+      } canonical URLs to public/ and dist/`
     );
   } finally {
     await server.close();

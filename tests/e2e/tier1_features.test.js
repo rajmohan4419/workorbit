@@ -515,7 +515,7 @@ describe('Tier 1: Feature Coverage (F1 to F18)', () => {
       expect(vercel.rewrites).toBeDefined();
       const catchAll = vercel.rewrites.find(r => r.destination === '/index.html');
       expect(catchAll).toBeDefined();
-      expect(catchAll.source).toContain('(?!api/)');
+      expect(catchAll.source).toBe('/account');
     });
 
     it('T1.F10.5: Client routing resolves known routes with unreleased ideas excluded from public routes', () => {

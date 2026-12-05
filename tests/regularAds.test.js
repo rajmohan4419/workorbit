@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import config from '../vercel.json';
 import { describe, expect, it } from 'vitest';
 import { isRegularAdTool } from '../src/lib/regularAds';
@@ -42,11 +43,14 @@ describe('advertising CSP isolation and routing', () => {
     expect(policy).toContain("frame-ancestors 'self'");
   });
 
-  it('preserves the existing SPA and API routing contract', () => {
-    const rule = config.rewrites.find(rule => rule.destination === '/index.html');
-    expect(rule.source).toBe('/((?!api/).*)');
-    expect(new RegExp('^' + rule.source + '$').test('/api/invoices')).toBe(false);
-    expect(new RegExp('^' + rule.source + '$').test('/tools/video-to-gif')).toBe(true);
+  it('preserves static ad-tool pages, account SPA access and API isolation', () => {
+    const rules = config.rewrites.filter(rule => rule.destination === '/index.html');
+    expect(rules.map(rule => rule.source)).toEqual(['/account']);
+    const rule = rules[0];
+    expect(rule.missing).toContainEqual({type:'host',value:'ads.orbitboard.in'});
+    expect(rule.missing).toContainEqual({type:'host',value:'discover.orbitboard.in'});
+    expect(existsSync('dist/tools/video-to-gif/index.html')).toBe(true);
+    expect(existsSync('dist/404.html')).toBe(true);
   });
 });
 

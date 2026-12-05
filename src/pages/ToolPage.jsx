@@ -1,3 +1,4 @@
+import { computeLoanAmortization } from '../tools/finance/loanAmortization';
 import { Link, useParams } from 'react-router-dom';
 import { lazy, useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { 
@@ -265,11 +266,14 @@ function VariantEmi({ params }) {
   const [principal, setPrincipal] = useState(String(params?.principal ?? '1000000'));
   const [rate, setRate] = useState(String(params?.interestRate ?? '8.5'));
   const [years, setYears] = useState(String(params?.tenureYears ?? '20'));
-  const p = num(principal), r = num(rate) / 1200, n = Math.max(1, Math.round(num(years) * 12));
-  const emi = r ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : p / n;
-  const total = emi * n;
+  const p = Number(principal), annualRate = Number(rate), tenure = Number(years);
+  const valid = [principal,rate,years].every(x=>String(x).trim()!=='') && Number.isFinite(p) && p > 0 && p <= 1e12 && Number.isFinite(annualRate) && annualRate >= 0 && annualRate <= 100 && Number.isFinite(tenure) && tenure >= 1/12 && tenure <= 50;
+  const schedule = computeLoanAmortization({principal:valid?p:0,annualRatePct:valid?annualRate:0,years:valid?tenure:0});
+  const emi = schedule.emi, total = schedule.totalPayment;
+  const comparisons = valid ? [...new Set([10,15,20,25,tenure])].sort((a,b)=>a-b).map(y=>({years:y,...computeLoanAmortization({principal:p,annualRatePct:annualRate,years:y})})) : [];
 
   useEffect(() => {
+    if (!valid) return;
     updateSharePayload({
       headlineMetric: `₹ ${money(emi)} Monthly EMI`,
       subMetrics: [
@@ -280,28 +284,35 @@ function VariantEmi({ params }) {
       summaryText: `Calculated monthly EMI of ₹ ${money(emi)} on a ₹ ${money(p)} loan at ${rate}% for ${years} years`,
       queryParams: { principal, interestRate: rate, tenureYears: years },
     });
-  }, [emi, p, total, rate, years, principal, updateSharePayload]);
+  }, [valid, emi, p, total, rate, years, principal, updateSharePayload]);
 
   return (
     <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
       <div className="lg:col-span-7 space-y-4">
         <Field label="Loan amount (₹)" value={principal} onChange={setPrincipal} />
         <Field label="Annual interest rate (%)" value={rate} onChange={setRate} />
+        <div className="flex flex-wrap gap-2" aria-label="Illustrative interest rates">{[8,8.5,9,10,11,12].map(r=><button type="button" key={r} aria-pressed={Number(rate)===r} onClick={()=>setRate(String(r))} className="border rounded-md px-3 py-2 text-sm">{r}%</button>)}</div>
         <Field label="Tenure (years)" value={years} onChange={setYears} />
       </div>
       <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        <Result label="Monthly EMI" value={`₹ ${money(emi)}`} highlight />
-        <Result label="Total interest" value={`₹ ${money(total - p)}`} />
-        <Result label="Total repayment" value={`₹ ${money(total)}`} />
+        <Result label="Monthly EMI" value={valid?`₹ ${money(emi)}`:'—'} highlight />
+        <Result label="Total interest" value={valid?`₹ ${money(total - p)}`:'—'} />
+        <Result label="Total repayment" value={valid?`₹ ${money(total)}`:'—'} />
         <button
           type="button"
-          onClick={() => openShareModal()}
+          disabled={!valid} onClick={() => openShareModal()}
           className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--orbit-border)] bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:text-accent-600 dark:hover:text-accent-400 transition shadow-2xs cursor-pointer active:scale-[0.98]"
         >
           <Share2 size={14} className="text-stone-400" />
           <span>Share Result Scorecard</span>
         </button>
       </div>
+      {!valid && <p role="alert" className="lg:col-span-12 text-sm">Enter a positive loan amount, rate from 0–100%, and tenure up to 50 years.</p>}
+      {valid && <div className="lg:col-span-12 space-y-6">
+        <section><h2 className="font-semibold mb-2">Compare loan tenures at {rate}%</h2><div className="overflow-x-auto"><table className="w-full text-sm text-right"><thead><tr><th scope="col" className="text-left">Years</th><th scope="col">Monthly EMI (₹)</th><th scope="col">Total interest (₹)</th></tr></thead><tbody>{comparisons.map(row=><tr key={row.years} className="border-t"><th scope="row" className="text-left py-2">{row.years}</th><td>{money(row.emi)}</td><td>{money(row.totalInterest)}</td></tr>)}</tbody></table></div></section>
+        <section><h2 className="font-semibold mb-2">Year-wise amortization schedule</h2><div className="overflow-x-auto"><table className="w-full text-sm text-right"><thead><tr><th scope="col" className="text-left">Year</th><th scope="col">Principal (₹)</th><th scope="col">Interest (₹)</th><th scope="col">Closing balance (₹)</th></tr></thead><tbody>{schedule.yearly.map(row=><tr key={row.year} className="border-t"><th scope="row" className="text-left py-2">{row.year}</th><td>{money(row.principalPaid)}</td><td>{money(row.interestPaid)}</td><td>{money(row.closingBalance)}</td></tr>)}</tbody></table></div></section>
+        <p className="text-xs text-stone-500">Illustrative fixed-rate reducing-balance calculations; fees and rate changes are excluded.</p>
+      </div>}
     </div>
   );
 }
@@ -811,7 +822,7 @@ export default function ToolPage() {
                   <ComingSoon tool={tool} />
                 )
               ) : Tool ? (
-                <Tool />
+                slug === 'emi' ? <VariantEmi params={{principal:1000000,interestRate:8.5,tenureYears:20}} /> : <Tool />
               ) : (
                 <ComingSoon tool={tool} />
               )}
@@ -825,6 +836,7 @@ export default function ToolPage() {
 
           {adEligible && slug !== 'gst-invoice-generator' && <SampleAd category={tool?.category} />}
 
+          {(slug === 'emi' || variant?.baseToolSlug === 'emi') && <nav aria-label="Popular loan amounts and tenures" className="rounded-md border border-[var(--orbit-border)] p-4 my-4"><h2 className="font-semibold mb-3">Popular loan amounts & tenures</h2><div className="grid sm:grid-cols-2 gap-2 text-sm"><Link to="/tools/emi">Main EMI calculator</Link>{toolVariants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==slug).map(v=><Link key={v.slug} to={'/tools/'+v.slug} className="underline">{v.name}</Link>)}</div></nav>}
           <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-5 pt-6 border-t border-[var(--orbit-border)]">
             <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">How it works</h2>
 

@@ -471,15 +471,15 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
       expect(publicSitemap).toBe(distSitemap);
     });
 
-    it('M3.18: Contains one URL per indexable page with uniform lastmod 2026-10-31', () => {
+    it('M3.18: Contains one URL per indexable page with editorial lastmod for updated pages', () => {
       if (!DIST_EXISTS) return; // requires npm run build
       const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
 
       const locMatches = sitemap.match(/<loc>/g) || [];
-      const lastmodMatches = sitemap.match(/<lastmod>2026-10-31<\/lastmod>/g) || [];
+      const lastmodMatches = sitemap.match(/<lastmod>2026-12-05<\/lastmod>/g) || [];
 
       expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
-      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
+      expect(lastmodMatches.length).toBe(18 + 16);
     });
 
     it('M3.19: All static routes, live tools, and variants are present in sitemap.xml', () => {
@@ -537,7 +537,8 @@ describe('Milestone 3 Adversarial Verification & Mathematical Oracle Suite', () 
 
       const spaRewrite = vercel.rewrites.find((r) => r.destination === '/index.html');
       expect(spaRewrite).toBeDefined();
-      expect(spaRewrite.source).toBe('/((?!api/).*)');
+      expect(spaRewrite.source).toBe('/account');
+      expect(vercel.rewrites.filter(r=>r.destination==='/index.html').map(r=>r.source)).toEqual(['/account']);
     });
   });
 
