@@ -332,45 +332,6 @@ function VariantEmi({ params }) {
   );
 }
 
-function calculateNewTax(taxable) {
-  const slabs = [
-    [400000, 0],
-    [400000, 0.05],
-    [400000, 0.10],
-    [400000, 0.15],
-    [400000, 0.20],
-    [400000, 0.25],
-    [Infinity, 0.30],
-  ];
-  let remaining = taxable, tax = 0;
-  for (const [limit, rate] of slabs) {
-    const amount = Math.min(remaining, limit);
-    if (amount <= 0) break;
-    tax += amount * rate;
-    remaining -= amount;
-  }
-  if (taxable <= 1200000) tax = Math.max(0, tax - 60000);
-  return tax * 1.04;
-}
-
-function calculateOldTax(taxable) {
-  const slabs = [
-    [250000, 0],
-    [250000, 0.05],
-    [500000, 0.20],
-    [Infinity, 0.30],
-  ];
-  let remaining = taxable, tax = 0;
-  for (const [limit, rate] of slabs) {
-    const amount = Math.min(remaining, limit);
-    if (amount <= 0) break;
-    tax += amount * rate;
-    remaining -= amount;
-  }
-  if (taxable <= 500000) tax = Math.max(0, tax - 12500);
-  return tax * 1.04;
-}
-
 function VariantSalaryCalculator({params}) { return <SalaryCalculator params={params}/>; }
 
 const SCHEMA_CATEGORY = {
