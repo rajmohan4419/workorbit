@@ -366,8 +366,8 @@ export const TOOL_CONTENT = {
   'image-compressor': {
     title: "Image Compressor & MB Reducer – Reduce Image Size Online | OrbitBoard",
     h1: "Image Compressor & MB Reducer",
-    metaDescription: "Reduce JPG, PNG and WebP image size in your browser. Choose a target size in KB or MB and check the resulting file before downloading.",
-    intro: "Reduce the size of a photo for forms, email or websites. Choose a target size or adjust quality, then preview the compressed image before downloading.",
+    metaDescription: "Reduce JPG, PNG and WebP image size in your browser. Choose a target size in KB or MB and check the resulting file size before downloading.",
+    intro: "Reduce the size of a photo for forms, email or websites. Choose a target size or adjust quality, then check the output size before downloading.",
     keywords: 'online compressor, size compressor, online mb reducer, reduce image, compress image',
     how: ["Select an image.","Choose JPEG or WebP and set a target size or quality.","Compress, check the actual output size and download."],
     faq: [["Can I reduce an image to 100 KB or 1 MB?","Enter the target size and unit. Compression attempts to meet the limit by reducing quality and, if needed, dimensions. If it cannot reach the limit, the tool reports the actual size."],["Does compression change the image dimensions?","Quality mode preserves dimensions; target-size mode may reduce dimensions to meet the limit."],["Can I compress PDF or video files here?","No. This tool handles images. Use the dedicated PDF tools for PDF files."],["Are images uploaded?","Image compression runs locally in your browser. Choosing a file from a connected drive is a separate data flow."]]
