@@ -1,6 +1,7 @@
+import { calculateWeightPrice } from '../../engines/weightPrice';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { useState } from 'react';
-import { Field, Result } from '../../components/tools/ToolFields';
+import { Field, Result, SelectField } from '../../components/tools/ToolFields';
 import { FileUploadWithDrive } from '../../components/tools/FileUploadWithDrive';
 import { money, num, downloadBlob } from '../../lib/toolFormat';
 import { csvToXlsx, jsonToXlsx, xlsxToCsv } from '../../engines/spreadsheet';
@@ -14,9 +15,12 @@ export function Converter({ type }) {
   };
   const cfg = configs[type]; const keys = Object.keys(cfg.units);
   const [value, setValue] = useState('1'); const [from, setFrom] = useState(keys[0]); const [to, setTo] = useState(keys[1] || keys[0]);
-  const [pricePerKg,setPricePerKg]=useState('');
+  const [unitPrice, setUnitPrice] = useState('');
+  const [priceBasis, setPriceBasis] = useState('from');
+  const pricingUnit = priceBasis === 'to' ? to : from;
   const result = num(value) * cfg.units[from] / cfg.units[to];
-  const price = pricePerKg.trim()!=='' && Number.isFinite(Number(pricePerKg)) && Number(pricePerKg)>=0 && value.trim()!=='' && Number.isFinite(Number(value)) && Number(value)>=0 ? Number(value)*cfg.units[from]/1000*Number(pricePerKg) : null;
+  const price = type === 'weight' ? calculateWeightPrice({ value, unitPrice, fromFactor: cfg.units[from], pricingFactor: cfg.units[pricingUnit] }) : null;
+  const priceText = price === null ? '' : price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const text = `${value} ${cfg.labels[from]} = ${Number.isFinite(result) ? result.toLocaleString('en-IN', { maximumFractionDigits: 8 }) : 'Invalid'} ${cfg.labels[to]}`;
 
   return (
@@ -40,8 +44,20 @@ export function Converter({ type }) {
       </div>
       <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-4">
         <Result label="Converted value" value={text} highlight />
-        {type==='weight' && <section className="border-t border-[var(--orbit-border)] pt-4 space-y-3"><h3 className="font-semibold">Weight to price calculator</h3><Field label="Price per kilogram" value={pricePerKg} onChange={setPricePerKg}/>{price!==null&&<Result label="Price for entered weight" value={money(price)} highlight/>}<p className="text-xs text-stone-500">Use the same currency for price per kg and the result.</p></section>}
-        <ExportActions content={text} filename={`orbitboard-${type}-conversion.txt`} />
+        {type === 'weight' && (
+          <section className="border-t border-[var(--orbit-border)] pt-4 space-y-3">
+            <h3 className="font-semibold">Weight to price calculator</h3>
+            <SelectField label="Price basis" value={priceBasis} onChange={setPriceBasis}>
+              <option value="from">Per {from} (From — {cfg.labels[from]})</option>
+              <option value="to">Per {to} (To — {cfg.labels[to]})</option>
+            </SelectField>
+            <Field label={`Price per ${pricingUnit}`} value={unitPrice} onChange={setUnitPrice} />
+            {price !== null && <Result label="Total price for entered weight" value={priceText} highlight />}
+            {price !== null && <p className="text-xs text-stone-500">{(Number(value) * cfg.units[from] / cfg.units[pricingUnit]).toLocaleString('en-IN', {maximumFractionDigits: 8})} {pricingUnit} × {unitPrice} per {pricingUnit}</p>}
+            <p className="text-xs text-stone-500">Enter the price per selected unit in your preferred currency. The result uses the same currency.</p>
+          </section>
+        )}
+        <ExportActions content={price === null ? text : `${text}\nUnit price: ${unitPrice} per ${pricingUnit}\nTotal price: ${priceText}`} filename={`orbitboard-${type}-conversion.txt`} />
       </div>
     </div>
   );
