@@ -21,26 +21,30 @@ export const GIF_LIMITS = {
   maxInterval: 5,
 };
 
-export function computeFrameLayout({ srcW, srcH, size, mode }) {
+export function computeFrameLayout({ srcW, srcH, size, width = size, height = size, mode = 'fit' }) {
+  if (![srcW,srcH,width,height].every(n=>Number.isFinite(n)&&n>0)) throw new Error('Invalid frame dimensions.');
   const full = { sx: 0, sy: 0, sw: srcW, sh: srcH };
-  if (mode === 'stretch') {
-    return { ...full, dx: 0, dy: 0, dw: size, dh: size };
-  }
+  if (mode === 'stretch') return { ...full, dx: 0, dy: 0, dw: width, dh: height };
   if (mode === 'crop') {
-    const side = Math.min(srcW, srcH);
-    return {
-      sx: (srcW - side) / 2,
-      sy: (srcH - side) / 2,
-      sw: side,
-      sh: side,
-      dx: 0, dy: 0, dw: size, dh: size,
-    };
+    const scale = Math.max(width/srcW,height/srcH);
+    const sw=width/scale, sh=height/scale;
+    return { sx:(srcW-sw)/2, sy:(srcH-sh)/2, sw, sh, dx:0, dy:0, dw:width, dh:height };
   }
-  // fit (default)
-  const scale = Math.min(size / srcW, size / srcH);
-  const dw = srcW * scale;
-  const dh = srcH * scale;
-  return { ...full, dx: (size - dw) / 2, dy: (size - dh) / 2, dw, dh };
+  const scale = Math.min(width/srcW,height/srcH);
+  const dw=srcW*scale, dh=srcH*scale;
+  return {...full,dx:(width-dw)/2,dy:(height-dh)/2,dw,dh};
+}
+
+// Share the actual placement geometry with the encoder.
+export function drawGifFrame(ctx,image,{width,height,mode='fit'}) {
+  const layout=computeFrameLayout({srcW:image.naturalWidth||image.width,srcH:image.naturalHeight||image.height,width,height,mode});
+  // GIF encoder produces opaque frames. Use a predictable white background for
+  // fit padding and transparent source pixels rather than arbitrary palette index 0.
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,width,height);
+  const {sx,sy,sw,sh,dx,dy,dw,dh}=layout;
+  ctx.drawImage(image,sx,sy,sw,sh,dx,dy,dw,dh);
+  return layout;
 }
 
 export function validateGifInputs({ fileCount, totalBytes, size, interval }) {
@@ -48,7 +52,7 @@ export function validateGifInputs({ fileCount, totalBytes, size, interval }) {
   if (fileCount < GIF_LIMITS.minFrames) errors.push(`Choose at least ${GIF_LIMITS.minFrames} images.`);
   if (fileCount > GIF_LIMITS.maxFrames) errors.push(`Use at most ${GIF_LIMITS.maxFrames} images.`);
   if (totalBytes > GIF_LIMITS.maxTotalBytes) errors.push('The images together are larger than 40 MB. Use smaller or fewer images.');
-  if (!(size >= GIF_LIMITS.minSize && size <= GIF_LIMITS.maxSize)) errors.push(`Size must be between ${GIF_LIMITS.minSize} and ${GIF_LIMITS.maxSize} pixels.`);
+  if (!(Number.isInteger(size) && size >= GIF_LIMITS.minSize && size <= GIF_LIMITS.maxSize)) errors.push(`Size must be between ${GIF_LIMITS.minSize} and ${GIF_LIMITS.maxSize} pixels.`);
   if (!(interval >= GIF_LIMITS.minInterval && interval <= GIF_LIMITS.maxInterval)) errors.push(`Frame time must be between ${GIF_LIMITS.minInterval} and ${GIF_LIMITS.maxInterval} seconds.`);
   return errors;
 }
