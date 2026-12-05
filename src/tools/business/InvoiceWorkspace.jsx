@@ -84,21 +84,22 @@ export function InvoiceWorkspace(){
  <details className="invoice-disclosure invoice-customer"><summary><span><small>CUSTOMER</small><strong>{invoice.buyer.name||'Add customer'}</strong><span>{invoice.buyer.city||'Billing address and GSTIN'}</span></span><span className="invoice-edit-label">Edit</span></summary><div className="invoice-disclosure-body"><AddressFields title="Buyer" value={invoice.buyer} foreign={invoice.type==='export'} onChange={buyer=>update(i=>({...i,buyer}))}/></div></details>
  <section className="invoice-items"><h3>Items</h3><div className="invoice-item-list">{invoice.items.map((item,index)=>{
  const edit=(key,value)=>{setClassification(null);update(i=>({...i,items:i.items.map((v,n)=>n===index?{...v,[key]:value}:v)}));};
+ const selectClassification=(entry,fillDescription=false)=>{update(i=>({...i,items:i.items.map(v=>v.id===item.id?{...v,hsn:entry.code,kind:entry.kind,gstRate:'',...(fillDescription?{description:entry.description}:{})}:v)}));setClassification({itemId:item.id,entry});};
  return <div className="invoice-item" key={item.id}><div className="invoice-item-main">
- <label className="invoice-item-description">Product / service<input aria-label={`Line ${index+1} description`} placeholder="Describe an item" value={item.description} onChange={e=>edit('description',e.target.value)}/></label>
+ <label className="invoice-item-description">Product / service<ClassificationInput label={`Line ${index+1} description`} placeholder="Search product, service or HSN / SAC" value={item.description} onChange={v=>edit('description',v)} onSelect={entry=>selectClassification(entry,true)}/></label>
  <label>Qty<input aria-label={`Line ${index+1} quantity`} inputMode="decimal" value={item.qty} onChange={e=>edit('qty',e.target.value)}/></label>
  <label>Rate<input aria-label={`Line ${index+1} rate`} inputMode="decimal" value={item.rate} onChange={e=>edit('rate',e.target.value)}/></label>
  <label>GST %<input aria-label={`Line ${index+1} gstRate`} inputMode="decimal" value={item.gstRate} onChange={e=>edit('gstRate',e.target.value)}/></label>
  <div className="invoice-item-amount"><small>Amount</small><strong>{validation.totals?validation.totals.lines[index].total.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}</strong></div>
  </div><div className="invoice-item-actions"><details><summary>HSN, unit, discount & cess</summary><div className="invoice-grid">
- <ClassificationInput label={`Line ${index+1} HSN / SAC`} placeholder="HSN / SAC code" value={item.hsn} onChange={v=>edit('hsn',v)} onSelect={entry=>{edit('hsn',entry.code);setClassification({itemId:item.id,entry});}}/>
+ <ClassificationInput label={`Line ${index+1} HSN / SAC`} placeholder="HSN / SAC code" value={item.hsn} onChange={v=>edit('hsn',v)} onSelect={entry=>selectClassification(entry)}/>
  <label>Kind<select aria-label={`Line ${index+1} kind`} value={item.kind} onChange={e=>edit('kind',e.target.value)}>{['goods','services','charge'].map(k=><option key={k}>{k}</option>)}</select></label>
  <label>Unit<input aria-label={`Line ${index+1} unit`} value={item.unit} onChange={e=>edit('unit',e.target.value)}/></label>
  {['discount','cessRate'].map(k=><label key={k}>{k==='discount'?'Discount %':'Cess %'}<input aria-label={`Line ${index+1} ${k}`} inputMode="decimal" value={item[k]} onChange={e=>edit(k,e.target.value)}/></label>)}
  {item.kind==='charge'&&<label className="invoice-check"><input type="checkbox" checked={Boolean(item.taxTreatmentReviewed)} onChange={e=>edit('taxTreatmentReviewed',e.target.checked)}/>Tax treatment reviewed</label>}
  </div></details><button aria-label={`Remove line ${index+1}`} onClick={()=>update(i=>({...i,items:i.items.filter((_,n)=>n!==index)}))}>Remove</button></div></div>;
  })}</div><button className="invoice-add-item" onClick={()=>update(i=>({...i,items:[...i.items,{...newInvoice().items[0],id:crypto.randomUUID()}]}))}>+ Add line item</button>
- {classification&&<GstRateReference entry={classification.entry} onApply={rate=>update(i=>({...i,items:i.items.map(v=>v.id===classification.itemId?{...v,gstRate:String(rate)}:v)}))}/>}</section>
+ {classification&&<GstRateReference key={`${classification.itemId}-${classification.entry.kind}-${classification.entry.code}`} entry={classification.entry} onApply={rate=>update(i=>({...i,items:i.items.map(v=>v.id===classification.itemId?{...v,gstRate:String(rate)}:v)}))}/>}</section>
  <details className="invoice-disclosure"><summary>Shipping & delivery</summary><div className="invoice-disclosure-body">
  <label className="invoice-check"><input type="checkbox" checked={invoice.shipping.sameAsBilling!==false} onChange={e=>set('shipping','sameAsBilling',e.target.checked)}/>Same as billing address</label>
  {invoice.shipping.sameAsBilling===false&&<AddressFields title="Ship to" value={invoice.shipping.address} foreign={invoice.type==='export'} onChange={address=>set('shipping','address',address)}/>}
