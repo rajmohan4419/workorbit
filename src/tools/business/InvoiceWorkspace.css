@@ -33,3 +33,14 @@
 .invoice-rate-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:14px 18px}
 .invoice-rate-modal>footer{border-top:1px solid var(--inv-line,#dedee8);justify-content:flex-end}
 @media(max-width:600px){.invoice-rate-modal{max-height:92dvh}.invoice-rate-body,.invoice-rate-modal>header,.invoice-rate-modal>footer{padding:12px}}
+
+/* Actionable invoice validation: visible summary, field and section states. */
+.invoice-error-summary{margin:16px 0;padding:16px;border:1px solid #dc2626;border-left-width:4px;border-radius:8px;background:#fef2f2;color:#991b1b;scroll-margin-top:24px}
+.invoice-error-summary h3{margin:0 0 6px;font-weight:700}
+.invoice-error-summary p{font-size:13px;margin:0 0 8px}
+.invoice-error-summary ul{list-style:disc;padding-left:20px;margin:0}
+.invoice-workspace .invoice-error-summary button,.invoice-workspace .invoice-review li button{display:inline;text-align:left;background:transparent;border:0;padding:5px 0;min-height:32px;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+.invoice-workspace .invoice-invalid-field{border-color:#dc2626!important;outline:1px solid #dc2626;outline-offset:0;scroll-margin-top:24px}
+.invoice-workspace .invoice-invalid-section{outline:1px solid #dc2626;outline-offset:3px;border-radius:8px}
+.invoice-invalid-section>summary{color:#b91c1c}
+.invoice-invalid-section>summary::before{content:'!';display:inline-grid;place-items:center;width:18px;height:18px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font-weight:700}
