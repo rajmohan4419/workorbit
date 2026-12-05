@@ -111,7 +111,7 @@ export default function GlobalTimeZoneConverter() {
     } catch {
       // fallback
     }
-  }, [sourceZone, sourceDate, sourceTime, selectedDestinations]);
+  }, [sourceZone, sourceDate, sourceTime, destinations]);
 
   const resetToNow = useCallback(() => {
     const now = formatZoneTime(new Date(),sourceZone);
@@ -120,22 +120,27 @@ export default function GlobalTimeZoneConverter() {
   }, [sourceZone]);
 
   const sourceUtcDate = useMemo(() => {
-    if (!sourceDate || !sourceTime) return new Date();
+    if (!sourceDate || !sourceTime) return null;
     const [y, m, d] = sourceDate.split('-').map(Number);
     const [h, min] = sourceTime.split(':').map(Number);
-    if (!y || !m || !d || isNaN(h) || isNaN(min)) return new Date();
-    return getUtcTimestamp(y, m, d, h, min, sourceZone);
+    if (!y || !m || !d || !Number.isInteger(h) || !Number.isInteger(min) || h<0 || h>23 || min<0 || min>59) return null;
+    const calendar=new Date(Date.UTC(y,m-1,d));
+    if(calendar.getUTCFullYear()!==y||calendar.getUTCMonth()!==m-1||calendar.getUTCDate()!==d)return null;
+    const instant=getUtcTimestamp(y,m,d,h,min,sourceZone);
+    const local=formatZoneTime(instant,sourceZone);
+    return local.year===y&&local.month===m&&local.day===d&&local.hour===h&&local.minute===min?instant:null;
   }, [sourceDate, sourceTime, sourceZone]);
 
   const sourceInfo = useMemo(() => {
-    return formatZoneTime(sourceUtcDate, sourceZone);
+    return sourceUtcDate ? formatZoneTime(sourceUtcDate, sourceZone) : null;
   }, [sourceUtcDate, sourceZone]);
 
   const sourceOffsetMs = useMemo(() => {
-    return getOffsetMs(sourceUtcDate, sourceZone);
+    return sourceUtcDate ? getOffsetMs(sourceUtcDate, sourceZone) : 0;
   }, [sourceUtcDate, sourceZone]);
 
   const conversions = useMemo(() => {
+    if (!sourceInfo) return [];
     return destinations.map(destId => {
       const tzObj = TIMEZONES.find(t => t.id === destId) || { id: destId, name: destId, city: destId, region: '' };
       const info = formatZoneTime(sourceUtcDate, destId);
@@ -175,6 +180,7 @@ export default function GlobalTimeZoneConverter() {
   }, []);
 
   const copyAllText = useMemo(() => {
+    if (!sourceInfo) return '';
     const srcObj = TIMEZONES.find(t => t.id === sourceZone);
     const lines = [
       `Global Time Zone Conversion`,
@@ -190,6 +196,7 @@ export default function GlobalTimeZoneConverter() {
   useEffect(() => {
     if (!conversions.length) { updateSharePayload(null); return; }
     updateSharePayload({
+      presentation: 'time-comparison',
       headlineMetric: sourceInfo.formatted,
       subMetrics: conversions.slice(0,3).map(c=>({label:c.tzObj.city,value:c.info.timeStr+' '+c.info.tzName})),
       summaryText: copyAllText,
@@ -246,6 +253,7 @@ export default function GlobalTimeZoneConverter() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
+            disabled={!sourceInfo}
             onClick={handleCopyShareLink}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-accent-50 dark:bg-accent-950/50 text-accent-700 dark:text-accent-300 border border-accent-200 dark:border-accent-800 hover:bg-accent-100 dark:hover:bg-accent-900/50 transition cursor-pointer"
           >
@@ -286,13 +294,15 @@ export default function GlobalTimeZoneConverter() {
         setSourceTime={setSourceTime}
         timezones={TIMEZONES}
         onResetToNow={resetToNow}
-        formattedSourceTime={sourceInfo.formatted}
+        formattedSourceTime={sourceInfo?.formatted || 'Enter a valid date and time in this zone.'}
       />
 
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 items-start">
+      {!sourceInfo&&<p role="alert" className="text-sm text-red-700 dark:text-red-300">This source time is invalid or does not exist due to a daylight saving transition. Choose another time.</p>}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 items-start">
         <div className="min-w-0">
           <DestinationZoneSelector
             selectedDestinations={destinations}
+            conversions={conversions}
             sourceZone={sourceZone}
             filteredZones={filteredZones}
             filterQuery={filterQuery}
