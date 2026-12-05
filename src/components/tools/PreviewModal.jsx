@@ -1,5 +1,5 @@
 import { SOCIAL_IMAGE_DESTINATIONS } from '../../lib/socialImageDestinations';
-import { copyGeneratedImage } from '../../lib/copyGeneratedImage';
+import { copyGeneratedImage, clipboardImageLabel } from '../../lib/copyGeneratedImage';
 import ShareGeneratedFileButton from './ShareGeneratedFileButton';
 import { useTaskFeedback } from '../../lib/feedback/useTaskFeedback';
 import { createFeedbackTask, previewReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
@@ -34,12 +34,13 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
   const [socialBlob,setSocialBlob] = useState(null);
   const metered = isMeteredDocument(filename, mimeType || blob?.type);
   const report = message => setActionFeedback({blob,message});
+  const copyFormat = clipboardImageLabel(blob?.type);
   const copyImage = async () => {
     if (metered || copyBusy || !blob) return;
     setCopyBusy(true);
     try {
       const outcome = await copyGeneratedImage(blob);
-      report(outcome === 'copied' ? (blob.type === 'image/gif' ? 'Still image copied as PNG. Use sharing or download for the animated GIF.' : 'Image copied to clipboard as PNG.') : 'Image clipboard is unavailable here. Download the image and attach it manually.');
+      report(outcome === 'copied' ? (blob.type === 'image/gif' && copyFormat === 'PNG' ? 'Still image copied as PNG. Download the GIF to preserve animation.' : 'Image copied to clipboard as '+copyFormat+'. The receiving app may change its format.') : 'Image clipboard is unavailable here. Download the image and attach it manually.');
     } finally { setCopyBusy(false); }
   };
 
@@ -213,7 +214,7 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
           {queueLength > 1 && <p className="px-5 py-2 text-xs text-stone-600">{queueLength} files queued. Each confirmed PDF/XLSX file counts as one download.</p>}
           <div className="shrink-0 border-t border-[var(--orbit-border,#e5e7eb)] bg-[var(--orbit-surface,#fff)] px-4 sm:px-5 py-3 space-y-2">
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {isImage && !metered && <button type="button" onClick={copyImage} disabled={busy || copyBusy} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[var(--orbit-border)] px-4 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50"><Copy size={16} aria-hidden="true"/>{copyBusy ? "Copying…" : "Copy image"}</button>}
+            {isImage && !metered && <button type="button" onClick={copyImage} disabled={busy || copyBusy} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[var(--orbit-border)] px-4 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50"><Copy size={16} aria-hidden="true"/>{copyBusy ? "Copying…" : "Copy image ("+copyFormat+")"}</button>}
             {isImage && !metered && <button type="button" aria-expanded={socialBlob===blob} aria-controls="preview-social-destinations" disabled={busy||copyBusy} onClick={()=>setSocialBlob(current=>current===blob?null:blob)} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-accent-500 px-4 text-sm font-semibold text-accent-700 dark:text-accent-300 hover:bg-accent-50 dark:hover:bg-accent-950 disabled:opacity-50"><Share2 size={16} aria-hidden="true"/> Share to social</button>}
             {!metered && !isImage && <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy || copyBusy} onStatus={report} label="Share file" />}
             <button
@@ -232,9 +233,10 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
               {busy ? 'Downloading…' : 'Download'}
             </button>
           </div>
+          {isImage && !metered && blob?.type!=='image/png' && <p className="text-xs text-stone-600 dark:text-stone-300">{copyFormat==='PNG'?'Your browser copies this image as PNG. Download or share the original file to preserve its format.':'Copy uses '+copyFormat+'; the receiving app may change the format. Download preserves the original file.'}</p>}
           {isImage && !metered && socialBlob===blob && <section id="preview-social-destinations" aria-label="Social sharing options" className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-2 max-h-[32vh] overflow-auto">
             <p className="text-sm font-semibold">Choose where to share</p>
-            <p className="text-xs text-stone-600 dark:text-stone-300">{effectiveMime==='image/gif'?'Download the animated GIF and attach it in your chosen app. Copy image only copies a still frame.':'Copy the image, then open your chosen platform and paste it where supported, or download and attach the original file.'} No image is uploaded by OrbitBoard.</p>
+            <p className="text-xs text-stone-600 dark:text-stone-300">{effectiveMime==='image/gif'?'Download the animated GIF and attach it in your chosen app. Copy image only copies a still frame when PNG is used.':'Copy the image, then open your chosen platform and paste it where supported, or download and attach the original file.'} No image is uploaded by OrbitBoard.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               {SOCIAL_IMAGE_DESTINATIONS.map(platform=><a key={platform.name} href={platform.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-[var(--orbit-border)] px-2 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-800" aria-label={'Open '+platform.name+' in a new tab'}><span aria-hidden="true" style={{backgroundColor:platform.color}} className="shrink-0 w-6 h-6 rounded-full inline-flex items-center justify-center text-white text-xs">{platform.mark}</span><span className="flex-1">{platform.name}</span><ExternalLink size={12} className="shrink-0" aria-hidden="true"/></a>)}
             </div>
