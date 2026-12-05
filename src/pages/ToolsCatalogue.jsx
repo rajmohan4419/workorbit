@@ -134,7 +134,7 @@ export default function ToolsCatalogue() {
           </section>
 
           <section aria-label="Available utilities" className="ob-directory mt-6">
-            {filteredTools.map(tool=><div key={tool.slug} className="ob-directory-item"><Link to={`/tools/${tool.slug}`} onMouseEnter={()=>preloadToolPage(tool.slug)} onFocus={()=>preloadToolPage(tool.slug)}><strong>{tool.name}</strong><span>{tool.description}</span></Link></div>)}
+            {filteredTools.map(tool=><div key={tool.slug} className="ob-directory-item" data-ob-category={tool.category}><Link to={`/tools/${tool.slug}`} onMouseEnter={()=>preloadToolPage(tool.slug)} onFocus={()=>preloadToolPage(tool.slug)}><strong>{tool.name}</strong><span>{tool.description}</span></Link></div>)}
             {!filteredTools.length&&<p role="status">No matching utilities. Try another search or category.</p>}
           </section>
         </main>
