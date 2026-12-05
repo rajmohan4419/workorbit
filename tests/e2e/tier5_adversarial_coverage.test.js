@@ -686,13 +686,18 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite', () => {
       expect(cspHeader).toContain(computedHash);
     });
 
-    it('T5.4.5: programmatic variants generator caps at <= 150 variants with canonical tags pointing to base tools', () => {
+    it('T5.4.5: programmatic variants cap at 150 with self-canonical EMI and consolidated CTC URLs', () => {
       const variants = readProjectJson('src/data/toolVariants.json');
       expect(variants.length).toBeLessThanOrEqual(150);
 
       for (const v of variants) {
         expect(['emi', 'ctc-to-inhand']).toContain(v.baseToolSlug);
-        expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${v.baseToolSlug}`);
+        const canonicalSlug = v.baseToolSlug === 'emi' ? v.slug : 'ctc-to-inhand';
+        expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${canonicalSlug}`);
+        if (v.baseToolSlug === 'emi') {
+          expect(v.title).toContain(`₹${v.computed.monthlyEmi.toLocaleString('en-IN')}/mo`);
+          expect(v.slug).toMatch(/^emi-calculator-/);
+        }
         expect(v.intro).toBeDefined();
         expect(v.faq.length).toBeGreaterThan(0);
       }
