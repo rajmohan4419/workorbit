@@ -80,14 +80,14 @@ export default function WishesStudio() {
   };
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-900 dark:text-stone-100">
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-900 dark:text-stone-100">
       <ToolsHomeHeader />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Link to="/tools" className="inline-flex items-center gap-2 text-sm text-violet-700 dark:text-violet-300"><ArrowLeft size={16} /> All tools</Link>
         <h1 className="mt-4 text-3xl font-bold">Free Festive Wishes & Greeting Card Maker</h1>
         <p className="mt-2 max-w-2xl text-sm text-stone-600 dark:text-stone-300">Personalize a greeting, preview it instantly and download a shareable image. Everything is created in your browser.</p>
         <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <section aria-label="Customize your greeting" className="space-y-4 rounded-2xl border border-[var(--orbit-border)] bg-white p-5 dark:bg-stone-900">
+          <section aria-label="Customize your greeting" className="space-y-4 rounded-lg border border-[var(--orbit-border)] bg-white p-5 dark:bg-stone-900">
             <label className="block text-sm font-semibold">Occasion
               <select value={occasionId} onChange={event => selectOccasion(event.target.value)} className="orbit-control mt-1 w-full rounded-xl border border-stone-300 bg-white text-stone-900">
                 {OCCASIONS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -117,7 +117,7 @@ export default function WishesStudio() {
             {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
             <p className="text-xs text-stone-500 dark:text-stone-400">Share image sends the PNG on supported devices. Share via WhatsApp sends the greeting text; to share the card itself on desktop, download it and attach the image in WhatsApp.</p>
           </section>
-          <section aria-label="Live greeting card preview" className="rounded-2xl border border-[var(--orbit-border)] bg-white p-4 dark:bg-stone-900">
+          <section aria-label="Live greeting card preview" className="rounded-lg border border-[var(--orbit-border)] bg-white p-4 dark:bg-stone-900">
             <h2 className="mb-3 text-sm font-semibold">Live preview · Square card (1080 × 1080)</h2>
             <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} role="img" aria-label={occasion.heading + ' greeting card preview'} className="aspect-square w-full rounded-xl" />
           </section>

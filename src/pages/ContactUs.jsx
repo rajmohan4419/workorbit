@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Mail, MessageSquare, Send, CheckCircle } from 'lucide-react';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
 
 export default function ContactUs() {
   const [name, setName] = useState('');
@@ -24,8 +23,8 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
+
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
@@ -47,10 +46,10 @@ export default function ContactUs() {
           </div>
         </div>
 
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+        <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
           <div className="grid md:grid-cols-12 gap-8">
             <div className="md:col-span-5 space-y-6">
-              <div className="orbit-card-hover rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-4">
+              <div className="orbit-card-hover rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-4">
                 <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                   <MessageSquare size={18} className="text-accent-600" />
                   Direct Email Support
@@ -66,7 +65,7 @@ export default function ContactUs() {
                 </p>
               </div>
 
-              <div className="orbit-card-hover rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-3">
+              <div className="orbit-card-hover rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 space-y-3">
                 <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">Tool Request & Feedback</h3>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-5">
                   Is there a calculator or utility you'd like us to add? Send us your requirements and we'll prioritize it in our next release cycle.
@@ -75,7 +74,7 @@ export default function ContactUs() {
             </div>
 
             <div className="md:col-span-7">
-              <div className="rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 sm:p-8">
+              <div className="rounded-lg border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-6 sm:p-8">
                 {submitted ? (
                   <div className="py-8 text-center space-y-3">
                     <CheckCircle size={44} className="mx-auto text-emerald-600" />

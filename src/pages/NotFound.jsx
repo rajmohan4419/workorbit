@@ -19,14 +19,14 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-900 flex flex-col justify-between">
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-900 flex flex-col justify-between">
       <div>
         <ToolsHomeHeader />
-        <main className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center">
-          <div className="animate-orbit-float inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 mb-6 font-mono text-2xl font-black shadow-xs ring-4 ring-amber-500/10">
+        <main id="main-content" className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center">
+          <div className="animate-orbit-float inline-flex items-center justify-center w-16 h-16 rounded-lg bg-amber-500/10 text-amber-600 mb-6 font-mono text-2xl font-bold shadow-xs ring-4 ring-amber-500/10">
             404
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-stone-900 mb-4">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 mb-4">
             Page Not Found
           </h1>
           <p className="text-base sm:text-lg text-stone-600 max-w-xl mx-auto mb-8 leading-relaxed">

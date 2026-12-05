@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, LockKeyhole, Eye, Cookie, Server } from 'lucide-react';
 import { ToolsHomeHeader } from '../components/toolsHome/ToolsHomeHeader';
 import { ToolsHomeFooter } from '../components/toolsHome/ToolsHomeSections';
-import { QuickAccessLeftSidebar } from '../components/layout/QuickAccessLeftSidebar';
 
 export default function PrivacyPolicy() {
   useEffect(() => {
@@ -12,8 +11,8 @@ export default function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="orbit-light min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
-      <QuickAccessLeftSidebar />
+    <div className="orbit-light ob-site min-h-screen bg-[var(--orbit-canvas)] text-stone-800 dark:text-stone-100 transition-colors flex">
+
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <ToolsHomeHeader />
@@ -35,8 +34,8 @@ export default function PrivacyPolicy() {
           </div>
         </div>
 
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-          <section className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-5 sm:p-6 space-y-3">
+        <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+          <section className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-5 sm:p-6 space-y-3">
             <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
               <LockKeyhole size={18} className="text-emerald-600 dark:text-emerald-400" />
               Privacy-First Philosophy
