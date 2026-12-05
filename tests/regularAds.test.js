@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { isRegularAdTool } from '../src/lib/regularAds';
 
 describe('regular advertising eligibility', () => {
-  it.each(['video-to-gif','image-to-gif','length-converter','percentage'])('allows %s', slug => {
+  it.each(['video-to-gif','image-to-gif','length-converter','percentage','experience','notice-period','salary-hike','hsn-sac-search','gst'])('allows %s', slug => {
     expect(isRegularAdTool({slug,status:'live'},true)).toBe(true);
   });
-  it.each(['bank-reconciliation','gstr-2b-reconciliation','gst-invoice-generator','salary-sheet-excel','pdf-workspace','excel-engine','jwt-decoder','password-generator','account','unknown'])('excludes %s', slug => {
+  it.each(['bank-reconciliation','gstr-2b-reconciliation','gst-invoice-generator','salary-sheet-excel','pdf-workspace','excel-engine','jwt-decoder','password-generator','account','unknown','json-formatter','diff-checker','base64','pdf-e-sign','payslip-generator','tds-calculator-india','income-tax-india'])('excludes %s', slug => {
     expect(isRegularAdTool({slug,status:'live'},true)).toBe(false);
   });
   it('excludes missing, planned and variant tools', () => {
