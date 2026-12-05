@@ -1,9 +1,27 @@
 import ShareGeneratedFileButton from '../../components/tools/ShareGeneratedFileButton';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { directDownloadBlob } from '../../lib/toolFormat';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Field, Result } from '../../components/tools/ToolFields';
 import { num } from '../../lib/toolFormat';
+
+export function LocalTextFileInput({ accept='.txt,text/plain', onLoad, label='Upload file', disabled=false }) {
+  const [status,setStatus]=useState('');
+  const version=useRef(0);
+  async function load(event){
+    const file=event.target.files?.[0];event.target.value='';
+    if(!file)return;
+    const request=++version.current;
+    if(file.size>5*1024*1024){setStatus('Choose a text file up to 5 MB.');return;}
+    try{
+      const value=await file.text();
+      if(request!==version.current)return;
+      if(value.includes('\u0000')){setStatus('Choose a supported text file, not a binary document.');return;}
+      onLoad(value.replace(/^\uFEFF/,''));setStatus('Loaded locally: '+file.name);
+    }catch{if(request===version.current)setStatus('Unable to read file. Please try again.');}
+  }
+  return <div className="space-y-1"><label className="block text-sm font-semibold">{label}<input aria-label={label} type="file" accept={accept} disabled={disabled} onChange={load} className="block w-full mt-2 text-sm"/></label><p role="status" className="text-xs text-stone-600 dark:text-stone-300">{status||'Choose a local text file up to 5 MB, or paste below.'}</p></div>;
+}
 
 export function ExportActions({ content, filename = 'orbitboard-result.txt' }) {
   const feedback = useExportFeedback('document');
@@ -177,6 +195,7 @@ export function JsonFormatter() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".json,.txt,application/json,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-56 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base text-stone-900 dark:text-stone-100 min-h-[44px]" />
       <div className="flex gap-2">
         <button onClick={() => setMode('format')} className="rounded-xl bg-accent-600 text-white px-4 py-2.5 text-sm font-semibold min-h-[44px]">Format</button>
@@ -198,6 +217,7 @@ export function JsonToCsv() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".json,.txt,application/json,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-56 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       {error ? <p className="text-sm text-red-400">{error}</p> : (
         <div className="overflow-x-auto no-scrollbar space-y-3">
@@ -215,6 +235,7 @@ export function Base64Tool() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".txt,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <div className="flex gap-2">
         <button onClick={() => setMode('encode')} className="rounded-xl bg-accent-600 text-white px-4 py-2.5 text-sm font-semibold min-h-[44px]">Encode</button>
@@ -283,6 +304,7 @@ export function UrlEncoder() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".txt,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-40 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <div className="flex gap-2">
         <button onClick={() => setMode('encode')} className="rounded-xl bg-accent-600 text-white px-4 py-2.5 text-sm font-semibold min-h-[44px]">Encode</button>
@@ -353,6 +375,7 @@ export function JsonToXml() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".json,.txt,application/json,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-48 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <button onClick={convert} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px]">Convert to XML</button>
       {error && <p className="text-sm text-red-400">{error}</p>}
@@ -373,6 +396,7 @@ export function XmlToJson() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".xml,.txt,application/xml,text/xml,text/plain" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-48 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <button onClick={convert} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px]">Convert to JSON</button>
       {error && <p className="text-sm text-red-400">{error}</p>}
@@ -403,6 +427,7 @@ export function MarkdownToHtml() {
 
   return (
     <div className="space-y-4">
+      <LocalTextFileInput accept=".md,.markdown,.txt,text/plain,text/markdown" onLoad={setInput}/>
       <textarea value={input} onChange={e => setInput(e.target.value)} className="w-full h-56 rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 font-mono text-base min-h-[44px]" />
       <button onClick={convert} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px]">Convert to HTML</button>
       {output && (
