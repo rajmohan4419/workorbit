@@ -66,7 +66,10 @@ describe('dedicated advertising origin', () => {
     expect(app.missing).toContainEqual({type:'host',value:host});
   });
   it('limits storage and the new connection to the dedicated frame', () => {
-    expect(policy(frame)).toContain('connect-src https://acscdn.com https://rapidadexchange.com;');
+    expect(policy(frame)).toContain('connect-src https://acscdn.com https://rapidadexchange.com https://usrpubtrck.com/ut/hb.php;');
+    expect(policy(app)).not.toContain('usrpubtrck.com');
+    const heartbeatDirectives = policy(frame).split(';').filter(d => d.includes('usrpubtrck.com'));
+    expect(heartbeatDirectives).toEqual([' connect-src https://acscdn.com https://rapidadexchange.com https://usrpubtrck.com/ut/hb.php']);
     expect(policy(frame)).toContain('worker-src blob:;');
     expect(policy(frame)).not.toContain('quge5.com');
     expect(policy(frame)).not.toContain('6opo.com');
