@@ -1,21 +1,80 @@
 import config from '../vercel.json';
+import { createClient } from '@supabase/supabase-js';
+import { handleDownloads } from '../api/downloads.js';
 
-// Deliberately staging-only: no credentials, payment processing or production routes.
 const mainHeaders = config.headers[0].headers;
+const MAX_BODY_BYTES = 2048;
+const STAGING_HOST = 'workorbit.rajmohan4419.workers.dev';
+
 function protect(response) {
   const headers = new Headers(response.headers);
   for (const {key,value} of mainHeaders) headers.set(key,value);
   headers.set('X-Robots-Tag','noindex, nofollow');
-  headers.set('Cache-Control','no-store');
+  headers.set('Cache-Control','private, no-store');
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
+
+function json(error, status) {
+  return protect(Response.json({error},{status}));
+}
+
+// Bound the request before parsing; no generated PDF contents are accepted.
+async function readSmallBody(request) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size=0, body='';
+  try {
+    for (;;) {
+      const {done,value}=await reader.read();
+      if(done) return body+decoder.decode();
+      size+=value.byteLength;
+      if(size>MAX_BODY_BYTES) {
+        await reader.cancel();
+        throw new RangeError('Request body too large');
+      }
+      body+=decoder.decode(value,{stream:true});
+    }
+  } finally {reader.releaseLock();}
+}
+
+// Adapt the Fetch request to the existing authenticated Vercel handler.
+// The same RPCs, bearer validation, ownership, and idempotency rules remain.
+export async function serveDownloads(request, env, handler=handleDownloads) {
+  const origin = request.headers.get('Origin');
+  if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
+  if(!['GET','POST','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
+  if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
+  if(!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json('metering_unavailable',503);
+  let body;
+  if(request.method==='POST') {
+    if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json') return json('json_required',415);
+    try {body=await readSmallBody(request);} catch {return json('invalid_download_request',400);}
+  }
+  try {
+    const admin=createClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    let status=500, headers=new Headers(), output=null, ended=false;
+    const req={method:request.method,headers:Object.fromEntries(request.headers),body};
+    const res={
+      writeHead(code,values={}) {status=code; headers=new Headers(values);},
+      end(value) {output=value??null;ended=true;}
+    };
+    await handler(req,res,()=>admin);
+    if(!ended) return json('metering_unavailable',503);
+    headers.delete('Access-Control-Allow-Origin');
+    headers.delete('Access-Control-Allow-Methods');
+    headers.delete('Access-Control-Allow-Headers');
+    headers.set('Content-Type','application/json');
+    return protect(new Response([204,205,304].includes(status)?null:output,{status,headers}));
+  } catch {return json('metering_unavailable',503);}
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.hostname.endsWith('.workers.dev') && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
-    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      return protect(Response.json({error:'API migration pending; staging cannot process payments or downloads'},{status:503}));
-    }
+    if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
+    if(url.pathname==='/api/downloads') return serveDownloads(request,env);
+    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
     if (!['GET','HEAD'].includes(request.method)) return protect(new Response('Method not allowed',{status:405}));
     if (url.pathname === '/account' || url.pathname === '/moments' || url.pathname.startsWith('/moments/')) {
