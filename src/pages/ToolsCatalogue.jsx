@@ -1,3 +1,4 @@
+import RegularAdSlot from '../components/RegularAdSlot';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams, Navigate } from 'react-router-dom';
 import { BriefcaseBusiness, Calculator, Code2, Coins, Search, TrendingUp, Filter, X } from 'lucide-react';
@@ -137,6 +138,7 @@ export default function ToolsCatalogue() {
             {filteredTools.map(tool=><div key={tool.slug} className="ob-directory-item" data-ob-category={tool.category}><Link to={`/tools/${tool.slug}`} onMouseEnter={()=>preloadToolPage(tool.slug)} onFocus={()=>preloadToolPage(tool.slug)}><strong>{tool.name}</strong><span>{tool.description}</span></Link></div>)}
             {!filteredTools.length&&<p role="status">No matching utilities. Try another search or category.</p>}
           </section>
+          {category === 'All' && !query.trim() && filteredTools.length > 0 && <div className="mt-8"><RegularAdSlot slug="catalogue" /></div>}
         </main>
       </div>
 
