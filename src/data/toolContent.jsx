@@ -755,6 +755,24 @@ export const TOOL_CONTENT = {
       ['How can I copy or download the extracted plain text from multiple pages?', 'Once extraction finishes, you can use the one-click Copy button to copy the entire document text to your clipboard. You can also click Download to save the complete extracted text as a clean, standardized .txt file on your local machine.']
     ]
   },
+  'delimiter-tool': {
+    title: 'Delimiter Parser & Joiner — Convert Lines to Delimited Text',
+    h1: 'Delimiter Parser & Joiner',
+    metaDescription: 'Join order IDs and text lines with custom delimiters or split delimited text into rows. Trim, deduplicate, copy and download locally.',
+    intro: 'Convert lists of identifiers into delimited text and split them back into individual lines.',
+    keywords: 'delimiter tool, delimiter parser, join lines, split text, order ID list, comma separated values',
+    how: ['Paste one value per line or upload a supported text file.', 'Select join or split and enter a literal delimiter.', 'Choose optional cleanup and copy or download the result.'],
+    article: ['Use literal separators for operational lists of order IDs and transaction references. The quoted-list preset formats a list but does not escape SQL values or parse quoted CSV. Use parameterized queries for untrusted values.'],
+    faq: [
+      ['How do I join order IDs using a custom delimiter?', 'Paste one identifier per line, select Join lines and enter the desired separator. The output updates as you edit the input or settings.'],
+      ['Can the delimiter joiner add a separator after the final value?', 'Enable Append trailing delimiter in join mode to place the selected separator after the final item. Disable it for a conventional delimited list.'],
+      ['How can I split a literal delimiter back into separate rows?', 'Select Split delimited text and enter the exact separator used in the input. Each matching separator divides the text into individual values.'],
+      ['Does the delimiter utility remove repeated identifiers?', 'Enable Remove duplicates to retain only the first occurrence of each value. Optional whitespace trimming and blank-value removal run before deduplication.'],
+      ['Which files can I load into the delimiter workspace?', 'The local file picker accepts TXT, CSV, TSV and LOG text files up to 5 MB. It reads their text rather than interpreting quoted CSV columns.'],
+      ['Is a generated quoted delimiter list safe to execute as SQL?', 'The quoted-list preset does not perform SQL escaping or validate database syntax. Use parameterized queries for untrusted values and review any generated text before execution.'],
+      ['Does OrbitBoard upload my delimiter input to a server?', 'The delimiter workspace processes pasted text and selected files in your browser. Copying and downloading the resulting text are local operations.']
+    ]
+  },
   'diff-checker': {
     article: ["Paste the original and revised text into the two inputs. Review differences to identify changes in documents, configuration or code before copying the result. Avoid including secrets in text you share."],
     title: 'Code Compare Online Free - Side by Side Text Diff Checker',
