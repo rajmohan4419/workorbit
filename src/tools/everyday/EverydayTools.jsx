@@ -86,58 +86,82 @@ export function TemperatureConverter() {
   </div>;
 }
 
-export function ImageConverter({ format }) {
+export function ImageConverter({ format, toolSlug }) {
   const [file, setFile] = useState(null);
   const [quality, setQuality] = useState('0.92');
-  const [preview, setPreview] = useState('');
+  const [result, setResult] = useState(null);
+  const [zoom, setZoom] = useState(100);
   const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
   const isJpg = format === 'image/jpeg'; const ext = isJpg ? 'jpg' : 'png';
+  const slug = toolSlug || (isJpg ? 'png-to-jpg' : 'jpg-to-png');
+  const feedback = useExportFeedback('image');
+  const clearResult = () => { setResult(null); setZoom(100); setStatus(''); };
+  const selectFile = f => { if (!busy && !feedback.busy) { setFile(f); clearResult(); } };
+  const sizeLabel = bytes => bytes >= 1048576 ? (bytes/1048576).toFixed(2)+' MB' : bytes >= 1024 ? (bytes/1024).toFixed(1)+' KB' : bytes+' bytes';
 
   const convert = async () => {
-    if (!file) { setStatus('Choose an image first.'); return; }
-    setStatus('Converting...');
-    const url = URL.createObjectURL(file);
+    if (!file || busy || feedback.busy) return;
+    clearResult(); setBusy(true);
     try {
-      const image = await new Promise((resolve, reject) => {
-        const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = url;
-      });
-      const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      if (isJpg) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-      ctx.drawImage(image, 0, 0);
-      setPreview(canvas.toDataURL('image/' + (isJpg ? 'jpeg' : 'png'), isJpg ? Number(quality) : undefined));
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/' + (isJpg ? 'jpeg' : 'png'), isJpg ? Number(quality) : undefined));
-      if (!blob) throw new Error('Could not create output image');
-      const toolSlug = isJpg ? 'png-to-jpg' : 'jpg-to-png';
-      downloadBlob(blob, `orbitboard-${toolSlug}.${ext}`, toolSlug);
-      setStatus('Done — your converted image is ready.');
-    } catch { setStatus('Could not convert this image. Try another file.'); }
-    finally { URL.revokeObjectURL(url); }
+      await feedback.run(async () => {
+        const url = URL.createObjectURL(file);
+        try {
+          const image = await new Promise((resolve,reject) => {
+            const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = url;
+          });
+          const width=image.naturalWidth, height=image.naturalHeight;
+          if (!width || !height || width>16384 || height>16384 || width*height>40000000) throw new Error('Image dimensions exceed the supported limit.');
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+          if (isJpg) { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,width,height); }
+          ctx.drawImage(image,0,0);
+          const blob = await new Promise(resolve => canvas.toBlob(resolve,format,isJpg ? Number(quality) : undefined));
+          if (!blob || blob.type !== format) throw new Error('Could not create output image.');
+          const preview = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+          setResult({blob,preview,width,height,original:file.size});
+          setStatus('Converted image ready. Review it before downloading.');
+        } finally { URL.revokeObjectURL(url); }
+      }, ext, 'Your '+ext.toUpperCase()+' is ready.');
+    } finally { setBusy(false); }
   };
 
+  const locked=busy||feedback.busy;
   return (
     <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
-      <div className="lg:col-span-7 space-y-4">
-        <FileUploadWithDrive
-          label="Image file"
-          accept="image/*"
-          file={file}
-          onFileSelect={f => { setFile(f); setStatus(''); }}
-          onClear={() => { setFile(null); setStatus(''); }}
-        />
-        {isJpg && (
-          <label className="block">
-            <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">JPG Quality: {Math.round(Number(quality) * 100)}%</span>
-            <input type="range" min="0.5" max="1" step="0.01" value={quality} onChange={e => setQuality(e.target.value)} className="mt-2 w-full" />
-          </label>
-        )}
-        <button onClick={convert} className="rounded-xl bg-accent-600 px-5 py-3 text-sm font-semibold text-white hover:bg-accent-500 min-h-[44px] min-w-[44px]">
-          Convert to {ext.toUpperCase()}
-        </button>
+      <div className="lg:col-span-5 space-y-4">
+        <FileUploadWithDrive label="Image file" accept="image/*" file={file} onFileSelect={selectFile} onClear={()=>selectFile(null)}/>
+        {file&&<Result label="Uploaded file size" value={sizeLabel(file.size)}/>}
+        {isJpg && <label className="block">
+          <span className="text-sm font-semibold">JPG Quality: {Math.round(Number(quality)*100)}%</span>
+          <input type="range" min="0.5" max="1" step="0.01" value={quality} disabled={locked} onChange={e=>{setQuality(e.target.value);clearResult();}} className="mt-2 w-full"/>
+          <span className="text-xs text-stone-500">Higher quality may produce a larger file. Transparent areas become white in JPG.</span>
+        </label>}
+        <button type="button" disabled={!file||locked} onClick={convert} className="rounded-xl bg-accent-600 px-5 py-3 text-sm font-semibold text-white hover:bg-accent-500 min-h-11 disabled:opacity-50">{locked?'Converting…':'Convert to '+ext.toUpperCase()}</button>
+        {status&&<p role="status" className="text-sm">{status}</p>}
       </div>
-      <div className="lg:col-span-5 lg:sticky lg:top-20 h-fit space-y-3">
-        {preview && <img src={preview} alt="Converted preview" className="max-h-72 max-w-full rounded-2xl border border-[var(--orbit-border)] object-contain" />}
-        {status && <p aria-live="polite" className="text-sm font-medium text-stone-700 dark:text-stone-300">{status}</p>}
+      <div className="lg:col-span-7 min-w-0 space-y-3">
+        {result?<>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Result label="Uploaded size" value={sizeLabel(result.original)}/>
+            <Result label="Converted size" value={sizeLabel(result.blob.size)} highlight/>
+            <Result label="Dimensions" value={result.width+' × '+result.height+' px'}/>
+            <Result label="Size change" value={result.original?((result.blob.size/result.original-1)*100).toFixed(1)+'%':'—'}/>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">Converted image preview</h3>
+            <div className="flex items-center gap-2">
+              <button type="button" aria-label="Zoom out" disabled={zoom<=25} onClick={()=>setZoom(z=>Math.max(25,z-25))} className="min-h-11 min-w-11 rounded-lg border disabled:opacity-50">−</button>
+              <button type="button" aria-label="Reset zoom" onClick={()=>setZoom(100)} className="min-h-11 px-2 rounded-lg border">{zoom}%</button>
+              <button type="button" aria-label="Zoom in" disabled={zoom>=400} onClick={()=>setZoom(z=>Math.min(400,z+25))} className="min-h-11 min-w-11 rounded-lg border disabled:opacity-50">+</button>
+            </div>
+          </div>
+          <div className="max-h-[480px] overflow-auto rounded-xl border border-[var(--orbit-border)] bg-stone-100 dark:bg-stone-900 p-2">
+            <img src={result.preview} alt="Converted image preview" className="block max-w-none h-auto" style={{width:zoom+'%'}}/>
+          </div>
+          <p className="text-xs text-stone-500">100% fits the preview width. Zoom in and scroll to inspect details.</p>
+          <button type="button" onClick={()=>downloadBlob(result.blob,'orbitboard-'+slug+'.'+ext,slug)} className="rounded-xl bg-accent-600 px-5 py-3 text-sm font-semibold text-white min-h-11">Preview &amp; download {ext.toUpperCase()}</button>
+        </>:<p className="rounded-xl border border-dashed border-[var(--orbit-border)] p-6 text-sm text-stone-500">Upload and convert an image to compare file sizes and inspect the output here.</p>}
       </div>
     </div>
   );
