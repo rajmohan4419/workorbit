@@ -117,6 +117,18 @@ export function FdMaturity() {
         <Result label="Maturity amount" value={`₹ ${money(result.amount)}`} highlight />
         <Result label="Interest earned" value={`₹ ${money(result.interest)}`} />
         <Result label="Effective annual rate" value={`${result.effectiveRatePct.toFixed(2)}%`} />
+        <section className="rounded-xl border border-[var(--orbit-border)] p-4 space-y-3">
+          <h3 className="text-base font-semibold">Ready to open a fixed deposit?</h3>
+          <p className="text-sm text-stone-600 dark:text-stone-300">Check current rates and terms, then continue directly to your preferred bank.</p>
+          <div className="grid gap-2">
+            {[
+              ['Axis Bank','https://cug.axisbank.com/deposits/fixed-deposits'],
+              ['ICICI Bank','https://nli.icicibank.com/NewRetailWeb/fdNLIDebitCardAuthForm.htm'],
+              ['State Bank of India (SBI)','https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/fixed-deposit?inheritRedirect=true'],
+            ].map(([name,url])=><a key={name} href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="flex min-h-[44px] items-center justify-between gap-3 rounded-lg border border-[var(--orbit-border)] px-3 py-2 text-sm hover:border-blue-500"><span className="font-medium">{name}</span><span className="text-blue-700 dark:text-blue-300 font-semibold">View / open FD ↗</span></a>)}
+          </div>
+          <p className="text-xs text-stone-600 dark:text-stone-300">These are official bank links, listed alphabetically, not recommendations or live rate quotes. Check eligibility, actual interest rate, compounding, premature withdrawal penalties, tax and deposit insurance before booking. OrbitBoard does not open deposits, collect funds or send your calculation inputs to banks.</p>
+        </section>
         <CopyResultLink slug="fd-maturity-calculator" params={{ principal, rate, years, months, frequency }} />
       </div>
     </div>
