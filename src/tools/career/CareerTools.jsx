@@ -36,7 +36,7 @@ export function SalaryCalculator({params}={}) {
     const record=e=>{
       if(pending.current?.blob===e.detail?.blob){setAuthorized(pending.current);pending.current=null;setMessage('PDF download started. You can now share the same PDF privately.');}
     };
-    const reset=()=>{pending.current=null;setAuthorized(null);};
+    const reset=e=>{if(e.detail?.previousOwner!=null)pending.current=null;setAuthorized(null);};
     window.addEventListener('orbitboard:salary-pdf-authorized',record);
     window.addEventListener('orbitboard:download-owner-changed',reset);
     return()=>{window.removeEventListener('orbitboard:salary-pdf-authorized',record);window.removeEventListener('orbitboard:download-owner-changed',reset);};
@@ -130,7 +130,7 @@ export function SalaryCalculator({params}={}) {
         <p className="text-xs text-stone-600 dark:text-stone-300">Gross pay A minus deductions B equals net cash payable. Employer PF is included and removed once in this presentation. Non-Karnataka monthly PT is an annual average.</p>
         <Result label="Regular monthly take-home (average)" value={'₹ '+money(result.monthlyTakeHome)} highlight/>
         <Result label="Annual take-home (including variable pay)" value={'₹ '+money(result.annualTakeHome)} highlight/>
-        {rows.slice(0,10).map(([label,value])=><Result key={label} label={label+' (annual)'} value={'₹ '+money(value)}/>)}
+        {rows.slice(0,-2).map(([label,value])=><Result key={label} label={label+' (annual)'} value={'₹ '+money(value)}/>)}
         <Result label="Monthly employee EPF" value={'₹ '+money(result.monthlyPf)}/>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={pdf} className="min-h-11 rounded-xl bg-accent-600 text-white font-semibold px-4 disabled:opacity-50">{busy?'Preparing PDF…':'Preview & download PDF'}</button>
