@@ -2,13 +2,17 @@
 let sequence = 0;
 const listeners = new Set();
 const tasks = new Map();
-let snapshot = { tasks: [] };
+let history = [];
+const unreadIds = new Set();
+let snapshot = { tasks: [], history: [], unread: 0 };
 const publish = () => {
-  snapshot = { tasks: [...tasks.values()] };
+  snapshot = { tasks: [...tasks.values()], history, unread: unreadIds.size };
   listeners.forEach(listener => listener());
 };
 export const subscribeFeedback = listener => { listeners.add(listener); return () => listeners.delete(listener); };
 export const getFeedbackSnapshot = () => snapshot;
+export function markNotificationsRead() { if(unreadIds.size){unreadIds.clear();publish();} }
+export function clearNotificationHistory() { history=[];unreadIds.clear();publish(); }
 
 export const messages = {
   spreadsheet: ['Putting the spreadsheet gremlins to work.', 'Your numbers have entered the workshop.', 'Turning clicks into less paperwork.'],
@@ -21,6 +25,13 @@ export function createFeedbackTask(context = 'document') {
   let current = { state: 'idle', context };
   const ownListeners = new Set();
   const commit = next => {
+    const finished = next.state !== 'processing';
+    if(finished && current.state === 'processing') {
+      history=[{id:next.id,state:next.state,label:next.label,time:Date.now()},...history].slice(0,50);
+      unreadIds.add(next.id);
+      const retained=new Set(history.map(item=>item.id));
+      for(const id of unreadIds)if(!retained.has(id))unreadIds.delete(id);
+    }
     current = next;
     tasks.set(next.id, next);
     // Bound terminal history; active tasks are never discarded.
