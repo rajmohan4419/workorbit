@@ -104,13 +104,22 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
     }
   });
 
+  const [bookmarkNotice, setBookmarkNotice] = useState('');
   const toggleBookmark = () => {
     try {
-      const favs = JSON.parse(localStorage.getItem('orbitboard:favorites') || '[]');
-      const next = favs.includes(tool.slug) ? favs.filter(s => s !== tool.slug) : [tool.slug, ...favs];
+      const stored = JSON.parse(localStorage.getItem('orbitboard:favorites') || '[]');
+      const favs = Array.isArray(stored) ? stored : [];
+      const saved = !favs.includes(tool.slug);
+      const next = saved ? [tool.slug, ...favs] : favs.filter(s => s !== tool.slug);
       localStorage.setItem('orbitboard:favorites', JSON.stringify(next));
-      setBookmarked(!bookmarked);
-    } catch { void 0; }
+      setBookmarked(saved);
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const mac = /Mac/i.test(navigator.platform);
+      const shortcut = mobile ? 'Use your browser menu or Share menu to add a bookmark.' : `Press ${mac ? '⌘ + D' : 'Ctrl + D'} to bookmark this page in your browser.`;
+      setBookmarkNotice(saved ? `Saved to OrbitBoard favorites. ${shortcut}` : 'Removed from OrbitBoard favorites. Browser bookmarks are managed separately.');
+    } catch {
+      setBookmarkNotice('Unable to save to OrbitBoard favorites. Use your browser’s bookmark menu instead.');
+    }
   };
 
   const share = async () => {
@@ -248,6 +257,9 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
             </button>
 
             <button
+              type="button"
+              aria-pressed={bookmarked}
+              title={bookmarked ? "Remove from OrbitBoard favorites" : "Save to OrbitBoard favorites and view browser bookmark instructions"}
               onClick={toggleBookmark}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border transition text-xs font-semibold ${bookmarked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300' : 'border-[var(--orbit-border)] bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 hover:border-amber-400'}`}
             >
@@ -255,6 +267,7 @@ function ToolHeaderStrip({ tool, info, workspaceRef, onOpenShareModal }) {
               <span>{bookmarked ? 'Saved' : 'Bookmark'}</span>
             </button>
           </div>
+          <p role="status" className={bookmarkNotice ? 'text-xs leading-5 text-stone-600 dark:text-stone-300' : 'sr-only'}>{bookmarkNotice}</p>
         </div>
       </div>
     </div>
