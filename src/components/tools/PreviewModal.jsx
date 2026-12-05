@@ -268,6 +268,7 @@ export function GlobalPreviewModal() {
     if(loading)return;
     if(ownerRef.current!==undefined && ownerRef.current!==owner){
       clearSavedDownloads();
+      window.dispatchEvent(new CustomEvent('orbitboard:download-owner-changed'));
       if(ownerRef.current!==null)clearNotificationHistory();
       setQueue(items=>items.filter(item=>!item.savedId));
     }
@@ -310,6 +311,7 @@ export function GlobalPreviewModal() {
       task.success(retained?'Download started. Copy saved in this tab.':'Download started.');
       setQueue(items => items.filter(item=>item.requestId!==data.requestId));
       window.dispatchEvent(new CustomEvent('orbitboard:download-recorded'));
+      if(data.toolSlug==='ctc-to-inhand' && documentFormat(data.filename,data.mimeType)==='pdf' && ownerRef.current===owner)window.dispatchEvent(new CustomEvent('orbitboard:salary-pdf-authorized',{detail:{blob:data.blob}}));
     } catch (err) {
       task.error('Could not start the download. Your file remains in this tab. Please retry.');
       setError(err.message);
@@ -324,6 +326,7 @@ export function GlobalPreviewModal() {
     cancelled.cancel(cancellingSaved?'Download cancelled. Your saved copy is still available in this tab.':'Download cancelled. You can generate it again from your inputs.');
     setQueue([]); setError(''); setAuthRequired(false);
   }, [cancellingSaved]);
+  if (!data) return null;
   const metered = isMeteredDocument(data.filename, data.mimeType);
   if (metered && (loading || !session || session.user?.is_anonymous || authRequired)) return <DownloadAccountDialog loading={loading} error={error} onCancel={handleCancel} onSignedIn={() => { setAuthRequired(false); setError(''); }} />;
 
