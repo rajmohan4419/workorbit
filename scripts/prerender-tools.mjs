@@ -6,6 +6,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createServer } from 'vite';
+import { computeLoanAmortization } from '../src/tools/finance/loanAmortization.js';
 
 const SITE = 'https://orbitboard.in';
 const DIST = path.resolve('dist');
@@ -320,6 +321,14 @@ function rootWithContent(template, noscript, extra = '') {
 function emiLinks(variants, current) {
   return '<nav aria-label="Popular loan amounts and tenures"><h2>Popular loan amounts &amp; tenures</h2><ul><li><a href="/tools/emi">Main EMI calculator</a></li>' + variants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==current).map(v=>'<li><a href="/tools/'+esc(v.slug)+'">'+esc(v.name)+'</a></li>').join('')+'</ul></nav>';
 }
+function emiStaticSchedule(params) {
+  const {principal, interestRate, tenureYears} = params;
+  const schedule = computeLoanAmortization({principal, annualRatePct:interestRate, years:tenureYears});
+  const money = n => Math.round(n).toLocaleString('en-IN');
+  const rows = schedule.yearly.map(y=>'<tr><th scope="row">'+y.year+'</th><td>'+money(y.principalPaid)+'</td><td>'+money(y.interestPaid)+'</td><td>'+money(y.closingBalance)+'</td></tr>').join('');
+  const comparison = [10,15,20,25].map(years=>{const s=computeLoanAmortization({principal,annualRatePct:interestRate,years});return '<tr><th scope="row">'+years+'</th><td>'+money(s.emi)+'</td><td>'+money(s.totalInterest)+'</td></tr>';}).join('');
+  return '<section><h2>Year-wise amortization schedule</h2><p>Illustrative loan at '+esc(interestRate)+'% annual interest. Amounts in ₹, rounded to whole rupees.</p><div class="overflow-x-auto"><table><thead><tr><th>Year</th><th>Principal</th><th>Interest</th><th>Closing balance</th></tr></thead><tbody>'+rows+'</tbody></table></div><h2>Compare loan tenures</h2><div class="overflow-x-auto"><table><thead><tr><th>Years</th><th>Monthly EMI</th><th>Total interest</th></tr></thead><tbody>'+comparison+'</tbody></table></div></section>';
+}
 function noscriptBodyForTool(tool, content) {
   const how = (content?.how || []).map((s) => `<li>${esc(s)}</li>`).join('');
   const faq = (content?.faq || []).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
@@ -469,7 +478,7 @@ async function main() {
     let variantsWritten = 0;
     for (const variant of variants) {
       const h = headForVariant(variant);
-      const html = rootWithContent(applyHead(template, h), noscriptBodyForVariant(variant), variant.baseToolSlug === 'emi' ? emiLinks(variants, variant.slug) : '');
+      const html = rootWithContent(applyHead(template, h), noscriptBodyForVariant(variant), variant.baseToolSlug === 'emi' ? emiStaticSchedule(variant.params) + emiLinks(variants, variant.slug) : '');
       const dir = path.join(DIST, 'tools', variant.slug);
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, 'index.html'), html, 'utf8');
