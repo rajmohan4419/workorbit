@@ -387,7 +387,7 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
       expect(html).toContain('href="/tools"');
     });
 
-    it('verifies sitemap.xml exists in both public/ and dist/ with one URL per indexable page and lastmod 2026-10-31', () => {
+    it('verifies sitemap.xml exists in both public/ and dist/ with one URL per indexable page and editorial lastmod for updated pages', () => {
       if (!DIST_EXISTS) return; // requires npm run build
       const publicSitemap = path.join(PUBLIC_DIR, 'sitemap.xml');
       const distSitemap = path.join(DIST_DIR, 'sitemap.xml');
@@ -403,8 +403,8 @@ describe('Adversarial M3 Verification Suite — Challenger 2', () => {
       const urlCount = (pubXml.match(/<url>/g) || []).length;
       expect(urlCount).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
-      const lastmodCount = (pubXml.match(/<lastmod>2026-10-31<\/lastmod>/g) || []).length;
-      expect(lastmodCount).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
+      const lastmodCount = (pubXml.match(/<lastmod>2026-12-05<\/lastmod>/g) || []).length;
+      expect(lastmodCount).toBe(18 + 16);
     });
 
     it('verifies vercel.json includes cleanUrls: true and excludes unsafe-eval from CSP', () => {
