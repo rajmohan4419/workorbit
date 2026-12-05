@@ -308,7 +308,7 @@ export function GlobalPreviewModal() {
       directDownloadBlob(data.blob, data.filename, null);
       const retained=(data.keepFile||data.savedId) && !loading && ownerRef.current===owner && retainDownload({...data,owner,id:data.savedId||data.requestId});
       task.success(retained?'Download started. Copy saved in this tab.':'Download started.');
-      setQueue(items => items.slice(1));
+      setQueue(items => items.filter(item=>item.requestId!==data.requestId));
       window.dispatchEvent(new CustomEvent('orbitboard:download-recorded'));
     } catch (err) {
       task.error('Could not start the download. Your file remains in this tab. Please retry.');
@@ -320,11 +320,9 @@ export function GlobalPreviewModal() {
   const handleCancel = useCallback(() => {
     if (inFlight.current) return;
     const cancelled = createFeedbackTask('document').begin();
-    cancelled.cancel('Download cancelled. You can generate it again from your inputs.');
+    cancelled.cancel(data?.savedId?'Download cancelled. Your saved copy is still available in this tab.':'Download cancelled. You can generate it again from your inputs.');
     setQueue([]); setError(''); setAuthRequired(false);
-  }, []);
-
-  if (!data) return null;
+  }, [data?.savedId]);
   const metered = isMeteredDocument(data.filename, data.mimeType);
   if (metered && (loading || !session || session.user?.is_anonymous || authRequired)) return <DownloadAccountDialog loading={loading} error={error} onCancel={handleCancel} onSignedIn={() => { setAuthRequired(false); setError(''); }} />;
 
