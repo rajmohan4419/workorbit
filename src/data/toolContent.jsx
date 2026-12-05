@@ -187,18 +187,18 @@ export const TOOL_CONTENT = {
     ]
   },
   'temperature-converter': {
-    intro: 'Convert temperatures between Celsius, Fahrenheit and Kelvin.',
-    keywords: 'temperature converter, celsius to fahrenheit, fahrenheit to celsius, kelvin converter',
+    intro: 'Convert temperatures between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.',
+    keywords: 'temperature converter, celsius to fahrenheit, fahrenheit to celsius, kelvin converter, rankine converter, réaumur converter',
     how: [
       'Enter a temperature.',
       'Choose the source and target units.',
       'Review or export the converted value.'
     ],
-    faq: [
+    faq: [['How do Rankine and Réaumur relate to Celsius?', 'Rankine equals (Celsius + 273.15) × 9/5. Réaumur equals Celsius × 4/5. Both scales are supported by the converter.'],
       ['Are Celsius and Fahrenheit converted using a linear formula?', 'Yes. The relationship between Celsius and Fahrenheit is linear: °F = (°C × 9/5) + 32. Kelvin uses an absolute scale where 0 K is absolute zero, so Kelvin to Celsius is simply K − 273.15.'],
       ['What is 37 degrees Celsius in Fahrenheit?', 'Normal human body temperature of 37°C equals 98.6°F. The formula gives (37 × 9/5) + 32 = 98.6°F. The tool computes this instantly — just type 37, choose Celsius as source, and select Fahrenheit as target.'],
       ['Why does Kelvin not use a degree symbol?', 'Kelvin is an absolute thermodynamic scale defined by the SI system. Temperature in Kelvin is stated as a quantity, not a degree, so the correct notation is 300 K, not 300 °K.'],
-      ['What is the freezing and boiling point of water in all three scales?', 'Water freezes at 0°C, 32°F, and 273.15 K. It boils at 100°C, 212°F, and 373.15 K at standard atmospheric pressure. The tool instantly converts any of these reference points.'],
+      ['What are the freezing and boiling points of water in five scales?', 'Water freezes at 0°C, 32°F, and 273.15 K. It boils at 100°C, 212°F, and 373.15 K at standard atmospheric pressure. Rankine equivalents are 491.67 and 671.67 °R; Réaumur equivalents are 0 and 80 °Ré.'],
       ['Is temperature conversion data uploaded to any server?', 'No. All temperature conversions are performed in your browser using the standard formulas. No input or output data is transmitted to OrbitBoard servers.'],
       ['What is absolute zero in Celsius and Fahrenheit?', 'Absolute zero, the lowest theoretically possible temperature, is 0 K, which equals −273.15°C or −459.67°F. At this temperature, molecular motion effectively stops.'],
       ['Can I convert oven temperatures from Fahrenheit to Celsius for baking?', 'Yes. Enter the Fahrenheit oven temperature (for example 375°F), select Fahrenheit as source, and choose Celsius as target. The result of approximately 190°C is what you would set on a European oven.']
