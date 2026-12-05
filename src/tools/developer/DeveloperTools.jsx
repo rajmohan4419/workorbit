@@ -295,11 +295,14 @@ export function UrlEncoder() {
 
 export function DiffChecker() {
   const [left, setLeft] = useState(''), [right, setRight] = useState(''), [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const leftLines = left.split(/\r?\n/), rightLines = right.split(/\r?\n/);
   const max = Math.max(leftLines.length, rightLines.length);
   const normalize = s => ignoreWhitespace ? s.replace(/\s+/g, ' ').trim() : s;
-  const rows = Array.from({ length: max }, (_, i) => ({ n: i + 1, left: leftLines[i] ?? '', right: rightLines[i] ?? '', same: normalize(leftLines[i] ?? '') === normalize(rightLines[i] ?? '') }));
-  const changed = rows.filter(r => !r.same).length;
+  const rows = Array.from({ length: max }, (_, i) => ({ n: i + 1, left: leftLines[i] ?? '', right: rightLines[i] ?? '', same: i < leftLines.length && i < rightLines.length && normalize(leftLines[i] ?? '') === normalize(rightLines[i] ?? '') }));
+  const changedRows = rows.filter(r => !r.same);
+  const changed = changedRows.length;
+  const visibleRows = showAll ? rows : changedRows;
 
   return (
     <div className="space-y-5">
@@ -316,6 +319,9 @@ export function DiffChecker() {
           <input type="checkbox" checked={ignoreWhitespace} onChange={e => setIgnoreWhitespace(e.target.checked)} className="w-4 h-4 rounded text-accent-600" /> Ignore whitespace
         </label>
         <Result label="Changed lines" value={String(changed)} highlight />
+        <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-300 cursor-pointer min-h-[44px]">
+          <input type="checkbox" checked={showAll} onChange={e => setShowAll(e.target.checked)} className="w-4 h-4 rounded text-accent-600" /> Show all lines
+        </label>
       </div>
 
       <div className="overflow-x-auto no-scrollbar rounded-2xl border border-[var(--orbit-border)]">
@@ -324,7 +330,8 @@ export function DiffChecker() {
             <tr><th className="p-3 w-16">Line</th><th className="p-3">Original</th><th className="p-3">Modified</th></tr>
           </thead>
           <tbody>
-            {rows.map(r => (
+            {visibleRows.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-stone-600 dark:text-stone-300" role="status">{left || right ? 'No differences found.' : 'Paste both texts to compare.'}</td></tr>}
+            {visibleRows.map(r => (
               <tr key={r.n} className={r.same ? 'border-t border-[var(--orbit-border)]/50' : 'border-t border-accent-400/30 bg-accent-50/50 dark:bg-accent-950/30'}>
                 <td className="p-3 text-stone-400 font-mono">{r.n}</td>
                 <td className="p-3 font-mono whitespace-pre-wrap break-all text-stone-800 dark:text-stone-200">{r.left}</td>
