@@ -20,7 +20,7 @@ export function annualProfessionalTax(state,monthlyGross,manual='') {
  const y=monthlyGross*12;
  switch(state){
  case 'Andhra Pradesh':case 'Telangana':return 12*slab(monthlyGross,[[15000,0],[20000,150],[Infinity,200]]);
- case 'Assam':return 12*slab(monthlyGross,[[10000,0],[15000,150],[24999.999999,180],[Infinity,208]]);
+ case 'Assam':return 12*(monthlyGross>=25000?208:slab(monthlyGross,[[10000,0],[15000,150],[Infinity,180]]));
  case 'Bihar':return slab(y,[[300000,0],[500000,1000],[1000000,2000],[Infinity,2500]]);
  case 'Gujarat':return monthlyGross<=12000?0:2400;
  case 'Jharkhand':return 12*slab(y,[[300000,0],[500000,100],[800000,150],[1000000,175],[Infinity,208]]);
@@ -34,26 +34,34 @@ export function annualProfessionalTax(state,monthlyGross,manual='') {
  default:return null;
  }
 }
-export function estimateSalary({ctc,basicPct,variable,gratuity,pfMode='capped',pfWages='',state,manualPt='',regime='new'}) {
+export function estimateSalary({ctc,basicPct,variable,gratuity,pfMode='capped',pfWages='',state,manualPt='',regime='new',hraPct=50,nonCashMonthly=0,month=11}) {
  const raw=[ctc,basicPct,variable,gratuity];
  if(raw.some(v=>String(v??'').trim()===''))return null;
  const [annualCtc,pct,annualVariable,annualGratuity]=raw.map(Number);
  if(![annualCtc,pct,annualVariable,annualGratuity].every(n=>Number.isFinite(n)&&n>=0)||pct>100||annualCtc<=0||!['new','old'].includes(regime)||!['capped','full','none','legacy'].includes(pfMode))return null;
+ const hraRate=Number(hraPct),benefit=Number(nonCashMonthly),payMonth=Number(month);
+ if(!Number.isFinite(hraRate)||hraRate<0||hraRate>100||!Number.isFinite(benefit)||benefit<0||!Number.isInteger(payMonth)||payMonth<1||payMonth>12)return null;
  const basic=annualCtc*pct/100;
+ const hra=basic*hraRate/100;
+ const annualNonCash=benefit*12;
  const wages=String(pfWages).trim()===''?basic/12:Number(pfWages);
  if(!Number.isFinite(wages)||wages<0)return null;
  const ceiling=pfMode==='legacy'?15000:25000;
  const monthlyPf=pfMode==='none'?0:Math.round(.12*(pfMode==='full'?wages:Math.min(wages,ceiling)));
  const employeePf=monthlyPf*12, employerPf=employeePf;
  const fixedGross=annualCtc-employerPf-annualGratuity-annualVariable;
- if(fixedGross<0||basic>fixedGross||wages>fixedGross/12||employeePf>fixedGross)return null;
+ if(fixedGross<0||basic+hra+annualNonCash>fixedGross||wages>fixedGross/12||employeePf>fixedGross)return null;
  const pt=annualProfessionalTax(state,fixedGross/12,manualPt);
  if(pt===null)return null;
  const standardDeduction=regime==='new'?75000:50000;
  // Assume full variable pay is paid and taxed as salary; exclude it from regular cash.
  const taxable=Math.max(0,fixedGross+annualVariable-standardDeduction-(regime==='old'?pt:0));
  const incomeTax=indiaTax(taxable,{regime,period:'ty2026-27'}).total;
- const fixedTakeHome=fixedGross-employeePf-incomeTax-pt;
+ const fixedTakeHome=fixedGross-employeePf-incomeTax-pt-annualNonCash;
+ const monthlyPt=state==='Karnataka'&&String(manualPt).trim()===''&&pt===2500?(payMonth===2?300:200):pt/12;
+ const monthlyGrossPresentation=(fixedGross+employerPf)/12;
+ const monthlyDeductions=(employeePf+employerPf+incomeTax)/12+monthlyPt+benefit;
+ const monthNet=monthlyGrossPresentation-monthlyDeductions;
  if(fixedTakeHome<0)return null;
- return {annualCtc,basic,wages,monthlyPf,employeePf,employerPf,annualGratuity,annualVariable,fixedGross,taxable,standardDeduction,incomeTax,pt,monthlyTakeHome:fixedTakeHome/12,annualTakeHome:fixedTakeHome+annualVariable,fixedTakeHome};
+ return {annualCtc,basic,hra,annualNonCash,specialAllowance:fixedGross-basic-hra-annualNonCash,monthlyGrossPresentation,monthlyDeductions,monthlyPt,monthNet,payMonth,wages,monthlyPf,employeePf,employerPf,annualGratuity,annualVariable,fixedGross,taxable,standardDeduction,incomeTax,pt,monthlyTakeHome:fixedTakeHome/12,annualTakeHome:fixedTakeHome+annualVariable,fixedTakeHome};
 }
