@@ -307,7 +307,7 @@
       ]
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/account",
       "destination": "/index.html",
       "missing": [
         {
