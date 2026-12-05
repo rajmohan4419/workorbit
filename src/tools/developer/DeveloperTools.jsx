@@ -58,6 +58,15 @@ export function PasswordGenerator() {
   const [excludeAmbiguous, setExcludeAmbiguous] = useState(false);
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState('');
+  const [revealed, setRevealed] = useState(false);
+  const [confirmReveal, setConfirmReveal] = useState(false);
+  useEffect(() => {
+    const hide = () => { setRevealed(false); setConfirmReveal(false); };
+    const visibility = () => { if (document.hidden) hide(); };
+    window.addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', visibility);
+    return () => { window.removeEventListener('blur', hide); document.removeEventListener('visibilitychange', visibility); };
+  }, []);
 
   const [generatedEntropy, setGeneratedEntropy] = useState(0);
   const entropy = password ? generatedEntropy : 0;
@@ -66,6 +75,7 @@ export function PasswordGenerator() {
   const strengthColors = ['bg-red-500', 'bg-amber-500', 'bg-lime-600', 'bg-emerald-600'];
 
   const generate = () => {
+    setRevealed(false); setConfirmReveal(false); setCopied(false);
     let chars = '';
     if (useUpper) chars += excludeAmbiguous ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     if (useLower) chars += excludeAmbiguous ? 'abcdefghijkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz';
@@ -156,11 +166,21 @@ export function PasswordGenerator() {
         <div className="rounded-2xl border border-[var(--orbit-border)] bg-stone-50 dark:bg-stone-900 p-4 space-y-3">
           <textarea
             readOnly
-            value={password || 'Please select at least one character type.'}
+            aria-label="Generated password"
+            value={password ? (revealed ? password : '•'.repeat(password.length)) : 'Generate a password to get started.'}
             rows={3}
             className="w-full font-mono text-base sm:text-lg break-all text-stone-900 dark:text-stone-100 bg-transparent outline-none resize-none"
           />
 
+          <button type="button" disabled={!password} aria-expanded={confirmReveal} onClick={()=>{if(revealed){setRevealed(false);setConfirmReveal(false);}else setConfirmReveal(v=>!v);}} className="w-full rounded-xl border border-[var(--orbit-border)] px-4 py-2.5 text-sm font-semibold min-h-[44px] disabled:opacity-50">{revealed?'Hide password':'Reveal password'}</button>
+          {confirmReveal&&password&&!revealed&&<div role="group" aria-label="Confirm password reveal" className="rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/40 p-3 space-y-3">
+            <p className="font-semibold text-amber-900 dark:text-amber-200">Check your surroundings before revealing</p>
+            <p className="text-sm">Make sure nobody can see your screen, including people behind you and anyone viewing a screen share.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={()=>{setConfirmReveal(false);setRevealed(true);}} className="rounded-xl bg-accent-600 text-white px-4 py-2.5 text-sm font-semibold min-h-[44px]">I've checked — reveal password</button>
+              <button type="button" onClick={()=>setConfirmReveal(false)} className="rounded-xl border border-[var(--orbit-border)] px-4 py-2.5 text-sm font-semibold min-h-[44px]">Cancel</button>
+            </div>
+          </div>}
           <button
             onClick={copyToClipboard}
             disabled={!password}
