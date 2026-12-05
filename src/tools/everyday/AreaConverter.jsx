@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Field, Result, SelectField } from '../../components/tools/ToolFields';
-import { AREA_UNITS, convertArea } from '../../engines/area';
+import { AREA_UNITS, convertArea, formatAreaQuantity } from '../../engines/area';
 import { ExportActions } from '../developer/DeveloperTools';
 
 export function AreaConverter() {
@@ -10,7 +10,10 @@ export function AreaConverter() {
   const needsBiswa = [from,to].includes('biswa');
   const result=convertArea(value,from,to,bigha,biswa);
   const fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:8});
-  const summary=result===null?'':value+' '+AREA_UNITS[from].label+' = '+fmt(result)+' '+AREA_UNITS[to].label;
+  const summary=result===null?'':formatAreaQuantity(value,from)+' = '+formatAreaQuantity(result,to);
+  const definition=unit=>{const feet=convertArea(1,unit,'sqft',bigha,biswa);return feet===null?'':formatAreaQuantity(1,unit)+' = '+formatAreaQuantity(feet,'sqft');};
+  const definitions=[...new Set([from,to])].filter(unit=>unit!=='sqft').map(definition).filter(Boolean);
+  const totalFeet=result===null?null:convertArea(value,from,'sqft',bigha,biswa);
   const options=Object.entries(AREA_UNITS).map(([key,u])=><option key={key} value={key}>{u.label}</option>);
   return <div className="grid lg:grid-cols-12 gap-6">
     <div className="lg:col-span-7 space-y-4">
@@ -27,7 +30,12 @@ export function AreaConverter() {
     </div>
     <div className="lg:col-span-5 space-y-4">
       <Result label="Converted area" value={summary||'Enter a valid area and local unit definition if required.'} highlight/>
-      {result!==null&&<><section className="space-y-2"><h3 className="font-semibold text-sm">Equivalent measurements</h3>{['acre','gunta','sqft','sqm','sqyd','cent','hectare'].filter(u=>u!==to).map(u=><Result key={u} label={AREA_UNITS[u].label} value={fmt(convertArea(value,from,u,bigha,biswa))}/>)}</section><ExportActions content={summary+(local?'\nLocal Bigha: '+bigha+' ft²'+(needsBiswa?'\nBiswa per Bigha: '+biswa:''):'')} filename="orbitboard-area-converter.txt"/></>}
+      {result!==null&&<><div className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-1 text-sm">
+        <p className="font-semibold">Understanding your result</p>
+        <p>Total area: <strong>{formatAreaQuantity(totalFeet,'sqft')}</strong></p>
+        {definitions.length>0&&<p className="text-stone-600 dark:text-stone-300">Unit definitions (for one unit): {definitions.join('; ')}.</p>}
+        {from!==to&&<p className="text-xs text-stone-500">Calculation: {fmt(Number(value))} × {fmt(convertArea(1,from,to,bigha,biswa))} = {fmt(result)} (rounded for display).</p>}
+      </div><section className="space-y-2"><h3 className="font-semibold text-sm">Equivalent measurements</h3>{['acre','gunta','sqft','sqm','sqyd','cent','hectare'].filter(u=>u!==to).map(u=><Result key={u} label={AREA_UNITS[u].label} value={fmt(convertArea(value,from,u,bigha,biswa))}/>)}</section><ExportActions content={summary+'\nTotal area: '+formatAreaQuantity(totalFeet,'sqft')+(definitions.length?'\nUnit definitions: '+definitions.join('; '):'')+(local?'\nLocal Bigha: '+bigha+' ft²'+(needsBiswa?'\nBiswa per Bigha: '+biswa:''):'')} filename="orbitboard-area-converter.txt"/></>}
     </div>
   </div>;
 }
