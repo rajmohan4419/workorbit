@@ -33,26 +33,21 @@ export const TOOL_CONTENT = {
   },
   'ctc-to-inhand': {
     article: [
-        "Cost to Company (CTC) vs. Net Take-Home Salary: In Indian corporate compensation, the headline Cost to Company (CTC) figure rarely reflects the liquid cash deposited into your bank account each month. CTC represents the total financial burden borne by an enterprise to maintain an employee. It aggregates direct cash disbursements, statutory social security contributions, deferred retirement gratuity, non-monetary health insurance premiums, and contingent performance incentives.",
-        "Anatomy of a Modern Indian Pay Structure: An employment package is structurally divided into distinct buckets: 1) Fixed Gross Salary: Basic Salary (typically 40% to 50% of total CTC), House Rent Allowance (HRA, often 40% or 50% of basic depending on metro status), Special Allowance, and Conveyance; 2) Statutory Retirals & Deductions: Employee Provident Fund (12% of basic, where the employer match is also deducted from CTC), Professional Tax (capped at ₹2,500 annually per state mandates), and statutory bonus provisions; 3) Deferred Benefits & Variable Components: Gratuity accrual (calculated as 15/26 of basic wage under the Payment of Gratuity Act, 1972) and quarterly/annual performance bonus pools.",
-        "Tax Regime Comparison (Union Budget Guidelines): For Financial Year 2025–26 (AY 2026–27), salaried taxpayers choose between two distinct tax regimes. The New Tax Regime (Section 115BAC) functions as the default framework, featuring lower slab tariffs, an enhanced standard deduction of ₹75,000, and a full tax rebate under Section 87A for ordinary taxable incomes up to ₹12,00,000 for resident individuals (making salary income up to ₹12.75 Lakh tax-free with the standard deduction; special-rate income is excluded). The Old Tax Regime retains itemized deductions under Chapter VI-A—including ₹1,50,000 under Section 80C, ₹50,000 NPS under 80CCD(1B), ₹25,000 to ₹50,000 under 80D medical insurance, and actual rent exemption under Section 10(13A). Employees paying high house rent or servicing residential home loan interest often benefit from retaining the Old Regime.",
-        "Mathematical Formula for Net Take-Home Calculation: Net Monthly In-Hand = [Gross Monthly Fixed Pay] − [Employee EPF (12% of basic)] − [Professional Tax] − [Monthly TDS (Tax Deducted at Source)]. Note that Employer EPF and Gratuity are deducted prior to gross salary computation because they represent employer-side overhead bundled into total CTC."
+      "CTC includes employer contributions and deferred or variable pay. Regular gross cash salary excludes employer PF, gratuity and variable pay. Employee deductions then reduce regular take-home.",
+      "The EPFO wage ceiling increased to INR 25,000 per month on 17 September 2026. At a 12% contribution rate, the capped employee contribution is up to INR 3,000 monthly. Confirm the legally applicable PF wage base with payroll; basic salary is only an estimate when actual PF wages are not entered.",
+      "Professional tax depends on the work jurisdiction and applicable exemptions. This tool annualizes regular salary using indicative state slabs or a confirmed manual annual amount. Some local bodies and eligibility rules require manual input.",
+      "The tax estimate uses ordinary salary income under Tax Year 2026-27, assumes variable pay is paid in full, and does not include individual declarations or other income. It is not a month-by-month payroll calculation."
     ],
-    intro: 'Understand what your CTC could mean as monthly take-home pay.',
+    intro: 'Estimate regular monthly and annual take-home pay and prepare a private salary estimate PDF.',
     keywords: 'CTC to in-hand salary calculator India, take home salary calculator, CTC calculator',
-    how: [
-      'Enter annual CTC and basic salary percentage.',
-      'Add variable pay and gratuity if they are part of your CTC.',
-      'Choose the tax regime and review the estimated take-home.'
-    ],
+    how: ['Enter annual CTC and salary components.', 'Select PF method and enter actual PF wages if known.', 'Choose work jurisdiction and confirm professional tax, then choose the income tax regime.', 'Review the estimate and optionally download or share the authorized PDF.'],
     faq: [
-      ['Does CTC equal take-home salary?', 'No. CTC includes employer PF contributions, gratuity provision, group insurance premiums, variable pay and other non-cash perks that never appear in your bank account. Only fixed pay components minus statutory deductions actually land as monthly take-home salary.'],
-      ['Is this CTC to in-hand calculator exact?', 'No. It is a planning estimate. Actual take-home depends on your company\\\'s pay structure, your Income Tax Declaration, the specific regime you are assessed under, and employer policies on HRA and special allowances.'],
-      ['What is the difference between old and new tax regime for take-home?', 'Under the old regime you can claim HRA exemption, 80C, 80D and other deductions which can lower tax significantly. The new regime uses lower slab rates with no deductions. Which one gives higher take-home depends on your declarations and actual rent paid.'],
-      ['Does basic salary percentage affect take-home?', 'Yes. A higher basic raises EPF deductions (both employee and employer share come from CTC), increases HRA eligibility, and raises gratuity provision. A lower basic can increase take-home short-term but reduces retirement savings.'],
-      ['Why does variable pay reduce predicted take-home?', 'Variable pay such as performance bonuses is often paid quarterly or annually, not monthly. The calculator spreads it monthly for comparison, but many employees receive lower monthly cash and a large bonus payout later in the year.'],
-      ['Is the calculator processing my salary data on a server?', 'No. All computation happens entirely in your browser. Your salary figures are never sent to OrbitBoard servers, stored, or shared with third parties.'],
-      ['What is the standard deduction for salaried employees in India?', 'Under both tax regimes for FY 2025-26, salaried individuals receive a standard deduction of ₹75,000 from gross salary before computing income tax. This tool applies that deduction automatically in its tax estimate.']
+      ['Does CTC equal take-home salary?', 'No. Employer PF, gratuity and variable pay are not regular monthly cash salary. Employee deductions further reduce take-home.'],
+      ['What is the revised EPF wage ceiling?', 'INR 25,000 per month from 17 September 2026. At the standard 12% rate the capped contribution is up to INR 3,000 each for employee and employer. Actual eligibility and PF wages must be confirmed.'],
+      ['Is professional tax the same in all states?', 'No. Rates, exemptions and deduction periods vary. Enter a confirmed annual amount if local rules or eligibility conditions apply.'],
+      ['What standard deduction is used?', 'INR 75,000 in the new regime and INR 50,000 in the old regime for Tax Year 2026-27. This estimate does not model individual tax declarations.'],
+      ['How is variable pay treated?', 'It is excluded from regular monthly cash pay but included in estimated annual taxable salary and annual take-home, assuming it is paid in full.'],
+      ['Can HR share this estimate?', 'Yes. Download the PDF through the existing credit authorization process, then share the authorized file privately. It is an estimate, not a payslip or offer letter.']
     ]
   },
   'salary-hike': {
