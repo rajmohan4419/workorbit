@@ -180,7 +180,7 @@ export function ImageResizer() {
       const blob = await new Promise(resolve => canvas.toBlob(resolve, format, Number(quality)));
       const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
       downloadBlob(blob, 'orbitboard-image-resizer.' + ext, 'image-resizer');
-      setStatus('Done — resized image downloaded.');
+      setStatus('Resized image is ready. Download it from the preview.');
     } catch { setStatus('Could not resize this image.'); } finally { URL.revokeObjectURL(url); }
   };
 
@@ -214,7 +214,7 @@ export function SvgToPng() {
       const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.naturalWidth * Number(scale))); canvas.height = Math.max(1, Math.round(image.naturalHeight * Number(scale)));
       canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
       const data = canvas.toDataURL('image/png'); setPreview(data);
-      const out = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); downloadBlob(out, 'orbitboard-svg-to-png.png', 'svg-to-png'); setStatus('Done — PNG downloaded.'); URL.revokeObjectURL(url);
+      const out = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); downloadBlob(out, 'orbitboard-svg-to-png.png', 'svg-to-png'); setStatus('PNG is ready. Download it from the preview.'); URL.revokeObjectURL(url);
     } catch { setStatus('Invalid SVG or conversion failed.'); }
   };
 
@@ -240,7 +240,7 @@ export function ImageMetadataRemover() {
       const ctx = canvas.getContext('2d'); if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       ctx.drawImage(image, 0, 0); const blob = await new Promise(resolve => canvas.toBlob(resolve, format, 0.95));
       const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
-      downloadBlob(blob, 'orbitboard-image-metadata-remover.' + ext, 'image-metadata-remover'); setStatus('Done — re-encoded image downloaded.');
+      downloadBlob(blob, 'orbitboard-image-metadata-remover.' + ext, 'image-metadata-remover'); setStatus('Re-encoded image is ready. Download it from the preview.');
     } catch { setStatus('Could not process this image.') } finally { URL.revokeObjectURL(url); }
   };
 
