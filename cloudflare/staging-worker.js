@@ -1,6 +1,9 @@
 import config from '../vercel.json';
 import { createClient } from '@supabase/supabase-js';
 import { handleDownloads } from '../api/downloads.js';
+import { createInvoiceHandler } from '../api/invoices.js';
+import regularFont from '../src/assets/invoice-fonts/inter-regular.woff';
+import boldFont from '../src/assets/invoice-fonts/inter-bold.woff';
 
 const mainHeaders = config.headers[0].headers;
 const MAX_BODY_BYTES = 2048;
@@ -19,7 +22,7 @@ function json(error, status) {
 }
 
 // Bound the request before parsing; no generated PDF contents are accepted.
-async function readSmallBody(request) {
+async function readSmallBody(request, maxBytes=MAX_BODY_BYTES) {
   if (!request.body) return '';
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
@@ -29,7 +32,7 @@ async function readSmallBody(request) {
       const {done,value}=await reader.read();
       if(done) return body+decoder.decode();
       size+=value.byteLength;
-      if(size>MAX_BODY_BYTES) {
+      if(size>maxBytes) {
         await reader.cancel();
         throw new RangeError('Request body too large');
       }
@@ -69,10 +72,38 @@ export async function serveDownloads(request, env, handler=handleDownloads) {
   } catch {return json('metering_unavailable',503);}
 }
 
+export async function serveInvoices(request, env) {
+  const origin=request.headers.get('Origin');
+  if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
+  if(!['GET','POST','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
+  if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
+  if(!/^Bearer\s+\S+$/i.test(request.headers.get('Authorization')||'')) return json('sign_in_required',401);
+  if(!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json('invoice_storage_unavailable',503);
+  let body;
+  if(request.method==='POST'){
+    if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json') return json('json_required',415);
+    try {body=JSON.parse(await readSmallBody(request,2000000));} catch {return json('invalid_invoice_request',400);}
+    if(!body || typeof body!=='object' || Array.isArray(body)) return json('invalid_invoice_request',400);
+  }
+  try {
+    const admin=createClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const handler=createInvoiceHandler({adminClient:()=>admin,loadFonts:async()=>({regular:new Uint8Array(regularFont),bold:new Uint8Array(boldFont)})});
+    let status=500,headers=new Headers(),output=null,ended=false;
+    await handler({method:request.method,url:request.url,headers:Object.fromEntries(request.headers),body},{
+      writeHead(code,values={}){status=code;headers=new Headers(values);},
+      end(value){output=value??null;ended=true;}
+    });
+    if(!ended)return json('invoice_storage_unavailable',503);
+    for(const name of ['Access-Control-Allow-Origin','Access-Control-Allow-Methods','Access-Control-Allow-Headers'])headers.delete(name);
+    return protect(new Response([204,205,304].includes(status)?null:output,{status,headers}));
+  } catch {return json('invoice_storage_unavailable',503);}
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
+    if(url.pathname==='/api/invoices') return serveInvoices(request,env);
     if(url.pathname==='/api/downloads') return serveDownloads(request,env);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
