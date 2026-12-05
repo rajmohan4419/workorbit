@@ -339,14 +339,14 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
       }
     });
 
-    it('T5.2.7: Uniform lastmod date format and valid priority values across all sitemap entries', () => {
+    it('T5.2.7: Editorial lastmod date format and valid priority values across all sitemap entries', () => {
       const sitemap = readProjectFile('public/sitemap.xml');
       const lastmodMatches = sitemap.match(/<lastmod>(.*?)<\/lastmod>/g) || [];
-      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
+      expect(lastmodMatches.length).toBe(18 + 16);
 
-      // Every single entry has the constant lastmod date 2026-10-31
+      // Only updated editorial pages have a dated lastmod
       for (const lm of lastmodMatches) {
-        expect(lm).toBe('<lastmod>2026-10-31</lastmod>');
+        expect(lm).toBe('<lastmod>2026-12-05</lastmod>');
       }
 
       const priorityMatches = sitemap.match(/<priority>(.*?)<\/priority>/g) || [];
@@ -370,7 +370,8 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
       // SPA rewrite rule must exclude api/
       const spaRewrite = vercel.rewrites.find((r) => r.destination === '/index.html');
       expect(spaRewrite).toBeDefined();
-      expect(spaRewrite.source).toBe('/((?!api/).*)');
+      expect(spaRewrite.source).toBe('/account');
+      expect(vercel.rewrites.filter(r=>r.destination==='/index.html').map(r=>r.source)).toEqual(['/account']);
 
       // Canonical host redirect
       const hostRedirect = vercel.redirects.find((r) =>
