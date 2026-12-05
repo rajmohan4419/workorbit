@@ -1,48 +1,12 @@
 import { Copy, Check } from 'lucide-react';
 import ConversionResultsCard from './ConversionResultsCard';
-
-export default function ConversionResultsList({
-  conversions,
-  copiedAll,
-  copiedSingle,
-  onCopyAll,
-  onCopySingle
-}) {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate-200 flex items-center gap-2">
-          Converted Time Comparison
-        </h3>
-
-        {conversions.length > 0 && (
-          <button
-            type="button"
-            onClick={onCopyAll}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent-600 px-4 py-2 text-xs font-semibold text-white hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-400 transition"
-          >
-            {copiedAll ? <Check size={14} /> : <Copy size={14} />}
-            {copiedAll ? 'Copied All Results!' : 'Copy All Results'}
-          </button>
-        )}
-      </div>
-
-      {conversions.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-500">
-          Select one or more destination time zones above to compare times.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-3">
-          {conversions.map(c => (
-            <ConversionResultsCard
-              key={c.tzObj.id}
-              conversion={c}
-              isCopied={copiedSingle === c.tzObj.id}
-              onCopySingle={onCopySingle}
-            />
-          ))}
-        </div>
-      )}
+export default function ConversionResultsList({conversions,copiedAll,copiedSingle,onCopyAll,onCopySingle}) {
+  return <section id="timezone-results" className="rounded-xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 space-y-3 scroll-mt-20">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-semibold">3. Converted times <span className="text-sm font-normal text-stone-600 dark:text-stone-300">({conversions.length})</span></h3>
+      {!!conversions.length&&<button type="button" onClick={onCopyAll} className="inline-flex items-center gap-2 min-h-11 rounded-lg bg-accent-600 px-3 text-sm font-semibold text-white">{copiedAll?<Check size={14}/>:<Copy size={14}/>} {copiedAll?'Copied!':'Copy all times'}</button>}
     </div>
-  );
+    <p className="text-xs text-stone-600 dark:text-stone-300" role="status">{conversions.length?conversions.length+' local times. Updates automatically.':'Select a destination to see its converted time.'}</p>
+    <div className="grid gap-2">{conversions.map(c=><ConversionResultsCard key={c.tzObj.id} conversion={c} isCopied={copiedSingle===c.tzObj.id} onCopySingle={onCopySingle}/>)}</div>
+  </section>;
 }
