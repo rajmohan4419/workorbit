@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import worker, { serveDownloads } from '../cloudflare/staging-worker.js';
 vi.mock('@supabase/supabase-js',()=>({createClient:vi.fn(()=>({}))}));
 vi.mock('../api/downloads.js',()=>({handleDownloads:vi.fn()}));
-const origin='https://workorbit.rajmohan4419.workers.dev';
+const origin='https://orbitboard-worker.rajmohan4419.workers.dev';
 const request=(options={})=>new Request(origin+'/api/downloads',options);
 const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test-only'};
 describe('Cloudflare download boundary',()=>{
