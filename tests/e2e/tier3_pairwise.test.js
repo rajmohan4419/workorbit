@@ -255,13 +255,35 @@ describe('Tier 3: Cross-Feature Interactions & Pairwise Combinations (18 Tests)'
   // -------------------------------------------------------------------------
   // Interaction 17: Vercel 404 Routing (F10) + Prerendered Static Routes (F8)
   // -------------------------------------------------------------------------
-  it('T3.17: Vercel routing preserves static route HTML prerendering while handling SPA catch-all', () => {
+  it('T3.17: Vercel routing preserves static route HTML and restricts SPA fallback to account', () => {
     const vercel = readProjectJson('vercel.json');
     expect(vercel.rewrites).toBeDefined();
-    // Non-API routes rewrite to index.html for SPA client hydration
+    // Only the account route needs an SPA fallback; static tools and unknown URLs must not match.
     const spaRewrite = vercel.rewrites.find(r => r.destination === '/index.html');
     expect(spaRewrite).toBeDefined();
-    expect(spaRewrite.source).toContain('api/');
+    expect(vercel.rewrites.filter(r => r.destination === '/index.html').map(r => r.source)).toEqual(['/account']);
+    const match = new RegExp('^' + spaRewrite.source + '
+  });
+
+  // -------------------------------------------------------------------------
+  // Interaction 18: Section 206AA Penal TDS (F13) + GSTR-2B Vendor Mismatch (F12)
+  // -------------------------------------------------------------------------
+  it('T3.18: Invoices from vendors without valid PAN trigger Section 206AA 20% penal rate', () => {
+    const vendorInvoice = { gstin: 'UNREGISTERED', invoiceNumber: 'INV-99', taxableValue: 100000 };
+    // Vendor without PAN has TDS deducted at 20%
+    const tdsResult = calculateReferenceTds({
+      section: '194C',
+      amount: vendorInvoice.taxableValue,
+      panProvided: false,
+    });
+    expect(tdsResult.rate).toBe(0.20);
+    expect(tdsResult.tdsAmount).toBe(20000); // 20,000 on 100,000
+    expect(tdsResult.reason).toContain('206AA');
+  });
+});
+);
+    expect(match.test('/account')).toBe(true);
+    for (const route of ['/api/invoices','/tools/video-to-gif','/tools/nonexistent','/assets/app.js','/not-found']) expect(match.test(route)).toBe(false);
   });
 
   // -------------------------------------------------------------------------
