@@ -31,10 +31,10 @@ describe('advertising CSP isolation and routing', () => {
     expect(new RegExp('^' + application.source + '$').test('/tools/video-to-gif')).toBe(true);
   });
 
-  it('allows ad vendors only in a sandboxed frame with no same-origin or popup privileges', () => {
+  it('blocks all ad scripts on the application-origin frame', () => {
     const policy = csp(isolated);
-    expect(policy).toContain('https://quge5.com');
-    expect(policy).toContain('https://acscdn.com');
+    expect(policy).toContain("script-src 'none';");
+    expect(policy).not.toContain('https://acscdn.com');
     expect(policy).toContain('sandbox allow-scripts;');
     expect(policy).not.toContain('allow-same-origin');
     expect(policy).not.toContain('allow-popups');
@@ -62,7 +62,11 @@ describe('dedicated advertising origin', () => {
     expect(app.missing).toContainEqual({type:'host',value:host});
   });
   it('limits storage and the new connection to the dedicated frame', () => {
-    expect(policy(frame)).toContain('connect-src https://quge5.com https://acscdn.com https://6opo.com;');
+    expect(policy(frame)).toContain('connect-src https://acscdn.com https://rapidadexchange.com;');
+    expect(policy(frame)).toContain('worker-src blob:;');
+    expect(policy(frame)).not.toContain('quge5.com');
+    expect(policy(frame)).not.toContain('6opo.com');
+    expect(policy(app)).not.toContain('rapidadexchange.com');
     expect(policy(frame)).toContain('sandbox allow-scripts allow-same-origin;');
     expect(policy(frame)).toContain('frame-ancestors https://orbitboard.in;');
     expect(policy(frame)).not.toContain('allow-popups');
