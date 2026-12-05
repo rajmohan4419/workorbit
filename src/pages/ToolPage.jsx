@@ -1,3 +1,4 @@
+import { AreaConverter } from '../tools/everyday/AreaConverter';
 import { computeLoanAmortization } from '../tools/finance/loanAmortization';
 import { Link, useParams } from 'react-router-dom';
 import { lazy, useEffect, useMemo, useState, useRef, useCallback } from 'react';
@@ -637,6 +638,7 @@ export default function ToolPage() {
     'gratuity-calculator': GratuityCalculator,
     'percentage': Percentage,
     'length-converter': () => <Converter type="length" />,
+    'area-converter': AreaConverter,
     'weight-converter': () => <Converter type="weight" />,
     'temperature-converter': TemperatureConverter,
     'time-converter': () => <Converter type="time" />,
