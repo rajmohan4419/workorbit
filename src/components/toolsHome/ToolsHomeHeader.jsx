@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Search, Sun, Moon, ChevronDown, ArrowRight, Files, Code2, Calculator, BriefcaseBusiness, LayoutGrid } from 'lucide-react';
+import { Menu, X, Search, Sun, Moon, ChevronDown, ArrowRight, Files, Code2, Calculator, BriefcaseBusiness, LayoutGrid, UserRound } from 'lucide-react';
+import NotificationCenter from '../feedback/NotificationCenter';
 import { useAccountSession } from '../../lib/monetization/useAccountSession';
 import { OrbitBoardIcon } from '../brand/OrbitBoardIcon';
 import { LISTED_TOOLS } from '../../data/toolCatalog';
@@ -71,7 +72,8 @@ export function ToolsHomeHeader({ visitorCount }) {
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <Link to="/tools" onClick={close} aria-label="Find tools" className="hidden sm:flex items-center justify-center w-10 h-10 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"><Search size={19}/></Link>
             <button type="button" onClick={()=>setIsDark(v=>!v)} className="flex shrink-0 items-center justify-center w-10 h-10 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800" aria-label={isDark?'Switch to light mode':'Switch to dark mode'}>{isDark?<Sun size={18}/>:<Moon size={18}/>}</button>
-            <Link to="/account" onClick={close} className="border border-[var(--orbit-border)] rounded-lg px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-stone-100 dark:hover:bg-stone-800">{accountLabel}</Link>
+            <NotificationCenter owner={signedIn?session.user.id:null} loading={loading}/>
+            <Link to="/account" aria-label={accountLabel} onClick={close} className="border border-[var(--orbit-border)] rounded-lg px-2 sm:px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-stone-100 dark:hover:bg-stone-800"><span className="hidden sm:inline">{accountLabel}</span><UserRound size={18} className="sm:hidden" aria-hidden="true"/></Link>
             <button type="button" className="xl:hidden flex items-center justify-center w-10 h-11 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="ob-mobile-nav" onClick={()=>{setOpen(!open);setActive(null);}}>{open?<X size={21}/>:<Menu size={21}/>}</button>
           </div>
         </div>
