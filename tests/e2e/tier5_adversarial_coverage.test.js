@@ -633,12 +633,13 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite', () => {
       const variants = readProjectJson('src/data/toolVariants.json');
       expect(variants.length).toBe(28);
       for (const v of variants) {
-        expect(sitemap).toContain(`/tools/${v.slug}</loc>`);
+        if (v.baseToolSlug === 'emi') expect(sitemap).toContain(`/tools/${v.slug}</loc>`);
+        else expect(sitemap).not.toContain(`/tools/${v.slug}</loc>`);
       }
 
       // Exact count verification (7 static + live tools + 28 variants)
       const urlCount = (sitemap.match(/<url>/g) || []).length;
-      expect(urlCount).toBe(7 + toolCatalogModule.LISTED_TOOLS.length + variants.length);
+      expect(urlCount).toBe(7 + toolCatalogModule.LISTED_TOOLS.length + variants.filter(v => v.baseToolSlug === 'emi').length);
     });
 
     it('T5.4.2: 404.html contains meta robots noindex tag and provides navigation to live tools', () => {
