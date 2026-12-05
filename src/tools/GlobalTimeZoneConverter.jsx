@@ -42,7 +42,7 @@ export default function GlobalTimeZoneConverter() {
 
       let validTime = base.time;
       if (timeParam && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(timeParam)) {
-        validTime = timeParam.replace(/^\d:/,'0validTime = timeParam.padStart(5, '0');');
+        validTime = timeParam.split(':')[0].length===1 ? '0'+timeParam : timeParam;
       }
 
       let validDests = null;
