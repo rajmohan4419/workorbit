@@ -37,7 +37,7 @@ import { SalaryCalculator, SalaryHike, Offer, Notice, Experience } from '../tool
 import { Emi, Gst, Sip } from '../tools/finance/FinanceTools';
 import {
   PasswordGenerator, JsonFormatter, JsonToCsv, Base64Tool, JwtDecoder,
-  UnixTimestamp, UuidGenerator, UrlEncoder, DiffChecker, JsonToXml,
+  UnixTimestamp, UuidGenerator, UrlEncoder, DiffChecker, DelimiterTool, JsonToXml,
   XmlToJson, MarkdownToHtml
 } from '../tools/developer/DeveloperTools';
 import { HtmlViewer } from '../tools/developer/HtmlViewer';
@@ -659,6 +659,7 @@ export default function ToolPage() {
     'txt-to-pdf': TextToPdf,
     'pdf-to-text': PdfToText,
     'diff-checker': DiffChecker,
+    'delimiter-tool': DelimiterTool,
     'json-to-xml': JsonToXml,
     'xml-to-json': XmlToJson,
     'markdown-to-html': MarkdownToHtml,
