@@ -249,7 +249,7 @@ export function JsonToCsv() {
   );
 }
 
-export function decodeBase64Bytes(input) {
+function decodeBase64Bytes(input) {
   const raw=input.trim().replace(/^data:[^,]*;base64,/i,'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
   if(!/^[A-Za-z0-9+/]*={0,2}$/.test(raw)||raw.length%4===1||(/=/.test(raw)&&raw.length%4!==0))throw new Error('Invalid Base64 input');
   const bytes=Uint8Array.from(atob(raw.padEnd(Math.ceil(raw.length/4)*4,'=')),c=>c.charCodeAt(0));
@@ -262,13 +262,13 @@ export function decodeBase64Bytes(input) {
   else if(ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'){type='image/webp';ext='webp';}
   else if(ascii(0,5)==='%PDF-'){type='application/pdf';ext='pdf';}
   else if(starts(80,75,3,4)||starts(80,75,5,6)){type='application/zip';ext='zip';}
-  else {try{const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)){text=value;type='text/plain';ext='txt';}}catch{/* valid binary, not UTF-8 */}}
+  else {try{const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!bytes.some(code => (code < 32 && ![9,10,13].includes(code)) || code === 127)){text=value;type='text/plain';ext='txt';}}catch{/* valid binary, not UTF-8 */}}
   return {bytes,type,ext,text};
 }
 
 export function Base64Tool() {
   const [input,setInput]=useState('Hello OrbitBoard'),[mode,setMode]=useState('encode');
-  const [file,setFile]=useState(null),[format,setFormat]=useState('raw'),[dragging,setDragging]=useState(false),[status,setStatus]=useState(''),[imageUrl,setImageUrl]=useState('');
+  const [file,setFile]=useState(null),[format,setFormat]=useState('raw'),[dragging,setDragging]=useState(false),[status,setStatus]=useState('');
   const picker=useRef(null),sequence=useRef(0);
   const [result,setResult]=useState(null),[error,setError]=useState('');
   function clear(){setResult(null);setError('');setStatus('');}
@@ -302,11 +302,7 @@ export function Base64Tool() {
       }
     }catch(e){if(version===sequence.current)setError(e.message||'Conversion failed.');}
   }
-  useEffect(()=>{
-    const source=result?.previewBlob||(result?.blob&&result.type.startsWith('image/')?result.blob:null);
-    if(!source){setImageUrl('');return;}
-    const url=URL.createObjectURL(source);setImageUrl(url);return()=>URL.revokeObjectURL(url);
-  },[result]);
+  const imageUrl=result?.previewBlob?'data:'+result.mime+';base64,'+result.text:result?.blob&&result.type.startsWith('image/')? 'data:'+result.type+';base64,'+input.trim().replace(/^data:[^,]*;base64,/i,'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'):'';
   const renderedOutput=result?.mime?(format==='uri'?'data:'+result.mime+';base64,'+result.text:result.text):result?.text;
   return <div className="space-y-4">
     <div className="flex flex-wrap gap-2">
