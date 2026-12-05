@@ -18,6 +18,9 @@ export function SalaryCalculator({params}={}) {
   const [basicPct,setBasicPct]=useState(()=>init().basicPct);
   const [variable,setVariable]=useState(()=>init().variable);
   const [gratuity,setGratuity]=useState(()=>init().gratuity);
+  const [hraPct,setHraPct]=useState('50');
+  const [nonCashMonthly,setNonCashMonthly]=useState('0');
+  const [month,setMonth]=useState(()=>String(new Date().getMonth()+1));
   const [pfMode,setPfMode]=useState(()=>init().pfCap==='false'?'full':'capped');
   const [pfWages,setPfWages]=useState('');
   const [regime,setRegime]=useState(()=>init().regime==='old'?'old':'new');
@@ -27,8 +30,8 @@ export function SalaryCalculator({params}={}) {
   const [message,setMessage]=useState('');
   const [authorized,setAuthorized]=useState(null);
   const pending=useRef(null);
-  const result=useMemo(()=>estimateSalary({ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt}),[ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt]);
-  const signature=JSON.stringify({ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt});
+  const result=useMemo(()=>estimateSalary({ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt,hraPct,nonCashMonthly,month}),[ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt,hraPct,nonCashMonthly,month]);
+  const signature=JSON.stringify({ctc,basicPct,variable,gratuity,pfMode,pfWages,regime,state,manualPt,hraPct,nonCashMonthly,month});
   useEffect(()=>{
     const record=e=>{
       if(pending.current?.blob===e.detail?.blob){setAuthorized(pending.current);pending.current=null;setMessage('PDF download started. You can now share the same PDF privately.');}
@@ -40,8 +43,11 @@ export function SalaryCalculator({params}={}) {
   },[]);
   const fmt=n=>'INR '+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2});
   const rows=result?[
-    ['Annual CTC',result.annualCtc],['Employer EPF included in CTC',result.employerPf],['Gratuity included in CTC',result.annualGratuity],['Variable pay (assumed paid annually)',result.annualVariable],['Regular gross salary',result.fixedGross],['Employee EPF',result.employeePf],['Professional tax',result.pt],['Income tax and cess',result.incomeTax],['Standard deduction (tax only)',result.standardDeduction],['Taxable salary',result.taxable],['Regular monthly take-home (average)',result.monthlyTakeHome],['Annual take-home including variable pay',result.annualTakeHome]
+    ['Annual CTC',result.annualCtc],['Non-cash benefits',result.annualNonCash],['Employer EPF included in CTC',result.employerPf],['Gratuity included in CTC',result.annualGratuity],['Variable pay (assumed paid annually)',result.annualVariable],['Regular gross salary',result.fixedGross],['Employee EPF',result.employeePf],['Professional tax',result.pt],['Income tax and cess',result.incomeTax],['Standard deduction (tax only)',result.standardDeduction],['Taxable salary',result.taxable],['Regular monthly take-home (average)',result.monthlyTakeHome],['Annual take-home including variable pay',result.annualTakeHome]
   ]:[];
+  const earnings=result?[['Basic salary',result.basic/12],['House rent allowance',result.hra/12],['Special allowance',result.specialAllowance/12],['Employer PF contribution (CTC)',result.employerPf/12],['Non-cash / meal benefits',result.annualNonCash/12]]:[];
+  const deductions=result?[['Employee PF contribution',result.employeePf/12],['Employer PF contribution (not cash)',result.employerPf/12],['Professional tax',result.monthlyPt],['Non-cash / meal benefits',result.annualNonCash/12],['Estimated income tax + cess',result.incomeTax/12]]:[];
+  const monthLabel=new Date(2026,Number(month)-1,1).toLocaleString('en',{month:'long'});
   const pdf=async()=>{
     if(!result||busy)return;
     setBusy(true);setMessage('');
@@ -57,22 +63,28 @@ export function SalaryCalculator({params}={}) {
       draw('Annualized projection | Tax Year 2026-27 | Not a payslip or offer letter',40,735,10);
       draw('Work jurisdiction: '+(state==='none'?'Other (manual)':state),40,710);
       draw('Tax regime: '+regime+' | PF method: '+pfMode+' | Monthly PF wage: '+fmt(result.wages),40,692);
-      draw('Regular monthly take-home',40,655,12,bold);
-      draw(fmt(result.monthlyTakeHome),40,628,23,bold,blue);
-      let y=590;
-      for(const [label,n] of rows){
-        draw(label,40,y,10);
-        const text=fmt(n);draw(text,555-normal.widthOfTextAtSize(text,10),y,10);
-        page.drawLine({start:{x:40,y:y-8},end:{x:555,y:y-8},thickness:.4,color:rgb(.84,.86,.9)});y-=25;
-      }
-      draw('Assumptions: 12% EPF, equal employer contribution, regular gross used for PT.',40,265,9);
-      draw('Variable pay assumed fully paid and taxable. Actual pay and PT timing may vary.',40,249,9);
-      draw('Current-rate annualization, not a month-by-month FY 2026-27 calculation.',40,233,9);
-      draw('PF wage definition, exemptions, local PT rules and other deductions require HR review.',40,217,9);
-      draw('No ESI, LWF, other income or individual tax declarations included.',40,201,9);
-      draw('Sources: EPFO wage ceiling update (17 Sep 2026); Zoho PT guide (1 Sep 2025)',40,171,9);
-      draw('with subsequent state amendments. Verify before payroll or offer issuance.',40,155,9);
-      draw('orbitboard.in | Generated locally; share only with the intended recipient.',40,65,9);
+      draw('Illustrative monthly breakdown - '+monthLabel,40,650,11,bold);
+      draw('Net cash payable',40,625,10);draw('Gross incl. employer PF',220,625,10);draw('Total deductions',410,625,10);
+      draw(fmt(result.monthNet),40,602,17,bold,blue);draw(fmt(result.monthlyGrossPresentation),220,602,13,bold);draw(fmt(result.monthlyDeductions),410,602,13,bold);
+      let y=565;
+      const section=(title,items,total)=>{
+        page.drawRectangle({x:40,y:y-7,width:515,height:22,color:rgb(.92,.95,.98)});
+        draw(title,48,y,11,bold);draw('Monthly (INR)',440,y,10,bold);y-=25;
+        for(const [label,n] of items){
+          draw(label,48,y,10);const value=fmt(n);draw(value,548-normal.widthOfTextAtSize(value,10),y,10);
+          page.drawLine({start:{x:40,y:y-6},end:{x:555,y:y-6},thickness:.4,color:rgb(.84,.86,.9)});y-=21;
+        }
+        draw('Total',48,y,10,bold);const value=fmt(total);draw(value,548-bold.widthOfTextAtSize(value,10),y,10,bold);y-=35;
+      };
+      section('A. Gross pay',earnings,result.monthlyGrossPresentation);
+      section('B. Deductions and non-cash items',deductions,result.monthlyDeductions);
+      draw('Annual CTC: '+fmt(result.annualCtc),40,y,10,bold);y-=18;
+      draw('Average monthly net: '+fmt(result.monthlyTakeHome)+' | Annual net incl. variable: '+fmt(result.annualTakeHome),40,y,9);y-=18;
+      draw('Annual variable: '+fmt(result.annualVariable)+' | Annual gratuity: '+fmt(result.annualGratuity),40,y,9);
+      draw('Estimate only; no proof of salary payment. Amounts rounded for display.',40,112,9);
+      draw('Benefits assumed taxable; PT for non-Karnataka jurisdictions is annualized.',40,97,9);
+      draw('Excludes ESI, LWF, individual declarations and other deductions.',40,82,9);
+      draw('orbitboard.in | Generated locally. Share privately with intended recipients.',40,58,9);
       const blob=new Blob([await doc.save()],{type:'application/pdf'});
       pending.current={blob,signature};
       if(!downloadBlob(blob,'orbitboard-ctc-to-inhand.pdf','ctc-to-inhand')){pending.current=null;setMessage('PDF preview unavailable. Please retry.');}
@@ -96,7 +108,11 @@ export function SalaryCalculator({params}={}) {
         <Field label="Basic salary as % of CTC" value={basicPct} onChange={setBasicPct}/>
         <Field label="Annual variable pay included (₹)" value={variable} onChange={setVariable}/>
         <Field label="Annual gratuity included (₹)" value={gratuity} onChange={setGratuity}/>
+        <Field label="HRA as % of basic salary" value={hraPct} onChange={setHraPct}/>
+        <Field label="Monthly non-cash / meal benefits included (₹)" value={nonCashMonthly} onChange={setNonCashMonthly}/>
       </div>
+      <p className="text-xs text-stone-600 dark:text-stone-300">Meal cards and other non-cash benefits included in CTC reduce cash payable. They are assumed taxable for this estimate; special allowance is the remaining regular gross.</p>
+      <label className="block text-sm font-medium">Illustrative salary month<select className={selectClass} value={month} onChange={e=>setMonth(e.target.value)}>{Array.from({length:12},(_,i)=><option key={i+1} value={i+1}>{new Date(2026,i,1).toLocaleString("en",{month:"long"})}</option>)}</select></label>
       <label className="block text-sm font-medium">EPF contribution method<select className={selectClass} value={pfMode} onChange={e=>setPfMode(e.target.value)}><option value="capped">12% up to ₹25,000 wage (max ₹3,000/month)</option><option value="full">12% of full PF wage</option><option value="none">No EPF (only if legally eligible)</option><option value="legacy">Previous ceiling ₹15,000 (comparison only)</option></select></label>
       <Field label="Actual monthly PF wages (₹, optional)" value={pfWages} onChange={setPfWages} placeholder="Defaults to estimated basic pay"/>
       <p className="text-xs text-stone-600 dark:text-stone-300">Use statutory PF wages confirmed by payroll. Basic pay alone may not be the legal wage base. Revised ceiling effective 17 September 2026; this estimate annualizes the selected method.</p>
@@ -108,6 +124,10 @@ export function SalaryCalculator({params}={}) {
     <div className="lg:col-span-5 space-y-3 min-w-0">
       <h3 className="font-semibold">Take-home summary</h3>
       {result?<>
+        <Result label={monthLabel+" estimated net cash payable"} value={"₹ "+money(result.monthNet)} highlight/>
+        <div className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-2"><p className="font-semibold text-sm">A. Gross pay (including employer PF)</p>{earnings.map(([label,value])=><Result key={label} label={label} value={"₹ "+money(value)}/>)}<Result label="Total gross pay" value={"₹ "+money(result.monthlyGrossPresentation)}/></div>
+        <div className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-2"><p className="font-semibold text-sm">B. Deductions and non-cash items</p>{deductions.map(([label,value])=><Result key={label} label={label} value={"₹ "+money(value)}/>)}<Result label="Total deductions" value={"₹ "+money(result.monthlyDeductions)}/></div>
+        <p className="text-xs text-stone-600 dark:text-stone-300">Gross pay A minus deductions B equals net cash payable. Employer PF is included and removed once in this presentation. Non-Karnataka monthly PT is an annual average.</p>
         <Result label="Regular monthly take-home (average)" value={'₹ '+money(result.monthlyTakeHome)} highlight/>
         <Result label="Annual take-home (including variable pay)" value={'₹ '+money(result.annualTakeHome)} highlight/>
         {rows.slice(0,10).map(([label,value])=><Result key={label} label={label+' (annual)'} value={'₹ '+money(value)}/>)}
