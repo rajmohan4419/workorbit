@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { computeFrameLayout, validateGifInputs } from './gifLayout';
+import { describe, it, expect, vi } from 'vitest';
+import { computeFrameLayout, validateGifInputs, drawGifFrame } from './gifLayout';
 
 describe('computeFrameLayout', () => {
   it('fit: a wide image is centred vertically with bands above and below', () => {
@@ -55,3 +55,15 @@ describe('validateGifInputs', () => {
     expect(validateGifInputs({ ...ok, interval: 0 })).not.toEqual([]);
   });
 });
+
+ it('draws three distinct frame placements onto the actual canvas',()=>{
+  const image={naturalWidth:800,naturalHeight:400};
+  const ctx={fillRect:vi.fn(),drawImage:vi.fn()};
+  for(const mode of ['fit','crop','stretch']) drawGifFrame(ctx,image,{width:400,height:400,mode});
+  expect(ctx.drawImage.mock.calls).toEqual([
+    [image,0,0,800,400,0,100,400,200],
+    [image,200,0,400,400,0,0,400,400],
+    [image,0,0,800,400,0,0,400,400],
+  ]);
+  expect(ctx.fillRect).toHaveBeenCalledTimes(3);
+ });
