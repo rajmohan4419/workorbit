@@ -1,3 +1,4 @@
+import WidgetEmbedPanel from '../components/tools/WidgetEmbedPanel';
 import { computeLoanAmortization } from '../tools/finance/loanAmortization';
 import { Link, useParams } from 'react-router-dom';
 import { lazy, useEffect, useMemo, useState, useRef, useCallback } from 'react';
@@ -837,6 +838,7 @@ export default function ToolPage() {
           {adEligible && slug !== 'gst-invoice-generator' && <SampleAd category={tool?.category} />}
 
           {(slug === 'emi' || variant?.baseToolSlug === 'emi') && <nav aria-label="Popular loan amounts and tenures" className="rounded-md border border-[var(--orbit-border)] p-4 my-4"><h2 className="font-semibold mb-3">Popular loan amounts & tenures</h2><div className="grid sm:grid-cols-2 gap-2 text-sm"><Link to="/tools/emi">Main EMI calculator</Link>{toolVariants.filter(v=>v.baseToolSlug==='emi'&&v.slug!==slug).map(v=><Link key={v.slug} to={'/tools/'+v.slug} className="underline">{v.name}</Link>)}</div></nav>}
+          <WidgetEmbedPanel slug={slug} />
           <GuideContainer className="invoice-help">{slug === 'gst-invoice-generator' && <summary>Invoice help & supported features</summary>}<div className="space-y-5 pt-6 border-t border-[var(--orbit-border)]">
             <h2 className="text-xl font-black text-stone-900 dark:text-stone-100">How it works</h2>
 
