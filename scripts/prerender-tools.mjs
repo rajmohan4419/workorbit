@@ -131,8 +131,8 @@ const STATIC_ROUTES = [
 
 function headForTool(tool, content) {
   const url = `${SITE}/tools/${tool.slug}`;
-  const title = `${tool.name} (Free Online Tool) | OrbitBoard`;
-  const description = tool.description;
+  const title = content?.title || `${tool.name} (Free Online Tool) | OrbitBoard`;
+  const description = content?.metaDescription || tool.description;
   const keywords = content?.keywords || `${tool.name}, free online tool`;
   const faq = content?.faq || [];
 
