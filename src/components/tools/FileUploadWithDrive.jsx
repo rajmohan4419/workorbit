@@ -1,16 +1,20 @@
 import { useState, useRef } from 'react';
+import { CLOUD_STORAGE_PROVIDERS } from '../../lib/cloudStorageProviders';
 import { Upload, Link as LinkIcon, Check, AlertCircle, Loader2, X, ExternalLink } from 'lucide-react';
 
 export function FileUploadWithDrive({
   accept = '*/*',
   multiple = false,
   label = 'Select File',
-  description = 'Upload from your device or import directly from Google Drive',
+  description = 'Choose files from your device or cloud storage',
   onFileSelect,
   onFilesSelect,
+  onClear,
   className = ''
 }) {
   const [mode, setMode] = useState('local'); // 'local' | 'gdrive'
+  const [provider, setProvider] = useState('google');
+  const selectedProvider = CLOUD_STORAGE_PROVIDERS.find(p => p.id === provider);
   const [driveUrl, setDriveUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -45,6 +49,7 @@ export function FileUploadWithDrive({
   };
 
   const extractDriveId = (url) => {
+    try { const parsed = new URL(url); if (parsed.protocol !== 'https:' || parsed.hostname !== 'drive.google.com' || parsed.username || parsed.password) return null; } catch { return null; }
     const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
                   url.match(/id=([a-zA-Z0-9_-]+)/) ||
                   url.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -71,9 +76,10 @@ export function FileUploadWithDrive({
       const directUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
       const response = await fetch(directUrl);
       if (!response.ok) {
-        throw new Error('Could not fetch file directly. Ensure the file sharing is set to "Anyone with the link can view".');
+        throw new Error('Could not fetch file directly. Use a file already shared with you or download it privately and select it locally.');
       }
       const blob = await response.blob();
+      if (!blob.size || /text\/html/i.test(blob.type)) throw new Error('Drive returned a web page instead of a file. Download the file from Drive and choose it locally.');
       const filename = `gdrive-file-${fileId.slice(0, 6)}.${blob.type.split('/')[1] || 'bin'}`;
       const file = new File([blob], filename, { type: blob.type });
 
@@ -85,7 +91,7 @@ export function FileUploadWithDrive({
       }
       setDriveUrl('');
     } catch (err) {
-      setError(err.message || 'Google Drive CORS policy blocked direct client fetch. Please download the file or make sure link sharing is set to Anyone with link.');
+      setError(err.message || 'Direct link import is unavailable. Download the file privately from Drive, then choose it locally.');
     } finally {
       setLoading(false);
     }
@@ -95,14 +101,14 @@ export function FileUploadWithDrive({
     setSelectedNames([]);
     setError('');
     if (fileInputRef.current) fileInputRef.current.value = '';
-    if (onFileSelect) onFileSelect(null);
-    if (onFilesSelect) onFilesSelect([]);
+    if (onClear) onClear();
+    else { if (onFileSelect) onFileSelect(null); if (onFilesSelect) onFilesSelect([]); }
   };
 
   return (
     <div className={`rounded-2xl border border-[var(--orbit-border)] bg-white dark:bg-stone-900 p-4 sm:p-5 shadow-xs transition-colors ${className}`}>
       {/* Tab Switcher: Local Upload vs Google Drive */}
-      <div className="flex items-center justify-between gap-3 mb-4 border-b border-[var(--orbit-border)] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-[var(--orbit-border)] pb-3">
         <div>
           <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100">{label}</h4>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{description}</p>
@@ -111,7 +117,7 @@ export function FileUploadWithDrive({
         <div className="flex items-center p-1 rounded-xl bg-stone-100 dark:bg-stone-800 border border-[var(--orbit-border)]">
           <button
             type="button"
-            onClick={() => setMode('local')}
+            onClick={() => {setMode('local');setError('');}}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               mode === 'local' 
                 ? 'bg-white dark:bg-stone-900 text-accent-700 dark:text-accent-400 shadow-2xs' 
@@ -124,7 +130,7 @@ export function FileUploadWithDrive({
 
           <button
             type="button"
-            onClick={() => setMode('gdrive')}
+            onClick={() => {setMode('gdrive');setError('');}}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               mode === 'gdrive' 
                 ? 'bg-white dark:bg-stone-900 text-accent-700 dark:text-accent-400 shadow-2xs' 
@@ -132,7 +138,7 @@ export function FileUploadWithDrive({
             }`}
           >
             <span className="w-3.5 h-3.5 flex items-center justify-center font-black text-[10px] text-amber-500">▲</span>
-            <span>Google Drive</span>
+            <span>Cloud storage</span>
           </button>
         </div>
       </div>
@@ -178,56 +184,29 @@ export function FileUploadWithDrive({
       {/* Mode 2: Google Drive Link Import */}
       {mode === 'gdrive' && (
         <div className="space-y-3">
-          <div className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
-            <span className="font-bold shrink-0 text-sm">💡</span>
-            <div>
-              <p className="font-semibold">Importing from Google Drive</p>
-              <p className="mt-0.5 opacity-90">
-                In Google Drive, right-click your file → <strong>Share</strong> → change to <strong>"Anyone with the link"</strong>, then paste the URL below.
-              </p>
-            </div>
+          <label className="block text-sm font-semibold">Cloud storage provider
+            <select className="orbit-control block w-full mt-1 rounded-xl border border-[var(--orbit-border)] min-h-11" value={provider} disabled={loading} onChange={e=>{setProvider(e.target.value);setError('');setDriveUrl('');}}>
+              {CLOUD_STORAGE_PROVIDERS.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <div className="rounded-xl border border-[var(--orbit-border)] p-3 space-y-3">
+            <p className="text-sm">Open {selectedProvider.name}, download the file you want, then choose it here. If your device exposes cloud folders in its file picker, you can select directly from there.</p>
+            <a href={selectedProvider.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-[var(--orbit-border)] font-semibold text-accent-700 dark:text-accent-400">Open {selectedProvider.name} <ExternalLink size={15}/></a>
+            <button type="button" onClick={()=>fileInputRef.current?.click()} disabled={loading} className="block min-h-11 px-4 rounded-xl bg-accent-600 text-white font-semibold">Choose file from device / cloud folder</button>
+            <input ref={fileInputRef} type="file" accept={accept} multiple={multiple} onChange={handleFileChange} className="hidden"/>
+            <p className="text-xs text-stone-500">No need to make private files public. OrbitBoard does not connect to your storage account.</p>
           </div>
-
-          <form onSubmit={handleDriveImport} className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <LinkIcon size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
-              <input
-                type="url"
-                value={driveUrl}
-                onChange={(e) => { setDriveUrl(e.target.value); setError(''); }}
-                placeholder="https://drive.google.com/file/d/..."
-                className="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border border-[var(--orbit-border)] bg-[var(--orbit-canvas)] dark:bg-stone-800 text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-accent-400"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold transition disabled:opacity-50 shrink-0 min-h-[42px]"
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>Importing…</span>
-                </>
-              ) : (
-                <>
-                  <span>Import from Drive</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="flex items-center justify-between pt-1">
-            <a
-              href="https://drive.google.com"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-accent-700 dark:text-accent-400 hover:underline font-semibold"
-            >
-              <span>Open Google Drive in new tab</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
+          {provider==='google'&&<details className="rounded-xl border border-[var(--orbit-border)] p-3">
+            <summary className="cursor-pointer text-sm font-semibold">Import an already-public Google Drive link (optional)</summary>
+            <p className="text-xs text-stone-500 mt-2">For files intentionally shared publicly only. Browser restrictions may prevent import. Never change sensitive file permissions just to use this feature.</p>
+            <form onSubmit={handleDriveImport} className="flex flex-col sm:flex-row gap-2 mt-3">
+              <div className="relative flex-1 min-w-0">
+                <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"/>
+                <input type="url" aria-label="Public Google Drive file link" value={driveUrl} onChange={e=>{setDriveUrl(e.target.value);setError('');}} placeholder="https://drive.google.com/file/d/..." className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[var(--orbit-border)]"/>
+              </div>
+              <button type="submit" disabled={loading} className="min-h-11 px-4 rounded-xl bg-accent-600 text-white font-semibold disabled:opacity-50">{loading?<><Loader2 size={14} className="inline animate-spin"/> Importing…</>:'Import public link'}</button>
+            </form>
+          </details>}
         </div>
       )}
 
