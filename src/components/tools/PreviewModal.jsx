@@ -317,12 +317,13 @@ export function GlobalPreviewModal() {
     } finally { inFlight.current = false; setBusy(false); }
   };
 
+  const cancellingSaved = Boolean(data?.savedId);
   const handleCancel = useCallback(() => {
     if (inFlight.current) return;
     const cancelled = createFeedbackTask('document').begin();
-    cancelled.cancel(data?.savedId?'Download cancelled. Your saved copy is still available in this tab.':'Download cancelled. You can generate it again from your inputs.');
+    cancelled.cancel(cancellingSaved?'Download cancelled. Your saved copy is still available in this tab.':'Download cancelled. You can generate it again from your inputs.');
     setQueue([]); setError(''); setAuthRequired(false);
-  }, [data?.savedId]);
+  }, [cancellingSaved]);
   const metered = isMeteredDocument(data.filename, data.mimeType);
   if (metered && (loading || !session || session.user?.is_anonymous || authRequired)) return <DownloadAccountDialog loading={loading} error={error} onCancel={handleCancel} onSignedIn={() => { setAuthRequired(false); setError(''); }} />;
 
