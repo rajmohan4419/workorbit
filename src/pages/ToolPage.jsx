@@ -1,3 +1,4 @@
+import SoundPreferenceButton from '../components/feedback/SoundPreferenceButton';
 import { AreaConverter } from '../tools/everyday/AreaConverter';
 import { computeLoanAmortization } from '../tools/finance/loanAmortization';
 import { Link, useParams } from 'react-router-dom';
@@ -826,7 +827,7 @@ export default function ToolPage() {
           <div className={regularAds ? "grid grid-cols-1 @min-[1080px]:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start" : ""}>
           <div className="min-w-0 space-y-5">
           <div id="tool-workspace" key={slug} ref={workspaceRef} className="relative rounded-2xl border border-[var(--orbit-border)] bg-[var(--orbit-surface)] shadow-sm min-w-0 overflow-hidden scroll-mt-20">
-            {slug !== "gst-invoice-generator" && <div className="flex items-center justify-between gap-3 border-b border-[var(--orbit-border)] px-4 sm:px-6 py-3"><h2 className="text-sm font-semibold">Tool workspace</h2><span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span></div>}
+            {slug !== "gst-invoice-generator" && <div className="flex items-center justify-between gap-3 border-b border-[var(--orbit-border)] px-4 sm:px-6 py-3"><h2 className="text-sm font-semibold">Tool workspace</h2><div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-stone-500 dark:text-stone-400">{tool.category}</span><SoundPreferenceButton /></div></div>}
             <div className="p-4 sm:p-6">
               {variant ? (
                 variant.baseToolSlug === 'emi' ? (
