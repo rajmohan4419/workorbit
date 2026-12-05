@@ -646,7 +646,7 @@ export default function ToolPage() {
     'timezone-converter': GlobalTimeZoneConverter,
     'jpg-to-png': () => <ImageConverter format="image/png" />,
     'png-to-jpg': () => <ImageConverter format="image/jpeg" />,
-    'webp-to-jpg': () => <ImageConverter format="image/jpeg" />,
+    'webp-to-jpg': () => <ImageConverter format="image/jpeg" toolSlug="webp-to-jpg" />,
     'image-to-pdf': ImageToPdf,
     'xlsx-to-pdf': XlsxToPdf,
     'image-resizer': ImageResizer,
