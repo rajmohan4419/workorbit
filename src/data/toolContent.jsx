@@ -147,6 +147,22 @@ export const TOOL_CONTENT = {
       ['Why do some imperial units give non-round results?', 'Imperial units were defined historically without a clean decimal relationship to each other. Only the metre-based metric system uses powers of ten. The seemingly odd conversion ratios are an inherent property of the imperial system itself.']
     ]
   },
+  'area-converter': {
+    title: 'Area Converter India – Acre, Gunta, Bigha & Square Feet',
+    h1: 'Area & Land Measurement Converter',
+    metaDescription: 'Convert acres to guntas, square feet, square metres, cents, hectares and local Bigha or Biswa. Free online Indian land area converter.',
+    intro: 'Convert land measurements between metric, imperial and traditional Indian units. Enter the local Bigha definition when needed.',
+    article: ['One acre equals 40 guntas, 100 cents or 43,560 square feet under the listed conventions. For example, 2 acres equal 80 guntas. Bigha and Biswa vary locally; enter the applicable square feet per Bigha and subdivisions from your land records.'],
+    how: ['Enter the land area.', 'Choose the source and destination units.', 'For Bigha or Biswa, enter the local unit definition before reading the conversion.', 'Review the equivalent measurements and copy or export the result.'],
+    faq: [
+      ['How many guntas are in one acre?', 'One acre equals 40 guntas under the listed convention. One gunta equals 1,089 square feet.'],
+      ['How many square feet are in an acre?', 'One acre equals exactly 43,560 square feet using the international foot definition.'],
+      ['How do I convert acres to square metres?', 'Multiply the acreage by 4,046.8564224 to calculate the equivalent area in square metres.'],
+      ['Why does Bigha vary across India?', 'Bigha is a traditional land unit with different local definitions. Confirm its area in square feet using relevant local land records.'],
+      ['How do I convert Biswa into square feet?', 'Enter the square feet in one local Bigha and the number of Biswa in that Bigha to derive the local Biswa area.'],
+      ['Can I convert cents and hectares into acres?', 'Yes. One cent is one hundredth of an acre, and one hectare equals approximately 2.47105381 acres.']
+    ]
+  },
   'weight-converter': {
     article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Select either the From or To unit as your price basis. The calculator multiplies the unrounded weight in that unit by the unit price."],
     title: "Weight Converter & Grams Calculator — KG, Grams & Price",
