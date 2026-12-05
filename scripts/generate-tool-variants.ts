@@ -155,7 +155,7 @@ export function generateVariants(): ToolVariant[] {
       const slug = `ctc-to-in-hand-${ctc.slugPart}-${reg.slugPart}`;
       const name = `${ctc.display} Salary In-Hand Calculator (${reg.label})`;
       const desc = `Detailed monthly in-hand take-home salary breakdown for ${ctc.display} CTC under the ${reg.label}. Estimated in-hand pay: ₹${formatINR(calc.monthlyTakeHome)}/month after taxes and PF.`;
-      const intro = `For an annual CTC package of ${ctc.display} under the ${reg.label}, your estimated monthly take-home salary is ₹${formatINR(calc.monthlyTakeHome)}. This breakdown accounts for employee EPF contribution of ₹${formatINR(calc.employeePf)}/year, statutory standard deduction of ₹${formatINR(calc.standardDeduction)}, and annual income tax of ₹${formatINR(calc.incomeTax)}.`;
+      const intro = `For an annual CTC package of ${ctc.display} under the ${reg.label}, your annualized estimated monthly take-home salary in Karnataka is ₹${formatINR(calc.monthlyTakeHome)}. This breakdown accounts for employee EPF contribution of ₹${formatINR(calc.employeePf)}/year, statutory standard deduction of ₹${formatINR(calc.standardDeduction)}, and annual income tax of ₹${formatINR(calc.incomeTax)}.`;
 
       const faq: [string, string][] = [
         [
@@ -170,7 +170,7 @@ export function generateVariants(): ToolVariant[] {
         ],
         [
           `How much EPF is deducted monthly from a ${ctc.display} salary package?`,
-          `Assuming standard statutory PF capping on Basic pay (capped at ₹15,000 monthly basic wage), the monthly employee PF deduction is ₹${formatINR(Math.round(calc.employeePf / 12))}, totaling ₹${formatINR(calc.employeePf)} annually.`
+          `Assuming PF wages equal estimated basic pay and the revised ₹25,000 monthly wage ceiling, the monthly employee PF deduction is ₹${formatINR(Math.round(calc.employeePf / 12))}, totaling ₹${formatINR(calc.employeePf)} annually.`
         ],
         [
           `Is ${reg.label} better for ${ctc.display} CTC?`,
