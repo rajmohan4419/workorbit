@@ -1,6 +1,8 @@
 
 export const TOOL_CONTENT = {
   'hsn-sac-search': {
+    metaDescription: "Search HSN and SAC codes by description or number. Review GST rate reference candidates and verify applicable rates before invoicing.",
+    title: "HSN & SAC Code Finder – Search GST Codes & Rate References",
     h1: 'HSN / SAC Code Search for Goods & Services',
     intro: 'Find goods and services classifications by code or description, copy results and review GST rate references in one place.',
     keywords: 'HSN code search, SAC code search, GST goods services classification, HSN SAC lookup',
@@ -313,6 +315,8 @@ export const TOOL_CONTENT = {
     faq: [["How do I turn images into an animated GIF?","Add two or more images in the order you want them to play, choose the time per frame and select Create GIF."],["Can I change the frame order?","Yes. Use the up and down buttons to rearrange the images."],["How can I make the GIF smaller?","Choose a smaller output size or fewer frames. GIF file size depends on image content and encoding."],["Are my images uploaded?","GIF encoding runs locally in your browser. Connected-drive file selection is a separate workflow."],["What does frame time in seconds mean in this GIF maker?","Frame time controls how long each image is displayed before the next frame appears. For example, 0.5 seconds displays approximately two frames per second."],["Can I share the generated animation directly from my phone?","Use Share file after generating your GIF if your browser supports native file sharing. Otherwise, download the GIF and attach it manually in your preferred app."]]
   },
   'image-resizer': {
+    metaDescription: "Resize images to exact pixel dimensions. Supports JPG, PNG and WebP in your browser without uploading your images.",
+    title: "Free Image Resizer: JPG, PNG, WebP to Any Size",
     intro: 'Resize JPG, PNG and WebP images to exact dimensions in your browser.',
     keywords: 'image resizer, resize image online, jpg png webp resize',
     how: [
@@ -786,6 +790,8 @@ export const TOOL_CONTENT = {
     ]
   },
   'emi': {
+    metaDescription: "Calculate monthly EMI, total interest and repayment for a loan amount, rate and tenure in rupees, with an annual amortization schedule.",
+    title: "EMI Calculator – Home, Car & Personal Loan EMI in ₹",
     article: [
         "The Mechanics of Equated Monthly Installments (EMI): An Equated Monthly Installment is an equal, uninterrupted monthly payment made by a debtor to a lending institution on a designated date each month. Every EMI installment is divided into two distinct components: servicing the accrued monthly interest on the outstanding loan balance and amortizing a portion of the original borrowed principal, thereby liquidating the entire debt by the end of the term.",
         "The Standard Reducing-Balance Mathematical Formula: Retail banking institutions, housing finance companies (HFCs), and NBFCs calculate loan amortization using the standard annuity formula: EMI = [P × r × (1 + r)^n] ÷ [(1 + r)^n − 1]. In this formula, P denotes the principal debt amount, r denotes the monthly periodic interest rate (computed as the nominal annual percentage rate divided by 1200), and n represents the total duration expressed in months (tenure in years multiplied by 12).",
@@ -851,6 +857,8 @@ export const TOOL_CONTENT = {
     ]
   },
   'fd-maturity-calculator': {
+    metaDescription: "Estimate fixed deposit maturity and gross interest using your deposit amount, annual rate, tenure and compounding frequency.",
+    title: "FD Maturity Calculator – Quarterly & Cumulative Interest",
     intro: 'Check how much a fixed deposit will be worth at maturity, with interest compounded at the frequency your bank uses.',
     keywords: 'FD calculator, fixed deposit calculator India, FD maturity calculator, FD interest calculator',
     how: [
@@ -1188,6 +1196,8 @@ export const TOOL_CONTENT = {
     ]
   },
   'gratuity-calculator': {
+    metaDescription: "Estimate gratuity using last drawn wages, completed service and additional months. Review the calculation and eligibility notes.",
+    title: "Gratuity Calculator India – Salary & Years of Service",
     article: [
         "Statutory Background of the Payment of Gratuity Act, 1972: Gratuity is a statutory terminal retirement benefit mandated by the Indian Parliament under the Payment of Gratuity Act, 1972. It represents a lump-sum monetary payment made by an employer to an employee in appreciation of prolonged, loyal, and continuous service upon separation, resignation, superannuation, retirement, or permanent incapacitation.",
         "Eligibility Thresholds & the Five-Year Continuous Service Rule: To legally qualify for statutory gratuity in an establishment employing 10 or more individuals, an employee must have rendered continuous service of at least five full years with the employer (Section 4(1)). The five-year continuity condition is explicitly waived if termination occurs due to employee death, permanent total disablement resulting from accident or disease, or for fixed-term contract employees under the newer Social Security Code provisions.",
@@ -1212,6 +1222,8 @@ export const TOOL_CONTENT = {
     ]
   },
   'income-tax-india': {
+    metaDescription: "Estimate Indian ordinary-income tax using the selected year and regime, including applicable deductions, rebate, surcharge and cess.",
+    title: "Income Tax Calculator India – Old vs New Regime",
     article: [
         "Statutory Framework for Indian Personal Taxation (AY 2026–27 / FY 2025–26): Individual income taxation in India is administered under the Income Tax Act, 1961, by the Central Board of Direct Taxes (CBDT). Annual tax liabilities depend on the taxpayer’s residential status, total composite taxable earnings, applicable statutory deductions, and the election of either the default New Tax Regime (Section 115BAC) or the traditional Old Tax Regime.",
         "The New Tax Regime (Section 115BAC) Detailed Slabs: Following amendments under recent Union Budgets, the New Tax Regime provides streamlined progressive brackets: Nil tax up to ₹4,00,000; 5% from ₹4,00,001 to ₹8,00,000; 10% from ₹8,00,001 to ₹12,00,000; 15% from ₹12,00,001 to ₹16,00,000; 20% from ₹16,00,001 to ₹20,00,000; 25% from ₹20,00,001 to ₹24,00,000; and 30% on income exceeding ₹24,00,000. For salaried employees, a standard deduction of ₹75,000 applies automatically, and a Section 87A rebate of up to ₹60,000 applies to resident individuals with ordinary taxable income up to ₹12,00,000 (salary up to ₹12.75 Lakh after the standard deduction). Special-rate income is excluded and marginal relief may apply just above the threshold.",
