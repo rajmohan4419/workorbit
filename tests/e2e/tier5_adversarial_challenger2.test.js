@@ -233,10 +233,10 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
       }
     });
 
-    it('T5.1.5: Verifies canonical URL configuration points exclusively to live parent tools', () => {
+    it('T5.1.5: Verifies canonical URL configuration follows EMI self-canonical and CTC parent policy', () => {
       for (const v of toolVariants) {
         if (v.baseToolSlug === 'emi') {
-          expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/emi');
+          expect(v.canonicalUrl).toBe(`https://orbitboard.in/tools/${v.slug}`);
         } else if (v.baseToolSlug === 'ctc-to-inhand') {
           expect(v.canonicalUrl).toBe('https://orbitboard.in/tools/ctc-to-inhand');
         } else {
@@ -291,11 +291,11 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
     it('T5.2.3: Sitemap contains one URL per static route, live tool, and variant', () => {
       const sitemap = readProjectFile('public/sitemap.xml');
       const locMatches = sitemap.match(/<loc>(.*?)<\/loc>/g) || [];
-      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(locMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
       // Verify no duplicate URLs in sitemap
       const uniqueUrls = new Set(locMatches);
-      expect(uniqueUrls.size).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(uniqueUrls.size).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
     });
 
     it('T5.2.4: Planned tools in toolCatalog are 100% strictly excluded from sitemap.xml', () => {
@@ -334,14 +334,15 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
       }
 
       for (const v of toolVariants) {
-        expect(sitemap).toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
+        if (v.baseToolSlug === 'emi') expect(sitemap).toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
+        else expect(sitemap).not.toContain(`<loc>https://orbitboard.in/tools/${v.slug}</loc>`);
       }
     });
 
     it('T5.2.7: Uniform lastmod date format and valid priority values across all sitemap entries', () => {
       const sitemap = readProjectFile('public/sitemap.xml');
       const lastmodMatches = sitemap.match(/<lastmod>(.*?)<\/lastmod>/g) || [];
-      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(lastmodMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
 
       // Every single entry has the constant lastmod date 2026-10-31
       for (const lm of lastmodMatches) {
@@ -349,7 +350,7 @@ describe('Tier 5: White-Box Adversarial Coverage Hardening Suite (Challenger 2)'
       }
 
       const priorityMatches = sitemap.match(/<priority>(.*?)<\/priority>/g) || [];
-      expect(priorityMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.length);
+      expect(priorityMatches.length).toBe(7 + LISTED_TOOLS.length + toolVariants.filter(v => v.baseToolSlug === 'emi').length);
       for (const p of priorityMatches) {
         const val = parseFloat(p.replace(/<\/?priority>/g, ''));
         expect(val).toBeGreaterThanOrEqual(0.5);
