@@ -12,7 +12,7 @@ async function readRawBody(req) {
   return Buffer.concat(chunks);
 }
 
-export default async function handler(req, res) {
+export async function handleRazorpayWebhook(req, res, { adminFactory = requireAdmin, env = globalThis.process?.env } = {}) {
   // Server-to-server call: no CORS needed. Respond with plain status codes.
   if (req.method !== 'POST') {
     res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const secret = globalThis.process?.env?.RAZORPAY_WEBHOOK_SECRET;
+  const secret = env?.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) {
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Webhook not configured' }));
@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     const subId = subEntity?.id;
     if (subId) {
       try {
-        const admin = requireAdmin();
+        const admin = adminFactory();
         const currentEnd = subEntity.current_end
           ? new Date(subEntity.current_end * 1000).toISOString()
           : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
     const subId = subEntity?.id;
     if (subId) {
       try {
-        const admin = requireAdmin();
+        const admin = adminFactory();
         await admin.from('user_subscriptions').update({
           status: event.event === 'subscription.cancelled' ? 'cancelled' : 'halted',
           updated_at: new Date().toISOString(),
@@ -113,7 +113,7 @@ export default async function handler(req, res) {
 
   const payment = event?.payload?.payment?.entity;
   try {
-    const admin = requireAdmin();
+    const admin = adminFactory();
     const orderId = payment?.order_id;
     const { data: orderRecord, error } = await admin
       .from('payment_orders')
@@ -156,3 +156,5 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ error: 'Processing failed' }));
   }
 }
+
+export default async function handler(req,res) { return handleRazorpayWebhook(req,res); }
