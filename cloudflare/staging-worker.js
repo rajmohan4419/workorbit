@@ -186,6 +186,10 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
     if(!webhook){
       body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
       if(!body||typeof body!=='object'||Array.isArray(body))return json('invalid_payment_request',400);
+      // Only the validated prepaid PDF checkout is enabled during migration UAT.
+      // Subscription/pass activation requires a separate verified billing rollout.
+      if(url.pathname==='/api/create-order' && (body.planCode!==undefined || body.plan_code!==undefined || body.planId!==undefined))return json('subscription_uat_disabled',503);
+      if(url.pathname==='/api/verify-payment' && body.razorpay_subscription_id!==undefined)return json('subscription_uat_disabled',503);
     }
   } catch(error){return json('invalid_payment_request',error instanceof RangeError?413:400);}
   try {
