@@ -72,7 +72,7 @@ describe('Moments translation', () => {
     expect((await request(translate, payload)).status).toBe(503);
     checkRateLimit.mockResolvedValueOnce(true);
     expect(await request(translate, payload)).toMatchObject({ status: 429, headers: { 'Retry-After': '60' } });
-    expect(checkRateLimit).toHaveBeenCalledWith('192.0.2.12', 'moments-translate', 15, 60, { failClosed: true });
+    expect(checkRateLimit).toHaveBeenCalledWith('192.0.2.12', 'moments-translate', 15, 60, { failClosed: true, admin: getAdminClient.mock.results.at(-1).value });
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -121,7 +121,7 @@ describe('Moments shares', () => {
     const saved = await request(share, { action: 'create', ...greeting });
     expect(saved).toMatchObject({ status: 201, headers: { 'Cache-Control': 'no-store' } });
     expect(Object.keys(saved.data)).toEqual(['id']);
-    expect(checkRateLimit).toHaveBeenCalledWith('192.0.2.12', 'moments-share-create', 10, 60, { failClosed: true });
+    expect(checkRateLimit).toHaveBeenCalledWith('192.0.2.12', 'moments-share-create', 10, 60, { failClosed: true, admin });
 
     const edited = await request(share, { action: 'create', ...greeting, text: 'New wishes' });
     expect(edited.data.id).not.toBe(saved.data.id);
