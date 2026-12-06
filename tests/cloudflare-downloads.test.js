@@ -87,13 +87,25 @@ describe('Cloudflare payment boundary',()=>{
     expect((await servePayment(request,isolated,handler)).status).toBe(200);
     expect(handler).toHaveBeenCalledOnce();
   });
+  it('blocks unvalidated subscription and pass requests before invoking payment handlers',async()=>{
+    const handler=vi.fn();
+    for(const body of [{planId:'test_plan'},{planCode:'pro_monthly'},{plan_code:'pro_monthly'}]){
+      const result=await servePayment(post('/api/create-order',JSON.stringify(body)),isolated,handler);
+      expect(result.status).toBe(503);
+      expect(await result.json()).toEqual({error:'subscription_uat_disabled'});
+    }
+    const verify=await servePayment(post('/api/verify-payment',JSON.stringify({razorpay_subscription_id:'sub_test'})),isolated,handler);
+    expect(verify.status).toBe(503);
+    expect(await verify.json()).toEqual({error:'subscription_uat_disabled'});
+    expect(handler).not.toHaveBeenCalled();
+  });
   it('passes parsed checkout input without granting payment itself',async()=>{
     const handler=vi.fn(async(req,res,deps)=>{
-      expect(req.body).toEqual({planId:'test_plan'});
+      expect(req.body).toEqual({purchaseType:'pdf_topup',amount:100});
       expect(deps.adminFactory()).toBeTruthy();
       res.writeHead(400);res.end('{"error":"test rejection"}');
     });
-    expect((await servePayment(post('/api/create-order','{"planId":"test_plan"}'),isolated,handler)).status).toBe(400);
+    expect((await servePayment(post('/api/create-order','{"purchaseType":"pdf_topup","amount":100}'),isolated,handler)).status).toBe(400);
     expect((await servePayment(post('/api/create-order','x'.repeat(65537)),isolated,handler)).status).toBe(413);
     expect(handler).toHaveBeenCalledOnce();
   });
