@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import worker, { serveDownloads, serveEntitlement, servePayment } from '../cloudflare/staging-worker.js';
+import worker, { serveDownloads, serveEntitlement, servePayment, serveMoments } from '../cloudflare/staging-worker.js';
 vi.mock('@supabase/supabase-js',()=>({createClient:vi.fn(()=>({}))}));
 vi.mock('../api/downloads.js',()=>({handleDownloads:vi.fn()}));
 const origin='https://orbitboard-worker.rajmohan4419.workers.dev';
@@ -96,5 +96,31 @@ describe('Cloudflare payment boundary',()=>{
     expect((await servePayment(post('/api/create-order','{"planId":"test_plan"}'),isolated,handler)).status).toBe(400);
     expect((await servePayment(post('/api/create-order','x'.repeat(65537)),isolated,handler)).status).toBe(413);
     expect(handler).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Cloudflare Moments boundary',()=>{
+  const isolated={...env,STAGING_MOMENTS_ENABLED:'true',STAGING_MOMENTS_SUPABASE_URL:'https://isolated.example',STAGING_MOMENTS_SUPABASE_SERVICE_ROLE_KEY:'test-only'};
+  const request=(headers={})=>new Request(origin+'/api/moment-shares',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:'{"action":"read"}'});
+  it('rejects production storage and cross-origin requests',async()=>{
+    const handler=vi.fn();
+    expect((await serveMoments(request(),env,handler)).status).toBe(503);
+    expect((await serveMoments(request(),{...isolated,STAGING_MOMENTS_SUPABASE_URL:env.SUPABASE_URL},handler)).status).toBe(503);
+    expect((await serveMoments(request({Origin:'https://foreign.example'}),isolated,handler)).status).toBe(403);
+    expect(handler).not.toHaveBeenCalled();
+  });
+  it('preserves response status, JSON and trusted edge IP',async()=>{
+    const handler=vi.fn(async(req,res)=>{
+      expect(req.headers.host).toBe(new URL(origin).host);
+      expect(req.headers['x-forwarded-proto']).toBe('https');
+      expect(req.headers['x-vercel-forwarded-for']).toBeUndefined();
+      expect(req.headers['x-forwarded-for']).toBe('203.0.113.1');
+      expect(req.body).toEqual({action:'read'});
+      return res.setHeader('Retry-After','60').status(429).json({error:'rate limited'});
+    });
+    const result=await serveMoments(request({'CF-Connecting-IP':'203.0.113.1','x-vercel-forwarded-for':'192.0.2.1'}),isolated,handler);
+    expect(result.status).toBe(429);
+    expect(result.headers.get('Retry-After')).toBe('60');
+    expect(await result.json()).toEqual({error:'rate limited'});
   });
 });
