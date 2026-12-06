@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import worker, { serveDownloads, serveEntitlement } from '../cloudflare/staging-worker.js';
+import worker, { serveDownloads, serveEntitlement, servePayment } from '../cloudflare/staging-worker.js';
 vi.mock('@supabase/supabase-js',()=>({createClient:vi.fn(()=>({}))}));
 vi.mock('../api/downloads.js',()=>({handleDownloads:vi.fn()}));
 const origin='https://orbitboard-worker.rajmohan4419.workers.dev';
@@ -10,7 +10,7 @@ describe('Cloudflare download boundary',()=>{
     const response=await worker.fetch(request(),{});
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({error:'metering_unavailable'});
-    const other=await worker.fetch(new Request(origin+'/api/create-order'),{});
+    const other=await worker.fetch(new Request(origin+'/api/not-migrated'),{});
     expect(other.status).toBe(503);
     expect(await other.json()).toEqual({error:'api_migration_pending'});
   });
@@ -60,5 +60,41 @@ describe('Cloudflare entitlement and checkout key boundary',()=>{
     expect(await response.json()).toEqual({key:'rzp_test_example123'});
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect((await worker.fetch(new Request(endpoint,{method:'POST'}),env)).status).toBe(405);
+  });
+});
+
+describe('Cloudflare payment boundary',()=>{
+  const isolated={...env,STAGING_PAYMENTS_ENABLED:'true',STAGING_PAYMENT_STORE_ISOLATED:'true',STAGING_PAYMENT_SUPABASE_URL:'https://isolated.example',STAGING_PAYMENT_SUPABASE_SERVICE_ROLE_KEY:'test-only',RAZORPAY_KEY_ID:'rzp_test_example123',RAZORPAY_KEY_SECRET:'test-only',RAZORPAY_WEBHOOK_SECRET:'test-only'};
+  const post=(path,body)=>new Request(origin+path,{method:'POST',headers:{'Content-Type':'application/json'},body});
+  it('fails closed for absent configuration, live keys and shared data stores',async()=>{
+    const handler=vi.fn();
+    for(const config of [{}, {...isolated,RAZORPAY_KEY_ID:'rzp_live_example123'}, {...isolated,STAGING_PAYMENT_SUPABASE_URL:env.SUPABASE_URL}]){
+      expect((await servePayment(post('/api/create-order','{}'),config,handler)).status).toBe(503);
+    }
+    expect(handler).not.toHaveBeenCalled();
+  });
+  it('preserves exact raw webhook bytes and signature headers',async()=>{
+    const raw='{ "event": "payment.captured", "message": "é" }';
+    const handler=vi.fn(async(req,res)=>{
+      const chunks=[];
+      for await(const chunk of req)chunks.push(chunk);
+      expect(new TextDecoder().decode(chunks[0])).toBe(raw);
+      expect(req.headers['x-razorpay-signature']).toBe('test-signature');
+      expect(req.body).toBeUndefined();
+      res.writeHead(200);res.end('{"received":true}');
+    });
+    const request=new Request(origin+'/api/webhooks/razorpay',{method:'POST',headers:{'Content-Type':'application/json','x-razorpay-signature':'test-signature'},body:raw});
+    expect((await servePayment(request,isolated,handler)).status).toBe(200);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+  it('passes parsed checkout input without granting payment itself',async()=>{
+    const handler=vi.fn(async(req,res,deps)=>{
+      expect(req.body).toEqual({planId:'test_plan'});
+      expect(deps.adminFactory()).toBeTruthy();
+      res.writeHead(400);res.end('{"error":"test rejection"}');
+    });
+    expect((await servePayment(post('/api/create-order','{"planId":"test_plan"}'),isolated,handler)).status).toBe(400);
+    expect((await servePayment(post('/api/create-order','x'.repeat(65537)),isolated,handler)).status).toBe(413);
+    expect(handler).toHaveBeenCalledOnce();
   });
 });
