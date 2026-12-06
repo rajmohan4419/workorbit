@@ -1,5 +1,6 @@
 import config from '../vercel.json';
 import { createClient } from '@supabase/supabase-js';
+import { handleEntitlement } from '../api/entitlement.js';
 import { handleDownloads } from '../api/downloads.js';
 import { createInvoiceHandler } from '../api/invoices.js';
 import regularFont from '../src/assets/invoice-fonts/inter-regular.woff';
@@ -99,12 +100,45 @@ export async function serveInvoices(request, env) {
   } catch {return json('invoice_storage_unavailable',503);}
 }
 
+export async function serveEntitlement(request, env, handler=handleEntitlement) {
+  const origin=request.headers.get('Origin');
+  if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
+  if(!['GET','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
+  if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
+  if(!/^Bearer\s+\S+$/i.test(request.headers.get('Authorization')||'')) return json('sign_in_required',401);
+  if(!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json('entitlement_unavailable',503);
+  try {
+    const admin=createClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    let status=500,headers=new Headers(),output=null,ended=false;
+    await handler({method:request.method,headers:Object.fromEntries(request.headers)},{
+      writeHead(code,values={}){status=code;headers=new Headers(values);},
+      end(value){output=value??null;ended=true;}
+    },()=>admin);
+    if(!ended)return json('entitlement_unavailable',503);
+    for(const name of ['Access-Control-Allow-Origin','Access-Control-Allow-Methods','Access-Control-Allow-Headers'])headers.delete(name);
+    headers.set('Content-Type','application/json');
+    return protect(new Response([204,205,304].includes(status)?null:output,{status,headers}));
+  } catch {return json('entitlement_unavailable',503);}
+}
+
+export function serveRazorpayKey(request, env) {
+  const origin=request.headers.get('Origin');
+  if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
+  if(!['GET','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
+  if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
+  const key=env.VITE_RAZORPAY_KEY_ID || env.RAZORPAY_PUBLIC_KEY || env.RAZORPAY_KEY_ID;
+  if(typeof key!=='string'||!/^rzp_(test|live)_[A-Za-z0-9]+$/.test(key)) return json('razorpay_key_unavailable',503);
+  return protect(Response.json({key}));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
     if(url.pathname==='/api/invoices') return serveInvoices(request,env);
     if(url.pathname==='/api/downloads') return serveDownloads(request,env);
+    if(url.pathname==='/api/entitlement') return serveEntitlement(request,env);
+    if(url.pathname==='/api/razorpay-key') return serveRazorpayKey(request,env);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
     if (!['GET','HEAD'].includes(request.method)) return protect(new Response('Method not allowed',{status:405}));
