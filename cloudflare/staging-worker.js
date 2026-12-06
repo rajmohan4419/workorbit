@@ -1,3 +1,5 @@
+import { handleTranslate } from '../api/translate.js';
+import { handleMomentShares } from '../api/moment-shares.js';
 import { Buffer } from 'node:buffer';
 import Razorpay from 'razorpay';
 import { handleCreateOrder } from '../api/create-order.js';
@@ -202,6 +204,46 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
   } catch {return json('payment_unavailable',503);}
 }
 
+
+const momentsRoutes=new Map([
+  ['/api/translate',handleTranslate],
+  ['/api/moment-shares',handleMomentShares],
+]);
+
+export async function serveMoments(request,env,handler=momentsRoutes.get(new URL(request.url).pathname)) {
+  const url=new URL(request.url);
+  if(!handler)return json('api_migration_pending',503);
+  if(request.method!=='POST')return json('method_not_allowed',405);
+  if(request.headers.get('Origin')!==url.origin)return json('origin_not_allowed',403);
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return json('json_required',415);
+  let body;
+  try{
+    body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readRawBytes(request,65536)));
+    if(!body||typeof body!=='object'||Array.isArray(body))return json('invalid_moments_request',400);
+  }catch(error){return json('invalid_moments_request',error instanceof RangeError?413:400);}
+  // Do not write greetings or incur translation costs against production resources from staging.
+  if(env.STAGING_MOMENTS_ENABLED!=='true'||!env.STAGING_MOMENTS_SUPABASE_URL||!env.STAGING_MOMENTS_SUPABASE_SERVICE_ROLE_KEY||
+    env.STAGING_MOMENTS_SUPABASE_URL.replace(/\/+$/,'')===env.SUPABASE_URL?.replace(/\/+$/,''))return json('staging_moments_unavailable',503);
+  try{
+    const admin=createClient(env.STAGING_MOMENTS_SUPABASE_URL,env.STAGING_MOMENTS_SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const headers=Object.fromEntries(request.headers);
+    // Only trust the edge-provided client address; discard caller-supplied forwarding headers.
+    delete headers['x-vercel-forwarded-for'];delete headers['x-real-ip'];delete headers['x-forwarded-for'];
+    headers['x-forwarded-for']=request.headers.get('CF-Connecting-IP')||'unknown';
+    headers.host=url.host;headers['x-forwarded-proto']=url.protocol.slice(0,-1);
+    let status=500,output=null,ended=false;
+    const outHeaders=new Headers({'Content-Type':'application/json'});
+    const res={
+      setHeader(name,value){outHeaders.set(name,value);return res;},
+      status(code){status=code;return res;},
+      json(value){output=JSON.stringify(value);ended=true;return res;}
+    };
+    await handler({method:request.method,url:request.url,headers,body},res,{adminFactory:()=>admin,env:{GOOGLE_TRANSLATE_API_KEY:env.STAGING_GOOGLE_TRANSLATE_API_KEY}});
+    if(!ended)return json('moments_unavailable',503);
+    return protect(new Response([204,205,304].includes(status)?null:output,{status,headers:outHeaders}));
+  }catch{return json('moments_unavailable',503);}
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -211,6 +253,7 @@ export default {
     if(url.pathname==='/api/entitlement') return serveEntitlement(request,env);
     if(url.pathname==='/api/razorpay-key') return serveRazorpayKey(request,env);
     if(paymentRoutes.has(url.pathname)) return servePayment(request,env);
+    if(momentsRoutes.has(url.pathname)) return serveMoments(request,env);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
     if (!['GET','HEAD'].includes(request.method)) return protect(new Response('Method not allowed',{status:405}));
