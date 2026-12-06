@@ -260,7 +260,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
-    if(url.pathname==='/api/invoices') return json('invoice_uat_disabled',503);
+    if(url.pathname==='/api/invoices') return serveInvoices(request,accountEnvironment(env));
     if(url.pathname==='/api/downloads') return serveDownloads(request,accountEnvironment(env));
     if(url.pathname==='/api/entitlement') return serveEntitlement(request,accountEnvironment(env));
     if(url.pathname==='/api/razorpay-key') return serveRazorpayKey(request,env);
