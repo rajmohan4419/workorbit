@@ -48,6 +48,13 @@ export async function handleRazorpayWebhook(req, res, { adminFactory = requireAd
     return;
   }
 
+  // Migration containment: authenticate the event before acknowledging disabled subscription traffic.
+  if (env?.SUBSCRIPTION_CHECKOUT_DISABLED === 'true' && typeof event?.event === 'string' && event.event.startsWith('subscription.')) {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ received: true, accepted: false, ignored: 'subscription_checkout_disabled' }));
+    return;
+  }
+
   // Handle subscription lifecycle events
   if (event.event === 'subscription.activated' || event.event === 'subscription.charged') {
     const subEntity = event?.payload?.subscription?.entity;
@@ -117,10 +124,17 @@ export async function handleRazorpayWebhook(req, res, { adminFactory = requireAd
     const orderId = payment?.order_id;
     const { data: orderRecord, error } = await admin
       .from('payment_orders')
-      .select('razorpay_order_id, amount_paise, currency, status')
+      .select('razorpay_order_id, amount_paise, currency, status, plan_id, purchase_type')
       .eq('razorpay_order_id', orderId || '')
       .maybeSingle();
     if (error) throw error;
+
+    if (env?.SUBSCRIPTION_CHECKOUT_DISABLED === 'true' && (orderRecord?.plan_id || orderRecord?.purchase_type === 'subscription_initial')) {
+      // Preserve captured-but-unfulfilled payments for manual reconciliation, not silent acknowledgement.
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Subscription fulfilment disabled' }));
+      return;
+    }
 
     const check = checkPaymentAgainstOrder({
       orderRecord,
