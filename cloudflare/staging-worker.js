@@ -200,7 +200,7 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
     await handler(req,{
       writeHead(code,values={}){status=code;outHeaders=new Headers(values);},
       end(value){output=value??null;ended=true;}
-    },{adminFactory:()=>admin,razorpayFactory:()=>new Razorpay({key_id:env.RAZORPAY_KEY_ID,key_secret:env.RAZORPAY_KEY_SECRET}),env});
+    },{adminFactory:()=>admin,razorpayFactory:()=>new Razorpay({key_id:env.RAZORPAY_KEY_ID,key_secret:env.RAZORPAY_KEY_SECRET}),env:{...env,SUBSCRIPTION_CHECKOUT_DISABLED:'true'}});
     if(!ended)return json('payment_unavailable',503);
     for(const name of ['Access-Control-Allow-Origin','Access-Control-Allow-Methods','Access-Control-Allow-Headers'])outHeaders.delete(name);
     outHeaders.set('Content-Type','application/json');
