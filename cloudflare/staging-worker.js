@@ -1,3 +1,8 @@
+import { Buffer } from 'node:buffer';
+import Razorpay from 'razorpay';
+import { handleCreateOrder } from '../api/create-order.js';
+import { handleVerifyPayment } from '../api/verify-payment.js';
+import { handleRazorpayWebhook } from '../api/webhooks/razorpay.js';
 import config from '../vercel.json';
 import { createClient } from '@supabase/supabase-js';
 import { handleEntitlement } from '../api/entitlement.js';
@@ -127,8 +132,74 @@ export function serveRazorpayKey(request, env) {
   if(!['GET','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
   if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
   const key=env.VITE_RAZORPAY_KEY_ID || env.RAZORPAY_PUBLIC_KEY || env.RAZORPAY_KEY_ID;
-  if(typeof key!=='string'||!/^rzp_(test|live)_[A-Za-z0-9]+$/.test(key)) return json('razorpay_key_unavailable',503);
+  if(typeof key!=='string'||!/^rzp_test_[A-Za-z0-9]+$/.test(key)) return json('razorpay_key_unavailable',503);
   return protect(Response.json({key}));
+}
+
+
+const paymentRoutes = new Map([
+  ['/api/create-order',handleCreateOrder],
+  ['/api/verify-payment',handleVerifyPayment],
+  ['/api/webhooks/razorpay',handleRazorpayWebhook],
+]);
+
+async function readRawBytes(request, maxBytes=65536) {
+  if (!request.body) return new Uint8Array();
+  const reader=request.body.getReader();
+  const chunks=[];
+  let size=0;
+  try {
+    for (;;) {
+      const {done,value}=await reader.read();
+      if(done) break;
+      size+=value.byteLength;
+      if(size>maxBytes){await reader.cancel();throw new RangeError('Request body too large');}
+      chunks.push(value);
+    }
+  } finally {reader.releaseLock();}
+  const bytes=new Uint8Array(size);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  return bytes;
+}
+
+export async function servePayment(request, env, handler=paymentRoutes.get(new URL(request.url).pathname)) {
+  const url=new URL(request.url);
+  const webhook=url.pathname==='/api/webhooks/razorpay';
+  if(!handler)return json('api_migration_pending',503);
+  const origin=request.headers.get('Origin');
+  if(origin && origin!==url.origin)return json('origin_not_allowed',403);
+  if(!webhook && request.method==='OPTIONS')return protect(new Response(null,{status:204}));
+  if(request.method!=='POST')return json('method_not_allowed',405);
+  // Staging payments stay disabled unless explicitly enabled against an isolated data store and test credentials.
+  if(env.STAGING_PAYMENTS_ENABLED!=='true'||env.STAGING_PAYMENT_STORE_ISOLATED!=='true'||
+    !/^rzp_test_[A-Za-z0-9]+$/.test(env.RAZORPAY_KEY_ID||'')||!env.RAZORPAY_KEY_SECRET||
+    !env.STAGING_PAYMENT_SUPABASE_URL||!env.STAGING_PAYMENT_SUPABASE_SERVICE_ROLE_KEY||
+    env.STAGING_PAYMENT_SUPABASE_URL.replace(/\/+$/,'')===env.SUPABASE_URL?.replace(/\/+$/,'')||
+    (webhook&&!env.RAZORPAY_WEBHOOK_SECRET))return json('staging_payments_unavailable',503);
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return json('json_required',415);
+  let bytes,body;
+  try {
+    bytes=await readRawBytes(request);
+    if(!webhook){
+      body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      if(!body||typeof body!=='object'||Array.isArray(body))return json('invalid_payment_request',400);
+    }
+  } catch(error){return json('invalid_payment_request',error instanceof RangeError?413:400);}
+  try {
+    const admin=createClient(env.STAGING_PAYMENT_SUPABASE_URL,env.STAGING_PAYMENT_SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const headers=Object.fromEntries(request.headers);
+    const req={method:request.method,url:request.url,headers,body,async *[Symbol.asyncIterator](){yield Buffer.from(bytes);}};
+    let status=500,outHeaders=new Headers(),output=null,ended=false;
+    await handler(req,{
+      writeHead(code,values={}){status=code;outHeaders=new Headers(values);},
+      end(value){output=value??null;ended=true;}
+    },{adminFactory:()=>admin,razorpayFactory:()=>new Razorpay({key_id:env.RAZORPAY_KEY_ID,key_secret:env.RAZORPAY_KEY_SECRET}),env});
+    if(!ended)return json('payment_unavailable',503);
+    for(const name of ['Access-Control-Allow-Origin','Access-Control-Allow-Methods','Access-Control-Allow-Headers'])outHeaders.delete(name);
+    outHeaders.set('Content-Type','application/json');
+    return protect(new Response([204,205,304].includes(status)?null:output,{status,headers:outHeaders}));
+  } catch {return json('payment_unavailable',503);}
 }
 
 export default {
@@ -139,6 +210,7 @@ export default {
     if(url.pathname==='/api/downloads') return serveDownloads(request,env);
     if(url.pathname==='/api/entitlement') return serveEntitlement(request,env);
     if(url.pathname==='/api/razorpay-key') return serveRazorpayKey(request,env);
+    if(paymentRoutes.has(url.pathname)) return servePayment(request,env);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
     if (!['GET','HEAD'].includes(request.method)) return protect(new Response('Method not allowed',{status:405}));
