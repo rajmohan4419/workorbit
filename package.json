@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "generate:variants": "jiti scripts/generate-tool-variants.ts",
-    "build": "npm update cross-spawn ws --ignore-scripts --no-audit --no-fund && node -e \"const p=require('./package-lock.json').packages; console.log('PATCHED_LOCK_ENTRIES '+JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k])=>k.endsWith('/cross-spawn')||k.endsWith('/ws')))))\" && npm audit --audit-level=high && npm audit --omit=dev --audit-level=high && jiti scripts/generate-tool-variants.ts && vite build && node scripts/prerender-tools.mjs",
+    "build": "npm audit --audit-level=high && npm audit --omit=dev --audit-level=high && jiti scripts/generate-tool-variants.ts && vite build && node scripts/prerender-tools.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run"
