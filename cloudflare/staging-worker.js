@@ -244,13 +244,25 @@ export async function serveMoments(request,env,handler=momentsRoutes.get(new URL
   }catch{return json('moments_unavailable',503);}
 }
 
+// Never fall back to production storage when staging is configured for payment UAT.
+export function accountEnvironment(env) {
+  if(env.STAGING_PAYMENT_SUPABASE_URL || env.STAGING_PAYMENT_SUPABASE_SERVICE_ROLE_KEY) {
+    const url=env.STAGING_PAYMENT_SUPABASE_URL;
+    const key=env.STAGING_PAYMENT_SUPABASE_SERVICE_ROLE_KEY;
+    if(!url || !key || !env.SUPABASE_URL || url.replace(/\/+$/,'')===env.SUPABASE_URL.replace(/\/+$/,''))return {};
+    return {...env,SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key};
+  }
+  // Fail closed on the hosted staging Worker; local tests may supply fixture bindings.
+  return {};
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
-    if(url.pathname==='/api/invoices') return serveInvoices(request,env);
-    if(url.pathname==='/api/downloads') return serveDownloads(request,env);
-    if(url.pathname==='/api/entitlement') return serveEntitlement(request,env);
+    if(url.pathname==='/api/invoices') return json('invoice_uat_disabled',503);
+    if(url.pathname==='/api/downloads') return serveDownloads(request,accountEnvironment(env));
+    if(url.pathname==='/api/entitlement') return serveEntitlement(request,accountEnvironment(env));
     if(url.pathname==='/api/razorpay-key') return serveRazorpayKey(request,env);
     if(paymentRoutes.has(url.pathname)) return servePayment(request,env);
     if(momentsRoutes.has(url.pathname)) return serveMoments(request,env);
