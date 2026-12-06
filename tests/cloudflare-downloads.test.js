@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { createHmac } from 'node:crypto';
 import worker, { serveDownloads, serveEntitlement, servePayment, serveMoments } from '../cloudflare/staging-worker.js';
 vi.mock('@supabase/supabase-js',()=>({createClient:vi.fn(()=>({}))}));
 vi.mock('../api/downloads.js',()=>({handleDownloads:vi.fn()}));
@@ -86,6 +87,17 @@ describe('Cloudflare payment boundary',()=>{
     const request=new Request(origin+'/api/webhooks/razorpay',{method:'POST',headers:{'Content-Type':'application/json','x-razorpay-signature':'test-signature'},body:raw});
     expect((await servePayment(request,isolated,handler)).status).toBe(200);
     expect(handler).toHaveBeenCalledOnce();
+  });
+  it('authenticates and ignores subscription lifecycle webhooks while checkout is disabled',async()=>{
+    for(const event of ['subscription.activated','subscription.charged','subscription.cancelled','subscription.halted']){
+      const body=JSON.stringify({event,payload:{subscription:{entity:{id:'sub_test'}}}});
+      const signature=createHmac('sha256',isolated.RAZORPAY_WEBHOOK_SECRET).update(body).digest('hex');
+      const makeRequest=sig=>new Request(origin+'/api/webhooks/razorpay',{method:'POST',headers:{'Content-Type':'application/json','x-razorpay-signature':sig},body});
+      const response=await servePayment(makeRequest(signature),isolated);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({received:true,accepted:false,ignored:'subscription_checkout_disabled'});
+      expect((await servePayment(makeRequest('bad-signature'),isolated)).status).toBe(400);
+    }
   });
   it('blocks unvalidated subscription and pass requests before invoking payment handlers',async()=>{
     const handler=vi.fn();
