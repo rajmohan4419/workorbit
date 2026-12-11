@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { getFeedbackSnapshot, messages, subscribeFeedback } from '../../lib/feedback/taskFeedback';
-import { disposeSound, getSoundPreference, playTone, readSoundPreference, setSoundPreference, stopSound, subscribeSound, unlockSound } from '../../lib/feedback/sound';
+import { disposeSound, playTone, readSoundPreference, setSoundPreference, stopSound, unlockSound } from '../../lib/feedback/sound';
 import './taskFeedback.css';
 
 export function TaskFeedback() {
   const { tasks } = useSyncExternalStore(subscribeFeedback, getFeedbackSnapshot, getFeedbackSnapshot);
   const task = tasks.filter(item => item.state === 'processing').at(-1) || tasks.at(-1);
-  const enabled = useSyncExternalStore(subscribeSound, getSoundPreference, getSoundPreference);
   const [target, setTarget] = useState(null);
   const [reduced, setReduced] = useState(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   const [rotation, setRotation] = useState({ id: null, index: 0 });
@@ -86,9 +85,6 @@ export function TaskFeedback() {
     : task?.state === 'success' && lighthearted ? messages.success[task.id % (task.context === 'spreadsheet' ? 3 : 2)] : '';
   return target ? createPortal(
     <div className="orbit-feedback-dock" data-reduced-motion={reduced}>
-      <button type="button" className="orbit-feedback-sound" aria-pressed={enabled} onClick={() => { setSoundPreference(!enabled); unlockSound(); }}>
-        <span aria-hidden="true">{enabled ? '♪' : '♩'}</span> Sound {enabled ? 'on' : 'off'}
-      </button>
       <div className={`orbit-feedback-card ${active ? 'is-visible' : ''}`} data-state={task?.state || 'idle'}>
         <canvas ref={canvas} width="360" height="160" className="orbit-feedback-confetti" aria-hidden="true" />
         <span className="orbit-feedback-icon" aria-hidden="true">

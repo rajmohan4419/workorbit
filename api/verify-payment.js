@@ -6,7 +6,7 @@ import { getRazorpay, requireAdmin, fulfilPayment } from './_lib/payments.js';
 import { checkPaymentAgainstOrder } from './_lib/paymentRules.js';
 import { getUserFromRequest } from './_lib/entitlements.js';
 
-export default async function handler(req, res) {
+export async function handleVerifyPayment(req, res, { adminFactory = requireAdmin, razorpayFactory = getRazorpay, env = globalThis.process?.env } = {}) {
   const corsHeaders = getCorsHeaders(req.headers?.origin);
 
   if (req.method === 'OPTIONS') {
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const keySecret = globalThis.process?.env?.RAZORPAY_KEY_SECRET;
+  const keySecret = env?.RAZORPAY_KEY_SECRET;
   if (!keySecret) {
     res.writeHead(500, corsHeaders);
     res.end(JSON.stringify({ success: false, error: 'Payments are temporarily unavailable' }));
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const admin = requireAdmin();
+    const admin = adminFactory();
 
     // Handle Subscription Verification
     if (isSubscription) {
@@ -100,7 +100,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const razorpay = getRazorpay();
+    const razorpay = razorpayFactory();
     if (!razorpay) throw Object.assign(new Error('Razorpay not configured'), { code: 'STORE_UNAVAILABLE' });
 
     // Step 2: check order record for one-time payments
@@ -167,3 +167,5 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ success: false, error: 'Payment could not be confirmed. Please contact support.' }));
   }
 }
+
+export default async function handler(req,res) { return handleVerifyPayment(req,res); }

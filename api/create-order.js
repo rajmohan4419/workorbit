@@ -30,7 +30,7 @@ export async function parseRequestBody(req) {
   return {};
 }
 
-export default async function handler(req, res) {
+export async function handleCreateOrder(req, res, { adminFactory = requireAdmin, razorpayFactory = getRazorpay, env = process.env } = {}) {
   const corsHeaders = getCorsHeaders(req.headers?.origin);
 
   if (req.method === 'OPTIONS') {
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const razorpay = getRazorpay();
+  const razorpay = razorpayFactory();
   if (!razorpay) {
     console.error('[CREATE ORDER] Razorpay credentials missing');
     res.writeHead(500, corsHeaders);
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   const body = await parseRequestBody(req);
 
   if (body?.purchaseType === 'pdf_topup') {
-    const result = await createPdfTopup({ req, body, razorpay });
+    const result = await createPdfTopup({ req, body, razorpay, adminFactory, env });
     res.writeHead(result.status, corsHeaders);
     res.end(JSON.stringify(result.body));
     return;
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
 
     let admin;
     try {
-      admin = requireAdmin();
+      admin = adminFactory();
     } catch {
       res.writeHead(503, corsHeaders);
       res.end(JSON.stringify({ error: 'Payments are temporarily unavailable' }));
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const rzpPlanId = getRazorpayPlanId(planCode, process.env);
+    const rzpPlanId = getRazorpayPlanId(planCode, env);
     if (!rzpPlanId) {
       console.warn('[CREATE SUBSCRIPTION] Missing Razorpay plan ID in env for:', planCode);
     }
@@ -137,7 +137,7 @@ export default async function handler(req, res) {
       res.end(JSON.stringify({
         subscription_id: subscriptionId,
         plan_code: planCode,
-        key_id: process.env.RAZORPAY_KEY_ID || null,
+        key_id: env.RAZORPAY_KEY_ID || null,
       }));
       return;
     } catch (err) {
@@ -151,7 +151,7 @@ export default async function handler(req, res) {
 
   // Pro passes: a signed-in user buys a plan from the legacy catalogue.
   if (isPassOrderRequest(body)) {
-    const result = await createPassOrder({ req, body, razorpay });
+    const result = await createPassOrder({ req, body, razorpay, adminFactory });
     res.writeHead(result.status, corsHeaders);
     res.end(JSON.stringify(result.body));
     return;
@@ -167,7 +167,7 @@ export default async function handler(req, res) {
 
   let admin;
   try {
-    admin = requireAdmin();
+    admin = adminFactory();
   } catch {
     res.writeHead(503, corsHeaders);
     res.end(JSON.stringify({ error: 'Payments are temporarily unavailable' }));
@@ -214,3 +214,5 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ error: err?.error?.description || err?.message || 'Could not start checkout. Please try again.' }));
   }
 }
+
+export default async function handler(req,res) { return handleCreateOrder(req,res); }

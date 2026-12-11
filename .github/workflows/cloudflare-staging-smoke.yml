@@ -1,0 +1,59 @@
+name: Cloudflare staging API smoke tests
+
+on:
+  push:
+    branches: [chore/cloudflare-migration]
+    paths: ['.github/workflows/cloudflare-staging-smoke.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read-only staging smoke tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          base='https://orbitboard-worker.rajmohan4419.workers.dev'
+          failures=0
+          check() {
+            local method="$1" path="$2" expected="$3" origin="${4:-}" actual headers
+            headers="$(mktemp)"
+            local -a args=()
+            if [[ -n "$origin" ]]; then args+=(-H "Origin: $origin"); fi
+            if actual=$(curl --silent --show-error --connect-timeout 10 --max-time 20 --request "$method" "${args[@]}" --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "$base$path"); then
+              if [[ "$actual" == "$expected" ]] && grep -qi '^x-robots-tag:.*noindex' "$headers" && grep -qi '^cache-control:.*no-store' "$headers" && grep -qi '^content-security-policy:' "$headers"; then
+                echo "PASS $method $path HTTP $actual"
+              else
+                echo "FAIL $method $path HTTP $actual expected $expected or missing required staging headers"
+                failures=$((failures+1))
+              fi
+            else
+              echo "BLOCKED $method $path transport error"
+              failures=$((failures+1))
+            fi
+            rm -f "$headers"
+          }
+          check GET / 200
+          check GET /api/invoices 401
+          check GET /api/entitlement 401
+          check GET /api/downloads 401
+          check GET /api/razorpay-key 200
+          check GET /api/create-order 405
+          check GET /api/verify-payment 405
+          check GET /api/webhooks/razorpay 405
+          check GET /api/translate 405
+          check GET /api/moment-shares 405
+          check GET /api/nonexistent 503
+          check GET /ad-frame 404
+          check OPTIONS /api/invoices 204 "$base"
+          check GET /api/invoices 403 'https://example.invalid'
+          check GET /api/downloads 403 'https://example.invalid'
+          check GET /api/entitlement 403 'https://example.invalid'
+          check OPTIONS /api/create-order 204 "$base"
+          echo "Failures or blocked checks: $failures"
+          test "$failures" -eq 0

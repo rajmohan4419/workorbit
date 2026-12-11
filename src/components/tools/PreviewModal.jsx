@@ -1,9 +1,10 @@
+import { copyGeneratedImage } from '../../lib/copyGeneratedImage';
 import ShareGeneratedFileButton from './ShareGeneratedFileButton';
 import { useTaskFeedback } from '../../lib/feedback/useTaskFeedback';
-import { createFeedbackTask, fileReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
+import { createFeedbackTask, previewReadyLabel, getFeedbackSnapshot } from '../../lib/feedback/taskFeedback';
 import { unlockSound } from '../../lib/feedback/sound';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Download, X, ZoomIn, ZoomOut, Eye, FileText } from 'lucide-react';
+import { Download, X, ZoomIn, ZoomOut, Eye, FileText, Copy } from 'lucide-react';
 import { directDownloadBlob } from '../../lib/toolFormat';
 import { documentFormat, isMeteredDocument } from '../../lib/monetization/documentFormat';
 import { authorizeDocumentDownload } from '../../lib/monetization/downloads';
@@ -27,6 +28,18 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
   const [zoom, setZoom] = useState(1);
   const [textContent, setTextContent] = useState(null);
   const overlayRef = useRef(null);
+  const [actionFeedback, setActionFeedback] = useState({blob:null,message:''});
+  const [copyBusy, setCopyBusy] = useState(false);
+  const metered = isMeteredDocument(filename, mimeType || blob?.type);
+  const report = message => setActionFeedback({blob,message});
+  const copyImage = async () => {
+    if (metered || copyBusy || !blob) return;
+    setCopyBusy(true);
+    try {
+      const outcome = await copyGeneratedImage(blob);
+      report(outcome === 'copied' ? (blob.type === 'image/gif' ? 'Still image copied as PNG. Use sharing or download for the animated GIF.' : 'Image copied to clipboard as PNG.') : 'Image clipboard is unavailable here. Download the image and attach it manually.');
+    } finally { setCopyBusy(false); }
+  };
 
   const effectiveMime = mimeType || blob?.type || '';
   const isImage = effectiveMime.startsWith('image/');
@@ -196,23 +209,27 @@ export function PreviewModal({ blob, filename, mimeType, onConfirm, onCancel, is
           {isMeteredDocument(filename, mimeType) && documentFormat(filename, mimeType || '') === 'pdf' && <p className="px-5 py-2 text-sm text-stone-600">This PDF download uses 1 credit (₹0.25). <a href="/account#pdf-topup" target="_blank" rel="noreferrer" className="text-indigo-700 underline">View balance / top up ↗</a></p>}
           {error && <p role="alert" className="px-5 py-2 text-sm text-red-700">{error}</p>}
           {queueLength > 1 && <p className="px-5 py-2 text-xs text-stone-600">{queueLength} files queued. Each confirmed PDF/XLSX file counts as one download.</p>}
-          <div className="flex flex-wrap items-center justify-end gap-3 px-5 py-3 border-t border-[var(--orbit-border,#e5e7eb)] shrink-0 bg-[var(--orbit-surface,#fff)]">
-            {!isMeteredDocument(filename, effectiveMime) && <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy} />}
+          <div className="shrink-0 border-t border-[var(--orbit-border,#e5e7eb)] bg-[var(--orbit-surface,#fff)] px-4 sm:px-5 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {isImage && !metered && <button type="button" onClick={copyImage} disabled={busy || copyBusy} className="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[var(--orbit-border)] px-4 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50"><Copy size={16} aria-hidden="true"/>{copyBusy ? "Copying…" : "Copy image"}</button>}
+            {!metered && <ShareGeneratedFileButton key={objectUrl || filename} blob={blob} filename={filename} disabled={busy || copyBusy} onStatus={report} label={isImage ? "Share to social / apps" : "Share file"} />}
             <button
               disabled={busy}
               onClick={onCancel}
-              className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+              className="min-h-11 px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
             >
               Cancel
             </button>
             <button
               disabled={busy}
               onClick={onConfirm}
-              className="orbit-feedback-button inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors shadow"
+              className="orbit-feedback-button min-h-11 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors shadow"
             >
               <Download className="w-4 h-4" />
               {busy ? 'Downloading…' : 'Download'}
             </button>
+          </div>
+          <p role="status" className="text-xs text-stone-600 dark:text-stone-300 break-words">{actionFeedback.blob===blob ? actionFeedback.message : ''}</p>
           </div>
         </div>
       </div>
@@ -235,7 +252,7 @@ export function GlobalPreviewModal() {
       e.preventDefault();
       if (!getFeedbackSnapshot().tasks.some(task => task.state === 'processing')) {
         const ready = createFeedbackTask('document').begin();
-        ready.success(fileReadyLabel(documentFormat(e.detail.filename, e.detail.mimeType || '')));
+        ready.success(previewReadyLabel(e.detail.filename, e.detail.mimeType || ''));
       }
       const { blob, filename, mimeType, toolSlug } = e.detail;
       const routeSlug = window.location.pathname.startsWith('/tools/') ? window.location.pathname.split('/')[2] : null;

@@ -1,0 +1,52 @@
+name: Cloudflare bundle validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [chore/cloudflare-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install application dependencies
+        run: npm ci
+      - name: Build static assets
+        run: npm run build
+      - name: Validate staging bundle (no deployment)
+        run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.jsonc --outdir "$RUNNER_TEMP/orbitboard-staging"
+      - name: Build production static assets (public client config only)
+        env:
+          VITE_SUPABASE_URL: 'https://tvgatwhydoseekkosgkb.supabase.co'
+          VITE_SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2Z2F0d2h5ZG9zZWVra29zZ2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5MzU1NTAsImV4cCI6MjA5NzUxMTU1MH0.vvy1CRayP8Qunpq8PNB1nyDj80G3U0XZKPXVbbpgJGs'
+          VITE_RAZORPAY_KEY_ID: 'rzp_live_Ts5X9vYPLGCzbb'
+          VITE_LOG_SHIPPING_ENABLED: 'false'
+          VITE_LOKI_ENABLED: 'false'
+        run: npm run build
+      - name: Validate generated production sitemap and canonical URLs
+        run: node scripts/validate-production-seo.mjs
+      - name: Install isolated Chromium test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/orbitboard-browser" --no-package-lock --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/orbitboard-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Run browser advertising fixture validation (no external traffic)
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/orbitboard-browser/node_modules/playwright/index.mjs" node scripts/validate-browser-advertising.mjs
+      - name: Validate production bundle (no deployment)
+        run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.production.jsonc --outdir "$RUNNER_TEMP/orbitboard-production"

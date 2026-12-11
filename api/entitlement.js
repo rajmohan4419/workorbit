@@ -2,7 +2,7 @@ import { getCorsHeaders } from './_lib/common.js';
 import { requireAdmin } from './_lib/payments.js';
 import { getUserFromRequest, getActiveEntitlement } from './_lib/entitlements.js';
 
-export default async function handler(req, res) {
+export async function handleEntitlement(req, res, adminFactory = requireAdmin) {
   const corsHeaders = getCorsHeaders(req.headers?.origin);
   const headers = { ...corsHeaders, 'Cache-Control': 'private, no-store' };
 
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 
   let admin;
   try {
-    admin = requireAdmin();
+    admin = adminFactory();
   } catch {
     res.writeHead(503, headers);
     res.end(JSON.stringify({ error: 'Service unavailable' }));
@@ -50,4 +50,8 @@ export default async function handler(req, res) {
     res.writeHead(500, headers);
     res.end(JSON.stringify({ error: 'Could not load plan' }));
   }
+}
+
+export default async function handler(req, res) {
+  return handleEntitlement(req, res);
 }

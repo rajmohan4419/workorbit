@@ -4,7 +4,7 @@ import { isSameOrigin } from './_lib/moments.js';
 import { checkRateLimit, getAdminClient } from './_lib/supabaseClient.js';
 import { MOMENT_LANGUAGE_CODES } from '../src/lib/moments.js';
 
-export default async function handler(req, res) {
+export async function handleTranslate(req, res, { adminFactory = getAdminClient, env = process.env } = {}) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -21,9 +21,10 @@ export default async function handler(req, res) {
   }
   if (target === 'en') return res.status(200).json({ translatedText: text });
 
-  const key = process.env.GOOGLE_TRANSLATE_API_KEY;
-  if (!key || !getAdminClient()) return res.status(503).json({ error: 'Translation is not configured' });
-  if (await checkRateLimit(getClientIp(req), 'moments-translate', 15, 60, { failClosed: true })) {
+  const key = env.GOOGLE_TRANSLATE_API_KEY;
+  const admin = adminFactory();
+  if (!key || !admin) return res.status(503).json({ error: 'Translation is not configured' });
+  if (await checkRateLimit(getClientIp(req), 'moments-translate', 15, 60, { failClosed: true, admin })) {
     res.setHeader('Retry-After', '60');
     return res.status(429).json({ error: 'Too many translation requests. Please try again shortly' });
   }
@@ -61,3 +62,5 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Translation temporarily unavailable' });
   }
 }
+
+export default async function handler(req,res) { return handleTranslate(req,res); }
