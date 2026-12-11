@@ -81,7 +81,7 @@ export async function serveDownloads(request, env, handler=handleDownloads) {
   } catch {return json('metering_unavailable',503);}
 }
 
-export async function serveInvoices(request, env) {
+export async function serveInvoices(request, env, handlerFactory=createInvoiceHandler) {
   const origin=request.headers.get('Origin');
   if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
   if(!['GET','POST','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
@@ -96,7 +96,7 @@ export async function serveInvoices(request, env) {
   }
   try {
     const admin=createClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-    const handler=createInvoiceHandler({adminClient:()=>admin,loadFonts:async()=>({regular:new Uint8Array(regularFont),bold:new Uint8Array(boldFont)})});
+    const handler=handlerFactory({adminClient:()=>admin,loadFonts:async()=>({regular:new Uint8Array(regularFont),bold:new Uint8Array(boldFont)})});
     let status=500,headers=new Headers(),output=null,ended=false;
     await handler({method:request.method,url:request.url,headers:Object.fromEntries(request.headers),body},{
       writeHead(code,values={}){status=code;headers=new Headers(values);},
