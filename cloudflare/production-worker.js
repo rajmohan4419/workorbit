@@ -134,7 +134,7 @@ export function serveRazorpayKey(request, env) {
   if(origin && origin!==new URL(request.url).origin) return json('origin_not_allowed',403);
   if(!['GET','OPTIONS'].includes(request.method)) return json('method_not_allowed',405);
   if(request.method==='OPTIONS') return protect(new Response(null,{status:204}));
-  const key=env.VITE_RAZORPAY_KEY_ID || env.RAZORPAY_PUBLIC_KEY || env.RAZORPAY_KEY_ID;
+  const key=env.RAZORPAY_KEY_ID;
   if(typeof key!=='string'||!/^rzp_live_[A-Za-z0-9]+$/.test(key)) return json('razorpay_key_unavailable',503);
   return protect(Response.json({key}));
 }
@@ -259,6 +259,7 @@ function assetHeaders(response, pathname) {
       for (const {key,value} of rule.headers) headers.set(key,value);
     }
   }
+  if (pathname==='/account'||pathname.startsWith('/moments/')) headers.set('Cache-Control','private, no-store');
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
 
