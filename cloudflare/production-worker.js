@@ -259,7 +259,13 @@ function assetHeaders(response, pathname) {
       for (const {key,value} of rule.headers) headers.set(key,value);
     }
   }
-  if (pathname==='/account'||pathname.startsWith('/moments/')) headers.set('Cache-Control','private, no-store');
+  // Normalize only for policy matching; preserve the requested asset URL.
+  const normalized=pathname.replace(/\/+$/,'')||'/';
+  if (normalized==='/account'||normalized.startsWith('/account/')||normalized==='/moments'||normalized.startsWith('/moments/')) {
+    headers.set('Cache-Control','private, no-store');
+    if(normalized==='/account'||normalized.startsWith('/account/')||normalized==='/moments/shared') headers.set('X-Robots-Tag','noindex, nofollow');
+  }
+  if(response.status===404) headers.set('X-Robots-Tag','noindex, follow');
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
 
@@ -288,7 +294,7 @@ export default {
     if(/^\/(ad-frame|ad-discovery)(\.html|\.js)?\/?$/.test(path)) return json('ad_route_not_migrated',404);
     const redirect=config.redirects.find(rule=>!rule.has&&rule.source===path);
     if(redirect) {url.pathname=redirect.destination;return Response.redirect(url.toString(),redirect.permanent?308:307);}
-    if(path==='/account'||path==='/moments'||path.startsWith('/moments/')) url.pathname='/';
+    if(path==='/account'||path==='/account/'||path==='/moments'||path.startsWith('/moments/')) url.pathname='/';
     return assetHeaders(await env.ASSETS.fetch(new Request(url,request)),path);
   }
 };
