@@ -129,7 +129,7 @@ export async function handleRazorpayWebhook(req, res, { adminFactory = requireAd
       .maybeSingle();
     if (error) throw error;
 
-    if (env?.SUBSCRIPTION_CHECKOUT_DISABLED === 'true' && (orderRecord?.plan_id || orderRecord?.purchase_type === 'subscription_initial')) {
+    if (env?.SUBSCRIPTION_CHECKOUT_DISABLED === 'true' && (orderRecord?.purchase_type === 'subscription_initial' || (orderRecord?.plan_id && env?.PASS_FULFILMENT_ENABLED !== 'true'))) {
       // Preserve captured-but-unfulfilled payments for manual reconciliation, not silent acknowledgement.
       res.writeHead(503, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Subscription fulfilment disabled' }));
