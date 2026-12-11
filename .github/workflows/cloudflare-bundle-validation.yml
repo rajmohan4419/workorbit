@@ -41,5 +41,12 @@ jobs:
         run: npm run build
       - name: Validate generated production sitemap and canonical URLs
         run: node scripts/validate-production-seo.mjs
+      - name: Install isolated Chromium test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/orbitboard-browser" --no-package-lock --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/orbitboard-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Run browser advertising fixture validation (no external traffic)
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/orbitboard-browser/node_modules/playwright/index.mjs" node scripts/validate-browser-advertising.mjs
       - name: Validate production bundle (no deployment)
         run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.production.jsonc --outdir "$RUNNER_TEMP/orbitboard-production"
