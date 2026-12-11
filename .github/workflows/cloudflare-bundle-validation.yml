@@ -1,0 +1,35 @@
+name: Cloudflare bundle validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [chore/cloudflare-migration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install application dependencies
+        run: npm ci
+      - name: Build static assets
+        run: npm run build
+      - name: Validate staging bundle (no deployment)
+        run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.jsonc --outdir "$RUNNER_TEMP/orbitboard-staging"
+      - name: Validate production bundle (no deployment)
+        run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.production.jsonc --outdir "$RUNNER_TEMP/orbitboard-production"
