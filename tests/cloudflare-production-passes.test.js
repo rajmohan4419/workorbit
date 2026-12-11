@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
 import { createHmac } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import worker, { servePayment } from '../cloudflare/production-worker.js';
 import { handleRazorpayWebhook } from '../api/webhooks/razorpay.js';
 vi.mock('@supabase/supabase-js',()=>({createClient:vi.fn(()=>({}))}));
