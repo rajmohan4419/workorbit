@@ -186,9 +186,9 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
     if(!webhook){
       body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
       if(!body||typeof body!=='object'||Array.isArray(body))return json('invalid_payment_request',400);
-      // Only the validated prepaid PDF checkout is enabled during migration UAT.
-      // Subscription/pass activation requires a separate verified billing rollout.
-      if(url.pathname==='/api/create-order' && (body.planCode!==undefined || body.plan_code!==undefined || body.planId!==undefined))return json('subscription_uat_disabled',503);
+      // One-time passes use planId; recurring subscriptions use planCode or plan_code.
+      // Keep recurring checkout blocked independently of one-time purchases.
+      if(url.pathname==='/api/create-order' && (body.planCode!==undefined || body.plan_code!==undefined))return json('subscription_uat_disabled',503);
       if(url.pathname==='/api/verify-payment' && body.razorpay_subscription_id!==undefined)return json('subscription_uat_disabled',503);
     }
   } catch(error){return json('invalid_payment_request',error instanceof RangeError?413:400);}
@@ -200,7 +200,7 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
     await handler(req,{
       writeHead(code,values={}){status=code;outHeaders=new Headers(values);},
       end(value){output=value??null;ended=true;}
-    },{adminFactory:()=>admin,razorpayFactory:()=>new Razorpay({key_id:env.RAZORPAY_KEY_ID,key_secret:env.RAZORPAY_KEY_SECRET}),env:{...env,SUBSCRIPTION_CHECKOUT_DISABLED:'true'}});
+    },{adminFactory:()=>admin,razorpayFactory:()=>new Razorpay({key_id:env.RAZORPAY_KEY_ID,key_secret:env.RAZORPAY_KEY_SECRET}),env:{...env,SUBSCRIPTION_CHECKOUT_DISABLED:'true',PASS_FULFILMENT_ENABLED:'true'}});
     if(!ended)return json('payment_unavailable',503);
     for(const name of ['Access-Control-Allow-Origin','Access-Control-Allow-Methods','Access-Control-Allow-Headers'])outHeaders.delete(name);
     outHeaders.set('Content-Type','application/json');
