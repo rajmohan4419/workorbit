@@ -39,5 +39,7 @@ jobs:
           VITE_LOG_SHIPPING_ENABLED: 'false'
           VITE_LOKI_ENABLED: 'false'
         run: npm run build
+      - name: Validate generated production sitemap and canonical URLs
+        run: node scripts/validate-production-seo.mjs
       - name: Validate production bundle (no deployment)
         run: npx --yes wrangler@4.135.0 deploy --dry-run --config wrangler.production.jsonc --outdir "$RUNNER_TEMP/orbitboard-production"
