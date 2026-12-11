@@ -145,12 +145,12 @@ export function InvoiceWorkspace(){
 </div></details>
  <details id="invoice-buyer" className="invoice-disclosure invoice-customer"><summary><span><small>CUSTOMER</small><strong>{invoice.buyer.name||'Add customer'}</strong><span>{invoice.buyer.city||'Billing address and GSTIN'}</span></span><span className="invoice-edit-label">Edit</span></summary><div className="invoice-disclosure-body"><AddressFields title="Buyer" value={invoice.buyer} foreign={invoice.type==='export'} onChange={buyer=>update(i=>({...i,buyer}))}/></div></details>
  <section id="invoice-items" className="invoice-items"><h3>Items</h3><div className="invoice-item-list">{invoice.items.map((item,index)=>{
- const edit=(key,value)=>{setClassification(null);update(i=>({...i,items:i.items.map((v,n)=>n===index?{...v,[key]:value}:v)}));};
+ const edit=(key,value)=>{if(key==='qty'||key==='rate'){if(value.length>24||!/^\d*(?:\.\d{0,6})?$/.test(value))return;if(value.startsWith('.'))value='0'+value;}setClassification(null);update(i=>({...i,items:i.items.map((v,n)=>n===index?{...v,[key]:value}:v)}));};
  const selectClassification=(entry,fillDescription=false)=>{update(i=>({...i,items:i.items.map(v=>v.id===item.id?{...v,hsn:entry.code,kind:entry.kind,gstRate:'',...(fillDescription?{description:entry.description}:{})}:v)}));setClassification({itemId:item.id,entry});};
  return <div className="invoice-item" key={item.id}><div className="invoice-item-main">
  <label className="invoice-item-description">Product / service<ClassificationInput label={`Line ${index+1} description`} placeholder="Search product, service or HSN / SAC" value={item.description} onChange={v=>edit('description',v)} onSelect={entry=>selectClassification(entry,true)}/></label>
- <label>Qty<input aria-label={`Line ${index+1} quantity`} inputMode="decimal" maxLength={24} value={item.qty} onChange={e=>{const value=e.target.value;if(/^\d*(?:\.\d{0,6})?$/.test(value))edit('qty',value);}}/></label>
- <label>Rate<input aria-label={`Line ${index+1} rate`} inputMode="decimal" value={item.rate} onChange={e=>edit('rate',e.target.value)}/></label>
+ <label>Qty<input aria-label={`Line ${index+1} quantity`} inputMode="decimal" maxLength={24} value={item.qty} onChange={e=>edit('qty',e.target.value)}/></label>
+ <label>Rate<input aria-label={`Line ${index+1} rate`} inputMode="decimal" maxLength={24} value={item.rate} onChange={e=>edit('rate',e.target.value)}/></label>
  <label>GST %<input aria-label={`Line ${index+1} gstRate`} inputMode="decimal" value={item.gstRate} onChange={e=>edit('gstRate',e.target.value)}/></label>
  <div className="invoice-item-amount"><small>Amount</small><strong>{validation.totals?validation.totals.lines[index].total.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}</strong></div>
  </div><div className="invoice-item-actions"><details><summary>HSN, unit, discount & cess</summary><div className="invoice-grid">
