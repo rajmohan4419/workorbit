@@ -74,6 +74,7 @@ function ShareResultModalDialog({
   const [previewUrl, setPreviewUrl] = useState('');
   const [isGenerating, setIsGenerating] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedComparison,setCopiedComparison]=useState(false);
   const [copiedImage, setCopiedImage] = useState(false);
   const [copyImageError, setCopyImageError] = useState(false);
 
@@ -82,6 +83,7 @@ function ShareResultModalDialog({
   const previewRef = useRef(null);
 
   // Resolved parameters
+  const isTimeComparison = sharePayload?.presentation === 'time-comparison';
   const resolvedToolName = tool?.name || 'OrbitBoard Tool';
   const resolvedCategory = tool?.category || 'Everyday';
   const slug = tool?.slug || 'tools';
@@ -246,13 +248,13 @@ function ShareResultModalDialog({
             </div>
             <div>
               <h2 id="share-modal-title" className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                Share Result Scorecard
+                {isTimeComparison ? 'Share converted times' : 'Share Result Scorecard'}
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-500/30">
                   <Sparkles size={11} /> 100% Client-Side
                 </span>
               </h2>
               <p className="text-xs text-stone-400 mt-0.5">
-                Share your verified calculation to social media or copy as an image.
+                {isTimeComparison?'Share your selected local times, or copy the comparison link.':'Share your calculation to social media or copy as an image.'}
               </p>
             </div>
           </div>
@@ -266,10 +268,11 @@ function ShareResultModalDialog({
           </button>
         </div>
 
+        {isTimeComparison && <div className="space-y-2"><h3 className="text-sm font-semibold">Full time comparison</h3><pre className="whitespace-pre-wrap break-words font-sans text-sm bg-stone-800 rounded-lg p-3">{sharePayload.summaryText}</pre><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(sharePayload.summaryText);setCopiedComparison(true);}catch{setCopiedComparison(false);}}} className="rounded-lg border border-stone-600 px-3 py-2 text-sm">{copiedComparison?'Copied all times':'Copy all times'}</button></div>}
         {/* Live Scorecard Preview with 3D Tilt */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-stone-400 px-1">
-            <span>Visual Scorecard (1200 × 630)</span>
+            <span>{isTimeComparison?'Image preview (first three destinations)':'Visual Scorecard (1200 × 630)'}</span>
             <span className="text-[11px] text-stone-500">Zero PII • Client-Side Generated</span>
           </div>
           <div
@@ -366,7 +369,7 @@ function ShareResultModalDialog({
             {copiedImage ? (
               <>
                 <Check size={16} className="text-white" />
-                <span>Scorecard Copied to Clipboard!</span>
+                <span>Image copied to clipboard!</span>
               </>
             ) : copyImageError ? (
               <>

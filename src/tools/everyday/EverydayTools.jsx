@@ -1,3 +1,4 @@
+import { IMAGE_CONVERTER_SOURCES, validateImageSource } from '../../lib/imageSourceValidation';
 import { convertTemperature, TEMPERATURE_UNITS } from '../../engines/temperature';
 import { calculateWeightPrice } from '../../engines/weightPrice';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
@@ -95,6 +96,7 @@ export function ImageConverter({ format, toolSlug }) {
   const [busy, setBusy] = useState(false);
   const isJpg = format === 'image/jpeg'; const ext = isJpg ? 'jpg' : 'png';
   const slug = toolSlug || (isJpg ? 'png-to-jpg' : 'jpg-to-png');
+  const source = IMAGE_CONVERTER_SOURCES[slug];
   const feedback = useExportFeedback('image');
   const clearResult = () => { setResult(null); setZoom(100); setStatus(''); };
   const selectFile = f => { if (!busy && !feedback.busy) { setFile(f); clearResult(); } };
@@ -105,6 +107,8 @@ export function ImageConverter({ format, toolSlug }) {
     clearResult(); setBusy(true);
     try {
       await feedback.run(async () => {
+        const problem=await validateImageSource(file,source);
+        if(problem)throw new Error(problem);
         const url = URL.createObjectURL(file);
         try {
           const image = await new Promise((resolve,reject) => {
@@ -130,7 +134,7 @@ export function ImageConverter({ format, toolSlug }) {
   return (
     <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
       <div className="lg:col-span-5 space-y-4">
-        <FileUploadWithDrive label="Image file" accept="image/*" file={file} onFileSelect={selectFile} onClear={()=>selectFile(null)}/>
+        <FileUploadWithDrive key={slug} label={source.name+" image"} accept={source.accept} acceptedTypesLabel={source.name+" only"} validateFile={f=>validateImageSource(f,source)} disabled={locked} file={file} onFileSelect={selectFile} onClear={()=>selectFile(null)}/>
         {file&&<Result label="Uploaded file size" value={sizeLabel(file.size)}/>}
         {isJpg && <label className="block">
           <span className="text-sm font-semibold">JPG Quality: {Math.round(Number(quality)*100)}%</span>

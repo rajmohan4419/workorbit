@@ -1,11 +1,12 @@
 import { supabase } from '../supabase';
 
-export async function authorizeDocumentDownload({ requestId, format, toolSlug }) {
+export async function authorizeDocumentDownload({ requestId, format, toolSlug, expectedUserId }) {
   if (!supabase?.auth) throw new Error('Account service is unavailable. Your file remains in this tab.');
   const { data, error } = await supabase.auth.getSession();
   if (error || !data?.session?.access_token) {
     const err = new Error('Sign in to continue your download.'); err.code = 'sign_in_required'; throw err;
   }
+  if(expectedUserId!=null && data.session.user?.id!==expectedUserId) throw new Error('This file belongs to another account. Generate a new file to continue.');
   const response = await fetch('/api/downloads', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
     body: JSON.stringify({ requestId, format, toolSlug }),
