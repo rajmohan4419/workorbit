@@ -21,7 +21,7 @@ describe('Pass grant and canonical entitlement integration',()=>{
         create table public.entitlement_events(user_id uuid references auth.users(id),subscription_id uuid references public.subscriptions(id),event text,source text check(source in ('checkout','webhook','admin')),external_id text,unique(external_id,event));
       `);
       await db.exec(await readFile(new URL('../supabase/migrations/202610310001_hybrid_monetization_foundation.sql',import.meta.url),'utf8'));
-      await db.exec(await readFile(new URL('../supabase/release-candidates/access-pass-entitlement.sql',import.meta.url),'utf8'));
+      await db.exec(await readFile(new URL('../supabase/migrations/20261212110532_access_pass_entitlement.sql',import.meta.url),'utf8'));
       await db.query('insert into auth.users values($1),($2)',[user,other]);
       await db.exec("insert into public.plans values('pro_pass_90d','pass',90)");
       const grant=async (id,who=user,source='checkout')=>(await db.query('select public.grant_pass($1,$2,$3,$4) as granted',[who,'pro_pass_90d',id,source])).rows[0].granted;

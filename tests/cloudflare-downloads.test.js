@@ -104,7 +104,7 @@ describe('Cloudflare payment boundary',()=>{
     for(const body of [{planId:'test_plan'},{planCode:'pro_monthly'},{plan_code:'pro_monthly'}]){
       const result=await servePayment(post('/api/create-order',JSON.stringify(body)),isolated,handler);
       expect(result.status).toBe(503);
-      expect(await result.json()).toEqual({error:'subscription_uat_disabled'});
+      expect(await result.json()).toEqual({error:body.planId?'pass_unavailable':'subscription_uat_disabled'});
     }
     const verify=await servePayment(post('/api/verify-payment',JSON.stringify({razorpay_subscription_id:'sub_test'})),isolated,handler);
     expect(verify.status).toBe(503);

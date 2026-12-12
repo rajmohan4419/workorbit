@@ -187,8 +187,10 @@ export async function servePayment(request, env, handler=paymentRoutes.get(new U
       body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
       if(!body||typeof body!=='object'||Array.isArray(body))return json('invalid_payment_request',400);
       // Only the validated prepaid PDF checkout is enabled during migration UAT.
-      // Subscription/pass activation requires a separate verified billing rollout.
-      if(url.pathname==='/api/create-order' && (body.planCode!==undefined || body.plan_code!==undefined || body.planId!==undefined))return json('subscription_uat_disabled',503);
+      // Only the validated one-time pass is available in payment UAT.
+      if(url.pathname==='/api/create-order' && (body.planCode!==undefined || body.plan_code!==undefined))return json('subscription_uat_disabled',503);
+      if(url.pathname==='/api/create-order' && body.planId!==undefined &&
+        (env.PASS_FULFILMENT_ENABLED!=='true' || body.planId!=='pro_pass_90d'))return json('pass_unavailable',503);
       if(url.pathname==='/api/verify-payment' && body.razorpay_subscription_id!==undefined)return json('subscription_uat_disabled',503);
     }
   } catch(error){return json('invalid_payment_request',error instanceof RangeError?413:400);}
@@ -263,6 +265,11 @@ export function accountEnvironment(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Normalize internally so payment signatures, POST bodies and query strings survive.
+    if (/^\/api\/(?:[^/]+\/)+$/.test(url.pathname)) {
+      url.pathname=url.pathname.slice(0,-1);
+      request=new Request(url,request);
+    }
     if (url.hostname!==STAGING_HOST && !['localhost','127.0.0.1'].includes(url.hostname)) return protect(new Response('Staging only',{status:403}));
     if(url.pathname==='/api/invoices') return serveInvoices(request,accountEnvironment(env));
     if(url.pathname==='/api/downloads') return serveDownloads(request,accountEnvironment(env));
@@ -273,7 +280,7 @@ export default {
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return json('api_migration_pending',503);
     if (/^\/(?:ad-frame|ad-discovery)(?:\.html|\.js)?\/?$/.test(url.pathname)) return protect(new Response('Disabled on staging',{status:404}));
     if (!['GET','HEAD'].includes(request.method)) return protect(new Response('Method not allowed',{status:405}));
-    if (url.pathname === '/account' || url.pathname === '/moments' || url.pathname.startsWith('/moments/')) {
+    if (url.pathname === '/account' || url.pathname === '/account/' || url.pathname === '/moments' || url.pathname.startsWith('/moments/')) {
       url.pathname='/';
       return protect(await env.ASSETS.fetch(new Request(url,request)));
     }

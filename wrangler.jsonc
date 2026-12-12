@@ -13,6 +13,7 @@
     "not_found_handling": "404-page"
   },
   "vars": {
+    "PASS_FULFILMENT_ENABLED": "true",
     "SUPABASE_URL": "https://tvgatwhydoseekkosgkb.supabase.co",
     "STAGING_PAYMENT_SUPABASE_URL": "https://bdrrlzchnrbdiekpmkjd.supabase.co"
   },

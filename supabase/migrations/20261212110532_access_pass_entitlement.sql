@@ -1,4 +1,3 @@
--- Release candidate only: apply through a reviewed Supabase migration after staging validation.
 -- Existing verified pass: pro_pass_90d. No catalogue prices or recurring plans changed.
 -- Canonical reads remain in user_subscriptions; legacy subscriptions retain the payment audit FK.
 begin;

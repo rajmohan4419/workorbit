@@ -106,7 +106,7 @@ export async function handleVerifyPayment(req, res, { adminFactory = requireAdmi
     // Step 2: check order record for one-time payments
     const { data: orderRecord, error: orderError } = await admin
       .from('payment_orders')
-      .select('razorpay_order_id, amount_paise, currency, status, user_id, plan_id')
+      .select('razorpay_order_id, amount_paise, currency, status, user_id, plan_id, purchase_type')
       .eq('razorpay_order_id', razorpay_order_id)
       .maybeSingle();
     if (orderError) throw orderError;
@@ -120,6 +120,14 @@ export async function handleVerifyPayment(req, res, { adminFactory = requireAdmi
         res.end(JSON.stringify({ success: false, error: 'Payment could not be confirmed' }));
         return;
       }
+    }
+
+    if (env?.SUBSCRIPTION_CHECKOUT_DISABLED === 'true' &&
+        (orderRecord?.purchase_type === 'subscription_initial' ||
+         (orderRecord?.plan_id && env.PASS_FULFILMENT_ENABLED !== 'true'))) {
+      res.writeHead(503, corsHeaders);
+      res.end(JSON.stringify({ success: false, error: 'Fulfilment unavailable' }));
+      return;
     }
 
     // Step 4: confirm the order and payment with Razorpay

@@ -14,6 +14,7 @@
     "html_handling": "drop-trailing-slash"
   },
   "vars": {
+    "PASS_FULFILMENT_ENABLED": "false",
     "PRODUCTION_ENABLED": "false",
     "PRODUCTION_PAYMENTS_ENABLED": "false",
     "PRODUCTION_MOMENTS_ENABLED": "false"

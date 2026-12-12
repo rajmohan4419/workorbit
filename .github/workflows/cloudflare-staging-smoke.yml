@@ -40,6 +40,7 @@ jobs:
           }
           check GET / 200
           check GET /api/invoices 401
+          check GET /api/invoices/ 401
           check GET /api/entitlement 401
           check GET /api/downloads 401
           check GET /api/razorpay-key 200
