@@ -23,7 +23,7 @@ export function parsePassOrderRequest(body) {
  * Creates a Razorpay order for a pass and records who is buying it.
  * Returns { status, body } so the caller can write the HTTP response.
  */
-export async function createPassOrder({ req, body, razorpay }) {
+export async function createPassOrder({ req, body, razorpay, adminFactory = requireAdmin }) {
   const parsed = parsePassOrderRequest(body);
   if (parsed.error) {
     return { status: 400, body: { error: parsed.error } };
@@ -35,7 +35,7 @@ export async function createPassOrder({ req, body, razorpay }) {
 
   let admin;
   try {
-    admin = requireAdmin();
+    admin = adminFactory();
   } catch {
     return { status: 503, body: { error: 'Payments are temporarily unavailable' } };
   }

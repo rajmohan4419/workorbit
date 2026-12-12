@@ -65,5 +65,11 @@ export function createFeedbackTask(context = 'document') {
 }
 
 export function fileReadyLabel(format) {
-  return format === 'pdf' ? 'Your PDF is ready.' : format === 'xlsx' ? 'Your spreadsheet is ready.' : 'Your file is ready.';
+  const labels={pdf:'PDF',xlsx:'spreadsheet',jpg:'JPG',jpeg:'JPG',png:'PNG',webp:'WebP',gif:'GIF',svg:'SVG',csv:'CSV',zip:'ZIP',json:'JSON',txt:'text file'};
+  return 'Your '+(Object.hasOwn(labels,format)?labels[format]:'file')+' is ready.';
+}
+export function previewReadyLabel(filename='', mimeType='') {
+  const mime=String(mimeType).split(';')[0].toLowerCase();
+  const types={'application/pdf':'pdf','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','text/csv':'csv','application/zip':'zip','application/json':'json','text/plain':'txt'};
+  return fileReadyLabel(types[mime] || String(filename).split('.').pop().toLowerCase());
 }

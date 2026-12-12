@@ -48,13 +48,13 @@ export async function hashIp(ip) {
  * @returns {Promise<boolean>} true if rate limited, false if allowed
  */
 export async function checkRateLimit(clientIp, endpoint, limit = 20, windowSeconds = 60, options = {}) {
-  const { failClosed = false } = options;
-  if (supabaseAdmin) {
+  const { failClosed = false, admin = supabaseAdmin } = options;
+  if (admin) {
     try {
       const ipHash = await hashIp(clientIp);
       const rateLimitKey = `rate_limit:${endpoint}:${ipHash}`;
 
-      const { data, error } = await supabaseAdmin.rpc('check_rate_limit', {
+      const { data, error } = await admin.rpc('check_rate_limit', {
         p_key: rateLimitKey,
         p_limit: limit,
         p_window_seconds: windowSeconds,
@@ -74,6 +74,7 @@ export async function checkRateLimit(clientIp, endpoint, limit = 20, windowSecon
     if (failClosed) return true;
   }
 
+  if (failClosed) return true;
   // Best-effort per-instance fallback (not globally consistent).
   return rateLimiter.isRateLimited(clientIp, endpoint, limit, windowSeconds);
 }

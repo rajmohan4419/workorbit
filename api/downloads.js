@@ -19,13 +19,13 @@ async function parseBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export default async function handler(req, res) {
+export async function handleDownloads(req, res, getAdmin = requireAdmin) {
   const headers = { ...getCorsHeaders(req.headers?.origin), 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' };
   const reply = (status, data) => { res.writeHead(status, headers); res.end(JSON.stringify(data)); };
   if (req.method === 'OPTIONS') { res.writeHead(204, headers); res.end(); return; }
   if (!['GET', 'POST'].includes(req.method)) return reply(405, { error: 'method_not_allowed' });
   let admin;
-  try { admin = requireAdmin(); } catch { return reply(503, { error: 'metering_unavailable' }); }
+  try { admin = getAdmin(); } catch { return reply(503, { error: 'metering_unavailable' }); }
   const user = await getUserFromRequest(req, admin);
   if (!user || user.is_anonymous) return reply(401, { error: 'sign_in_required' });
   if (rateLimiter.isRateLimited(user.id, 'document-downloads', 60, 60)) return reply(429, { error: 'too_many_requests' });
@@ -56,3 +56,5 @@ export default async function handler(req, res) {
     return reply(503, { error: 'metering_unavailable' });
   }
 }
+
+export default function handler(req, res) { return handleDownloads(req, res); }

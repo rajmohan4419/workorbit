@@ -8,7 +8,7 @@ function validText(value, maxLength) {
   return typeof value === 'string' && value.length <= maxLength && value.isWellFormed() && !value.includes('\0');
 }
 
-export default async function handler(req, res) {
+export async function handleMomentShares(req, res, { adminFactory = getAdminClient } = {}) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -30,14 +30,14 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid greeting' });
   }
 
-  const admin = getAdminClient();
+  const admin = adminFactory();
   if (!admin) return res.status(503).json({ error: 'Shared greetings are unavailable' });
 
   const ip = getClientIp(req);
   try {
     const limited = reading
       ? rateLimiter.isRateLimited(ip, 'moments-share-read', 60, 60)
-      : await checkRateLimit(ip, 'moments-share-create', 10, 60, { failClosed: true });
+      : await checkRateLimit(ip, 'moments-share-create', 10, 60, { failClosed: true, admin });
     if (limited) {
       res.setHeader('Retry-After', '60');
       return res.status(429).json({ error: 'Please try again shortly' });
@@ -59,3 +59,5 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Shared greetings are temporarily unavailable' });
   }
 }
+
+export default async function handler(req,res) { return handleMomentShares(req,res); }

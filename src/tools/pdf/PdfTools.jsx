@@ -1,3 +1,4 @@
+import { compressPdf, pdfTargetBytes } from '../../engines/pdfCompression';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 import { useState } from 'react';
 import {
@@ -9,7 +10,7 @@ import { FileUploadWithDrive } from '../../components/tools/FileUploadWithDrive'
 import { downloadBlob } from '../../lib/toolFormat';
 import {
   mergePdfFiles, extractPdfPages, splitPdfPages, reorderPdfPages,
-  optimizePdf, loadPdf, createEditedPdf
+  loadPdf, createEditedPdf
 } from '../../engines/pdf';
 import { renderPdfPages, extractPdfText } from '../../engines/pdfRenderer';
 import { ExportActions } from '../developer/DeveloperTools';
@@ -375,35 +376,41 @@ export function PdfToImages({ format = 'image/png' }) {
 
 export function PdfCompressor() {
   const feedback = useExportFeedback('document');
-  const [file, setFile] = useState(null), [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [stats, setStats] = useState(null);
+  const [file,setFile] = useState(null), [busy,setBusy] = useState(false), [status,setStatus] = useState('');
+  const [mode,setMode] = useState('lossless'), [target,setTarget] = useState('2'), [unit,setUnit] = useState('MB'), [result,setResult] = useState(null);
+  const targetBytes = pdfTargetBytes(target,unit);
+  const reset = () => { setResult(null); setStatus(''); };
   const compress = async () => {
-    if (!file) { setStatus('Choose a PDF first.'); return false; } setBusy(true); setStatus('Optimizing PDF structure…');
+    if (!file || busy || (mode==='target' && !targetBytes)) return;
+    setBusy(true); setResult(null); setStatus('Optimizing PDF locally…');
     try {
-      const bytes = await optimizePdf(file);
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      downloadBlob(blob, 'orbitboard-pdf-compressor.pdf', 'pdf-compressor');
-      setStats({ before: file.size, after: blob.size });
-      setStatus('Done — optimized PDF is ready.');
-    } catch { setStatus('Could not optimize this PDF.'); throw new Error('PDF processing failed'); } finally { setBusy(false); }
+      const output = await compressPdf(file,{mode,targetBytes,onProgress:(pass,passes,page,pages)=>setStatus(`Pass ${pass}/${passes} · Page ${page}/${pages}`)});
+      setResult(output);
+      setStatus(mode==='target' && output.blob.size>targetBytes ? 'Target not reached. The smallest available result is shown; try a larger target.' : output.method==='original' ? 'No smaller result found. The original PDF is retained.' : 'Compression complete. Review the result before downloading.');
+    } catch { setStatus('Could not compress this PDF. Check whether it is valid or password-protected.'); }
+    finally { setBusy(false); }
   };
-
+  const size = bytes => bytes>=1048576 ? (bytes/1048576).toFixed(2)+' MB' : (bytes/1024).toFixed(1)+' KB';
+  const options = [{id:'lossless',label:'Original quality',desc:'Optimize structure; retain selectable text.'},{id:'large',label:'Large',desc:'High visual quality.'},{id:'medium',label:'Medium',desc:'Balanced size and readability.'},{id:'small',label:'Small',desc:'Stronger compression.'},{id:'target',label:'Custom target',desc:'Try to reach your KB/MB limit.'}];
   return (
     <div className="space-y-4">
-      <FileUploadWithDrive
-        label="Select PDF to Compress"
-        accept="application/pdf"
-        file={file}
-        onFileSelect={f => { setFile(f); setStats(null); setStatus('') }}
-        onClear={() => { setFile(null); setStats(null); setStatus('') }}
-      />
-      <button disabled={feedback.busy || (busy)} onClick={() => feedback.run(compress, 'pdf')} className="orbit-feedback-button rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px] disabled:opacity-50">{busy ? 'Optimizing…' : 'Optimize & Download'}</button>
-      {stats && (
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Result label="Original Size" value={(stats.before / 1024).toFixed(1) + ' KB'} />
-          <Result label="Optimized Size" value={(stats.after / 1024).toFixed(1) + ' KB'} highlight />
+      <FileUploadWithDrive label="Select PDF to Compress" accept="application/pdf" file={file} onFileSelect={f=>{if(!busy&&!feedback.busy){setFile(f);reset();}}} onClear={()=>{if(!busy&&!feedback.busy){setFile(null);reset();}}}/>
+      <fieldset disabled={busy||feedback.busy} className="space-y-3">
+        <legend className="font-semibold mb-2">Compression level</legend>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {options.map(o=><label key={o.id} className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer ${mode===o.id?'border-accent-500 bg-accent-50 dark:bg-accent-950/30':'border-[var(--orbit-border)]'}`}><input type="radio" name="pdf-compression-level" checked={mode===o.id} onChange={()=>{setMode(o.id);reset();}} className="mt-1"/><span><strong className="block text-sm">{o.label}</strong><span className="block text-xs text-stone-500 dark:text-stone-400 mt-1">{o.desc}</span></span></label>)}
         </div>
-      )}
-      {status && <p aria-live="polite" className="text-sm font-medium text-stone-700 dark:text-stone-300">{status}</p>}
+        {mode==='target' && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 max-w-sm"><label className="block text-sm font-medium">Maximum file size<input type="number" min="0.001" step="any" value={target} onChange={e=>{setTarget(e.target.value);reset();}} className="orbit-control mt-1 w-full rounded-xl border border-[var(--orbit-border)]"/></label><label className="block text-sm font-medium">Unit<select value={unit} onChange={e=>{setUnit(e.target.value);reset();}} className="orbit-control block mt-1 rounded-xl border border-[var(--orbit-border)]"><option>KB</option><option>MB</option></select></label></div>}
+        {mode!=='lossless' && <p className="text-sm text-amber-700 dark:text-amber-300">Image-based compression may remove selectable text, links, forms, annotations, accessibility tags and digital signatures. Review the output before using it. Exact target size is not guaranteed.</p>}
+      </fieldset>
+      <button type="button" disabled={!file||busy||feedback.busy||(mode==='target'&&!targetBytes)} onClick={compress} className="rounded-xl bg-accent-600 text-white px-5 py-3 text-sm font-semibold min-h-[44px] disabled:opacity-50">{busy?'Compressing…':'Compress PDF'}</button>
+      {result && <div className="space-y-3">
+        <div className="grid sm:grid-cols-3 gap-3"><Result label="Original size" value={size(file.size)}/><Result label="Result size" value={size(result.blob.size)} highlight/><Result label="Size reduction" value={((1-result.blob.size/file.size)*100).toFixed(1)+'%'}/></div>
+        <p className="text-xs text-stone-500">{result.method==='rasterized'?'Image-based PDF':result.method==='structural'?'Structure optimized PDF':'Original PDF retained'}</p>
+        {mode==='target' && <p className="text-sm font-semibold">{result.blob.size<=targetBytes?'Target achieved':'Target not reached'} · Limit: {size(targetBytes)}</p>}
+        <button type="button" disabled={feedback.busy||busy} onClick={()=>feedback.run(()=>downloadBlob(result.blob,'orbitboard-pdf-compressor.pdf','pdf-compressor'),'pdf')} className="rounded-xl border border-accent-500 px-5 py-3 min-h-[44px] text-accent-700 dark:text-accent-300 font-semibold">Preview &amp; Download PDF</button>
+      </div>}
+      <p role="status" className="text-sm text-stone-700 dark:text-stone-300">{status}</p>
     </div>
   );
 }

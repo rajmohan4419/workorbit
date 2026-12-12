@@ -10,6 +10,8 @@ import '../styles/product-site.css';
 
 const categories = [
   { name: 'All', label: 'All utilities', icon: Search },
+  { name: 'Files', label: 'File tools', icon: Code2 },
+  { name: 'Calculators', label: 'All calculators', icon: Calculator },
   { name: 'Career', label: 'Career & Salary', icon: BriefcaseBusiness },
   { name: 'Business', label: 'Business & SaaS', icon: TrendingUp },
   { name: 'Finance', label: 'Money & Finance', icon: Coins },
@@ -36,7 +38,9 @@ export default function ToolsCatalogue() {
   };
 
   const filteredTools = useMemo(() => LISTED_TOOLS.filter(tool => {
-    const categoryMatch = category === 'All' || tool.category === category;
+    const fileTool = /^(pdf-|image-|gif-maker$|video-to-gif$|jpg-to-|png-to-|webp-to-|svg-to-|xlsx-to-|csv-to-|txt-to-|json-to-xlsx$)/.test(tool.slug);
+    const calculator = tool.category === 'Finance' && !['payslip-generator','salary-sheet-excel','gstr-2b-reconciliation'].includes(tool.slug) || tool.category === 'Career' || ['percentage','area-converter','length-converter','weight-converter','temperature-converter','time-converter','timezone-converter'].includes(tool.slug);
+    const categoryMatch = category === 'All' || (category === 'Files' ? fileTool : category === 'Calculators' ? calculator : tool.category === category);
     const haystack = `${tool.name} ${tool.description} ${tool.slug}`.toLowerCase();
     return categoryMatch && haystack.includes(query.trim().toLowerCase());
   }), [category, query]);

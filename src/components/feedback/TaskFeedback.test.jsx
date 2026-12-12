@@ -3,6 +3,7 @@ import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskFeedback } from './TaskFeedback';
+import SoundPreferenceButton from './SoundPreferenceButton';
 import { createFeedbackTask } from '../../lib/feedback/taskFeedback';
 import { useExportFeedback } from '../../lib/feedback/useTaskFeedback';
 const { burst, create, reset } = vi.hoisted(() => ({ burst: vi.fn(), create: vi.fn(), reset: vi.fn() }));
@@ -30,7 +31,11 @@ describe('shared feedback UI and export boundary', () => {
     await render(null);
     expect(burst).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[role="status"]').textContent).toBe('Your spreadsheet is ready.');
-    expect(document.querySelector('button[aria-pressed]').getAttribute('aria-pressed')).toBe('false');
+    expect(document.querySelector('.orbit-feedback-dock button[aria-pressed]')).toBeNull();
+    await render(<SoundPreferenceButton />);
+    expect(container.querySelector('button[aria-pressed]').getAttribute('aria-pressed')).toBe('false');
+    await act(async () => container.querySelector('button[aria-pressed]').click());
+    expect(container.querySelector('button[aria-pressed]').getAttribute('aria-pressed')).toBe('true');
   });
   it('suppresses confetti with reduced motion and uses static status', async () => {
     media.matches = true; await render(null); const controller = task();

@@ -147,21 +147,38 @@ export const TOOL_CONTENT = {
       ['Why do some imperial units give non-round results?', 'Imperial units were defined historically without a clean decimal relationship to each other. Only the metre-based metric system uses powers of ten. The seemingly odd conversion ratios are an inherent property of the imperial system itself.']
     ]
   },
+  'area-converter': {
+    title: 'Area Converter India – Acre, Gunta, Bigha & Square Feet',
+    h1: 'Area & Land Measurement Converter',
+    metaDescription: 'Convert acres to guntas, square feet, square metres, cents, hectares and local Bigha or Biswa. Free online Indian land area converter.',
+    intro: 'Convert land measurements between metric, imperial and traditional Indian units. Enter the local Bigha definition when needed.',
+    article: ['One acre equals 40 guntas, 100 cents or 43,560 square feet under the listed conventions. For example, 2 acres equal 80 guntas. Bigha and Biswa vary locally; enter the applicable square feet per Bigha and subdivisions from your land records.'],
+    how: ['Enter the land area.', 'Choose the source and destination units.', 'For Bigha or Biswa, enter the local unit definition before reading the conversion.', 'Review the equivalent measurements and copy or export the result.'],
+    faq: [
+      ['How many guntas are in one acre?', 'One acre equals 40 guntas under the listed convention. One gunta equals 1,089 square feet.'],
+      ['How many square feet are in an acre?', 'One acre equals exactly 43,560 square feet using the international foot definition.'],
+      ['How do I convert acres to square metres?', 'Multiply the acreage by 4,046.8564224 to calculate the equivalent area in square metres.'],
+      ['Why does Bigha vary across India?', 'Bigha is a traditional land unit with different local definitions. Confirm its area in square feet using relevant local land records.'],
+      ['How do I convert Biswa into square feet?', 'Enter the square feet in one local Bigha and the number of Biswa in that Bigha to derive the local Biswa area.'],
+      ['Can I convert cents and hectares into acres?', 'Yes. One cent is one hundredth of an acre, and one hectare equals approximately 2.47105381 acres.']
+    ]
+  },
   'weight-converter': {
-    article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Use the weight-to-price field for the same calculation."],
+    article: ["For a grams to price calculator, convert the quantity to kilograms and multiply by the price per kg. At ₹120/kg, 250 grams costs ₹30. Select either the From or To unit as your price basis. The calculator multiplies the unrounded weight in that unit by the unit price."],
     title: "Weight Converter & Grams Calculator — KG, Grams & Price",
     h1: "Weight Converter & Grams Calculator",
-    metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the price of a weighed quantity using a price per kilogram.",
+    metaDescription: "Convert kg, grams, pounds and ounces instantly. Calculate the total price of a weighed quantity using a rate per source or destination unit.",
     intro: 'Learn how to calculate grams and convert unit of weight values across the metric system including kilograms kg with our free weight converter.',
     keywords: 'how to calculate grams, convert from gram, metric system, conversion table, unit of weight, kilograms kg',
     how: [
       'Enter the weight numerical value in the input field.',
       'Select your starting unit of weight (e.g., grams, kilograms kg, ounces, pounds).',
-      'Choose the target metric system or imperial unit to view the conversion table result.'
+      'Choose the target metric system or imperial unit to view the conversion table result.',
+      'Optionally choose the From or To unit as the price basis and enter the unit price.'
     ],
-    faq: [["How do I calculate weight in grams and its price?","Multiply kilograms by 1,000 to get grams. To price a quantity, divide grams by 1,000 and multiply by the price per kilogram."],
+    faq: [["Can I calculate a price per pound instead of per kilogram?","Yes. Choose pounds as either the From or To unit, then select that unit as the price basis. Enter the price per pound to calculate the total in your chosen currency."],["How do I calculate weight in grams and its price?","Multiply kilograms by 1,000 to get grams. To price a quantity, divide grams by 1,000 and multiply by the price per kilogram."],
       ['How to calculate grams from kilograms kg?', 'To convert from gram to kilograms kg, divide the total number of grams by 1,000 (1 kg = 1,000 g). To calculate grams from kg, multiply kilograms by 1,000.'],
-      ['What is the standard unit of weight in the metric system?', 'In the metric system, the base unit of weight (or mass) is the gram (g), with kilograms kg serving as the SI base unit for heavier measurements.'],
+      ['What is the standard unit of weight in the metric system?', 'The kilogram (kg) is the SI base unit of mass. One kilogram equals 1,000 grams. Scientific weight is a force measured in newtons.'],
       ['Where can I use a weight conversion table?', 'A conversion table helps convert from gram to pounds, ounces, kilograms kg, and tonnes in science, cooking, shipping, and technical engineering.'],
       ['How do I convert pounds to kilograms accurately?', 'One pound is exactly 0.45359237 kilograms. To convert pounds to kg, multiply the pound value by 0.4536. For example, 150 pounds equals approximately 68.04 kilograms. The tool performs this calculation instantly using the standard fixed factor.'],
       ['What is the difference between mass and weight?', 'Mass is the amount of matter in an object, measured in grams or kilograms. Weight is the gravitational force acting on that mass, measured in newtons. In everyday usage, the terms are used interchangeably, but they are scientifically distinct.'],
@@ -170,18 +187,18 @@ export const TOOL_CONTENT = {
     ]
   },
   'temperature-converter': {
-    intro: 'Convert temperatures between Celsius, Fahrenheit and Kelvin.',
-    keywords: 'temperature converter, celsius to fahrenheit, fahrenheit to celsius, kelvin converter',
+    intro: 'Convert temperatures between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.',
+    keywords: 'temperature converter, celsius to fahrenheit, fahrenheit to celsius, kelvin converter, rankine converter, réaumur converter',
     how: [
       'Enter a temperature.',
       'Choose the source and target units.',
       'Review or export the converted value.'
     ],
-    faq: [
+    faq: [['How do Rankine and Réaumur relate to Celsius?', 'Rankine equals (Celsius + 273.15) × 9/5. Réaumur equals Celsius × 4/5. Both scales are supported by the converter.'],
       ['Are Celsius and Fahrenheit converted using a linear formula?', 'Yes. The relationship between Celsius and Fahrenheit is linear: °F = (°C × 9/5) + 32. Kelvin uses an absolute scale where 0 K is absolute zero, so Kelvin to Celsius is simply K − 273.15.'],
       ['What is 37 degrees Celsius in Fahrenheit?', 'Normal human body temperature of 37°C equals 98.6°F. The formula gives (37 × 9/5) + 32 = 98.6°F. The tool computes this instantly — just type 37, choose Celsius as source, and select Fahrenheit as target.'],
       ['Why does Kelvin not use a degree symbol?', 'Kelvin is an absolute thermodynamic scale defined by the SI system. Temperature in Kelvin is stated as a quantity, not a degree, so the correct notation is 300 K, not 300 °K.'],
-      ['What is the freezing and boiling point of water in all three scales?', 'Water freezes at 0°C, 32°F, and 273.15 K. It boils at 100°C, 212°F, and 373.15 K at standard atmospheric pressure. The tool instantly converts any of these reference points.'],
+      ['What are the freezing and boiling points of water in five scales?', 'Water freezes at 0°C, 32°F, and 273.15 K. It boils at 100°C, 212°F, and 373.15 K at standard atmospheric pressure. Rankine equivalents are 491.67 and 671.67 °R; Réaumur equivalents are 0 and 80 °Ré.'],
       ['Is temperature conversion data uploaded to any server?', 'No. All temperature conversions are performed in your browser using the standard formulas. No input or output data is transmitted to OrbitBoard servers.'],
       ['What is absolute zero in Celsius and Fahrenheit?', 'Absolute zero, the lowest theoretically possible temperature, is 0 K, which equals −273.15°C or −459.67°F. At this temperature, molecular motion effectively stops.'],
       ['Can I convert oven temperatures from Fahrenheit to Celsius for baking?', 'Yes. Enter the Fahrenheit oven temperature (for example 375°F), select Fahrenheit as source, and choose Celsius as target. The result of approximately 190°C is what you would set on a European oven.']
@@ -736,6 +753,24 @@ export const TOOL_CONTENT = {
       ['Are confidential legal contracts or bank statements uploaded to cloud servers?', 'No. The entire PDF parsing process executes locally in your browser memory. Your sensitive legal briefs, financial disclosures, and personal identification papers are never uploaded to remote servers or stored in cloud databases. OrbitBoard ensures that no sensitive customer documents, private files, or intellectual property are ever sent over the network or analyzed by remote systems.'],
       ['Why do some PDF documents produce garbled symbols or unreadable characters?', 'If a PDF uses custom non-standard font encodings or lacks internal ToUnicode mapping tables, the extracted characters may appear as random glyphs or question marks. This occurs because the PDF viewer displays visual font shapes without standard character codes. The output document strictly adheres to global ISO PDF specifications, guaranteeing universal rendering fidelity across Adobe Acrobat, web browsers, and mobile operating systems.'],
       ['How can I copy or download the extracted plain text from multiple pages?', 'Once extraction finishes, you can use the one-click Copy button to copy the entire document text to your clipboard. You can also click Download to save the complete extracted text as a clean, standardized .txt file on your local machine.']
+    ]
+  },
+  'delimiter-tool': {
+    title: 'Delimiter Parser & Joiner — Convert Lines to Delimited Text',
+    h1: 'Delimiter Parser & Joiner',
+    metaDescription: 'Join order IDs and text lines with custom delimiters or split delimited text into rows. Trim, deduplicate, copy and download locally.',
+    intro: 'Convert lists of identifiers into delimited text and split them back into individual lines.',
+    keywords: 'delimiter tool, delimiter parser, join lines, split text, order ID list, comma separated values',
+    how: ['Paste one value per line or upload a supported text file.', 'Select join or split and enter a literal delimiter.', 'Choose optional cleanup and copy or download the result.'],
+    article: ['Use literal separators for operational lists of order IDs and transaction references. The quoted-list preset formats a list but does not escape SQL values or parse quoted CSV. Use parameterized queries for untrusted values.'],
+    faq: [
+      ['How do I join order IDs using a custom delimiter?', 'Paste one identifier per line, select Join lines and enter the desired separator. The output updates as you edit the input or settings.'],
+      ['Can the delimiter joiner add a separator after the final value?', 'Enable Append trailing delimiter in join mode to place the selected separator after the final item. Disable it for a conventional delimited list.'],
+      ['How can I split a literal delimiter back into separate rows?', 'Select Split delimited text and enter the exact separator used in the input. Each matching separator divides the text into individual values.'],
+      ['Does the delimiter utility remove repeated identifiers?', 'Enable Remove duplicates to retain only the first occurrence of each value. Optional whitespace trimming and blank-value removal run before deduplication.'],
+      ['Which files can I load into the delimiter workspace?', 'The local file picker accepts TXT, CSV, TSV and LOG text files up to 5 MB. It reads their text rather than interpreting quoted CSV columns.'],
+      ['Is a generated quoted delimiter list safe to execute as SQL?', 'The quoted-list preset does not perform SQL escaping or validate database syntax. Use parameterized queries for untrusted values and review any generated text before execution.'],
+      ['Does OrbitBoard upload my delimiter input to a server?', 'The delimiter workspace processes pasted text and selected files in your browser. Copying and downloading the resulting text are local operations.']
     ]
   },
   'diff-checker': {
