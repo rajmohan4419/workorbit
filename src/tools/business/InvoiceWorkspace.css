@@ -44,3 +44,88 @@
 .invoice-workspace .invoice-invalid-section{outline:1px solid #dc2626;outline-offset:3px;border-radius:8px}
 .invoice-invalid-section>summary{color:#b91c1c}
 .invoice-invalid-section>summary::before{content:'!';display:inline-grid;place-items:center;width:18px;height:18px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font-weight:700}
+
+/* Document editor and preview share the full canvas. */
+.invoice-workspace { --sheet-soft:color-mix(in srgb,var(--inv-surface) 96%,#7550ba); border-top:5px solid var(--inv-accent); }
+.invoice-workspace .invoice-editor-layout {display:block}
+.invoice-workspace .invoice-mobile-tabs {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.invoice-mobile-tabs button[aria-pressed=true] {background:var(--inv-accent);color:white}
+.view-edit .invoice-live-panel,.view-preview .invoice-editor-form {display:none}
+.invoice-workspace .invoice-live-panel {position:static;max-width:820px;margin:auto}
+.invoice-document-head,.invoice-parties,.invoice-bottom {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.invoice-document-head {grid-template-columns:minmax(0,1fr) minmax(200px,30%);align-items:center}
+.invoice-document-head h2 {grid-column:1/-1;justify-content:center;font-size:clamp(24px,3vw,34px);letter-spacing:-.035em}
+.invoice-document-head .invoice-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.invoice-document-head input:not([type=checkbox]) {border:0;border-bottom:1px solid #c6c4d2;border-radius:0;padding-left:0;font-size:15px}
+.invoice-brand {text-align:center}
+.invoice-workspace .invoice-upload {cursor:pointer;border:1px dashed #aaa2c3;border-radius:12px;display:grid;justify-items:center;gap:7px;background:var(--sheet-soft);padding:24px 10px;color:var(--inv-accent);font-size:14px}
+.invoice-upload:focus-within {outline:2px solid var(--inv-accent)}
+.invoice-upload small {color:var(--inv-muted)}
+.invoice-upload img {max-height:66px;max-width:100%;object-fit:contain}
+.invoice-brand button {margin-top:6px}
+.invoice-parties details,.invoice-amounts {background:var(--sheet-soft);border-radius:14px;min-width:0}
+.invoice-parties .invoice-address legend {position:absolute;clip-path:inset(50%)}
+.invoice-parties .invoice-address>* {min-width:0}
+.invoice-parties .invoice-address>label:first-of-type {grid-column:1/-1}
+.invoice-parties .invoice-disclosure-body {grid-template-columns:minmax(0,1fr)}
+.invoice-parties .invoice-disclosure-body>button {order:2}
+.invoice-sheet .invoice-items {container-type:inline-size;min-width:0}
+.invoice-items {--cells:2.5fr 1.25fr .85fr .85fr 1.1fr 1.05fr .88fr .88fr 1.15fr}
+.invoice-items.single-tax {--cells:2.5fr 1.25fr .85fr .85fr 1.1fr 1.05fr 1fr 1.15fr}
+.invoice-columns {display:none}
+.invoice-line-title {display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.invoice-line-title strong {margin-right:auto}
+.invoice-line-title button {font-size:12px;color:var(--inv-accent);min-height:34px}
+.invoice-line-title button:last-child {color:#b34756}
+.invoice-item-main>* {min-width:0}
+.invoice-item-main label small {font-size:12px;color:#b34756}
+.invoice-items .invoice-item-main {grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:12px}
+.invoice-items .invoice-item-description {grid-column:1/-1}
+.line-amount {text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:14px}
+.line-amount small {display:block;color:var(--inv-muted);margin-bottom:6px}
+.line-amount:not(:last-child) strong {font-weight:500}
+.invoice-workspace .invoice-add-item {width:100%;border:1px dashed #aaa2c3;padding:12px;margin-top:12px;color:var(--inv-accent)}
+@container (min-width:940px) {
+ .invoice-columns,.invoice-items .invoice-item-main {display:grid;grid-template-columns:var(--cells);gap:10px}
+ .invoice-columns {background:var(--inv-accent);color:white;padding:15px 14px;border-radius:12px 12px 0 0;font-size:13px;font-weight:600}
+ .invoice-columns span:nth-child(n+6) {text-align:right}
+ .invoice-items .invoice-item-list {border-radius:0 0 12px 12px}
+ .invoice-items .invoice-item {padding:12px 13px}
+ .invoice-items .invoice-item-description {grid-column:auto}
+ .invoice-items .invoice-item-main>label {font-size:0}
+ .invoice-items .invoice-item-main input:not([type=checkbox]) {margin-top:0;border-radius:0;border:0;border-bottom:1px solid #cac6da;font-size:14px}
+ .line-amount small {display:none}
+ .line-amount {padding:9px 0}
+}
+@container (max-width:560px) {
+ .invoice-items .invoice-item-main {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .line-amount {text-align:left;background:var(--sheet-soft);padding:8px;border-radius:6px}
+ .invoice-items .invoice-item-main input:not([type=checkbox]) {font-size:16px}
+}
+.invoice-bottom {grid-template-columns:minmax(0,1fr) minmax(340px,40%)}
+.invoice-options {display:grid;gap:12px;min-width:0}
+.invoice-options summary {color:var(--inv-accent)}
+.invoice-amounts {padding:20px;font-variant-numeric:tabular-nums}
+.invoice-amounts dl>div {display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.invoice-amounts dd {font-weight:600;overflow-wrap:anywhere;text-align:right}
+.invoice-amounts .amount-main {border-top:1px solid var(--inv-line);margin-top:10px;padding:12px 0;font-weight:700;font-size:18px}
+.invoice-amounts p {font-size:13px;color:var(--inv-muted);border-top:1px solid var(--inv-line);padding-top:12px}
+.invoice-amounts p strong {display:block;margin-bottom:3px}
+.invoice-workspace button.invoice-continue {display:block;margin:22px auto 12px;background:var(--inv-accent);color:white;padding:12px 36px;border:0}
+@media(max-width:850px){
+ .invoice-parties,.invoice-bottom {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .invoice-document-head {grid-template-columns:minmax(0,1fr)}
+ .invoice-workspace .invoice-upload {padding:12px}
+ .invoice-document-head .invoice-grid {gap:10px}
+ .invoice-workspace .invoice-mobile-tabs button {font-size:12px;padding:6px;flex:auto}
+}
+.invoice-workspace input.invoice-sr-only[type=file] {width:1px;height:1px;padding:0;min-height:0;inset:0;clip-path:inset(50%)}
+.invoice-workspace .invoice-upload {position:relative}
+.invoice-parties .seller-tax summary {padding:10px 0;color:var(--inv-accent);font-weight:600}
+.invoice-parties .seller-tax .invoice-grid {margin-top:10px}
+@media(max-width:600px) {
+ .invoice-workspace .invoice-toolbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .invoice-toolbar label,.invoice-toolbar .primary,.invoice-toolbar button:last-child {grid-column:1/-1}
+}
