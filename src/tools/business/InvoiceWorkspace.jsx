@@ -1,9 +1,11 @@
+import {InvoiceAmounts, InvoiceLineAmounts} from './InvoiceAmounts.jsx';
+import {InvoiceGstRate} from './InvoiceGstRate.jsx';
 import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../../lib/supabase.js';
 import {DownloadAccountForm} from '../../components/monetization/DownloadAccountForm.jsx';
 import {ClassificationInput,GstRateReference} from '../../components/gst/GstReference.jsx';
 import {GST_STATE_CODES,validateGstin} from '../../lib/invoices/gstIdentity.js';
-import {newInvoice,TEMPLATES,CURRENCIES,validateModel,RULES,invoiceTotals} from '../../lib/invoices/model.js';
+import {UTGST_STATES,newInvoice,TEMPLATES,CURRENCIES,validateModel,RULES,invoiceTotals} from '../../lib/invoices/model.js';
 import {sampleInvoice} from '../../lib/invoices/sample.js';
 import {AddressFields} from '../../lib/invoices/AddressFields.jsx';
 import {invoiceRequest} from '../../lib/invoices/client.js';
@@ -11,6 +13,13 @@ import {generateInvoicePDF} from './gstInvoicePdf.js';
 import {directDownloadBlob} from '../../lib/toolFormat.js';
 import {InvoiceLivePreview} from './InvoiceLivePreview.jsx';
 import './InvoiceWorkspace.css';
+function invoiceTaxColumns(invoice) {
+  if (invoice.type === 'export' || invoice.seller.state !== invoice.meta.placeOfSupply) {
+    return [['igst','IGST']];
+  }
+  return [['cgst','CGST'],['sgst',UTGST_STATES.has(invoice.seller.state) ? 'UTGST' : 'SGST']];
+}
+
 const KEY='orbitboard:invoice-draft-v2';
 const sampleTotal=t=>{const sample=sampleInvoice(['commercial','shipping'].includes(t.id)?'export':'b2b');return `${sample.currency} ${invoiceTotals(sample).total.toLocaleString('en-IN',{minimumFractionDigits:2})}`;};
 // Suggest only the ordinary same-address domestic goods case; exceptions require explicit selection.
@@ -118,6 +127,7 @@ export function InvoiceWorkspace(){
  function changeType(type){const pref=account?.preferences?.find(p=>p.invoice_type===type);update(i=>({...i,type,template:pref?.template||i.template,buyer:{...i.buyer,...(type==='export'?{}:{country:'IN',countryName:'India'})},shipping:{...i.shipping,address:{...i.shipping.address,...(type==='export'?{}:{country:'IN',countryName:'India'})}},meta:{...i.meta,placeOfSupply:type==='export'?'Outside India':i.meta.placeOfSupply==='Outside India'?'':i.meta.placeOfSupply}}));}
  async function uploadImage(event,key,section){const file=event.target.files?.[0];if(!file)return;if(file.size>250000||!['image/png','image/jpeg'].includes(file.type)){setMessage('Use PNG/JPEG images under 250 KB.');return;}const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});section?set(section,key,data):update(i=>({...i,[key]:data}));}
  const exportGoods=invoice.type==='export'&&invoice.export.kind==='goods';
+ const taxes=invoiceTaxColumns(invoice);
  return <div className="invoice-workspace" ref={validationRoot}>
  <header className="invoice-editor-heading"><div><p className="invoice-eyebrow">INVOICING / {finalized?'SAVED INVOICE':'NEW INVOICE'}</p><h1>{finalized?invoice.meta.invoiceNumber:'New invoice'} <span className="invoice-status">{finalized?'Finalized':'Draft'}</span></h1></div><a href="/account">Business settings ↗</a></header>
  <p className="invoice-allowance">Drafts and previews are free. Finalization saves invoice data to your account and includes PDF download. Launch allowance: five lifetime invoices; previously finalized invoices remain available. <a href={RULES.rule46} target="_blank" rel="noreferrer">Rule references</a> · reviewed {RULES.verifiedOn}.</p>
@@ -136,32 +146,29 @@ export function InvoiceWorkspace(){
  {!designOpen&&<div className="sr-only"><h3>Choose a template</h3><button disabled={busy} onClick={()=>{if(!session){setSignIn(true);return;}run(async()=>{await invoiceRequest({action:'preference',type:invoice.type,template:invoice.template});await refresh();setMessage('Default template saved for this account and invoice type.');});}}>Set as default</button></div>}
 {designOpen&&<section className="invoice-design-picker"><div className="invoice-section-heading"><h3>Choose a template</h3><button onClick={()=>setDesignOpen(false)}>Done</button></div><p>Templates change presentation only. All include entered mandatory particulars.</p><div className="invoice-templates">{TEMPLATES.map(t=><div key={t.id} className={`invoice-template ${t.id} ${invoice.template===t.id?'selected':''}`}><div className="invoice-mini" aria-hidden="true"><strong>OrbitBoard Demo Supply</strong><span>Invoice: INV-0017</span><span>Date: 2026-11-15</span><div>Sample goods · 3 × 1,250.55 · 5% off</div><b>{sampleTotal(t)}</b></div><button aria-pressed={invoice.template===t.id} onClick={()=>{editedTemplate.current=true;setDraft(d=>({...d,invoice:{...d.invoice,template:t.id}}));}}>{t.name}</button><p>{t.description}</p><button disabled={busy} onClick={()=>run(()=>showPreview({...sampleInvoice(['commercial','shipping'].includes(t.id)?'export':'b2b'),template:t.id}))}>Preview {t.name} sample</button></div>)}</div>
  <button disabled={busy} onClick={()=>{if(!session){setSignIn(true);return;}run(async()=>{await invoiceRequest({action:'preference',type:invoice.type,template:invoice.template});await refresh();setMessage('Default template saved for this account and invoice type.');});}}>Set as default</button></section>}
- <fieldset disabled={Boolean(finalized)||busy} className="space-y-5"><legend className="invoice-sr-only">{finalized?'Saved particulars (read only)':'Invoice particulars'}</legend><h3>Invoice details</h3>
- <div id="invoice-particulars" className="invoice-grid">{input('meta','invoiceNumber','Invoice number')}{input('meta','invoiceDate','Invoice date','date')}{input('meta','dueDate','Due date (optional)','date')}{input('meta','poReference','Purchase order reference')}</div>
- <details id="invoice-seller" className="invoice-disclosure"><summary><span><small>YOUR BUSINESS</small><strong>{invoice.seller.companyName||'Add your business details'}</strong><span>{[invoice.seller.city,invoice.seller.state].filter(Boolean).join(', ')||'Address, GSTIN and contact details'}</span></span><span className="invoice-edit-label">Edit</span></summary><div className="invoice-disclosure-body"> {profiles.length>0&&<label>Use saved business profile<select aria-label="Use saved business profile" className="orbit-control" onChange={e=>{const p=profiles.find(p=>p.id===e.target.value);if(p)update(i=>({...i,seller:{...i.seller,companyName:p.name,gstin:p.gstin||'',address:p.address||'',upiId:p.upi_id||''}}));}}><option value="">Choose profile…</option>{profiles.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>}
- <button disabled={busy} onClick={()=>{if(!session){setSignIn(true);return;}run(async()=>{const {error}=await supabase.rpc('create_business_profile',{p_name:invoice.seller.companyName,p_type:'other',p_gstin:invoice.seller.gstin||null,p_state_code:GST_STATE_CODES[invoice.seller.state]||null,p_address:invoice.seller.address||null,p_upi_id:invoice.seller.upiId||null});if(error)throw new Error('Business profile could not be saved. Check the account configuration.');setMessage('Business profile saved with name, GSTIN, address, state code and UPI. Other invoice details remain in this draft.');});}}>Save seller as business profile</button>
+ <fieldset disabled={Boolean(finalized)||busy} className="invoice-sheet"><legend className="invoice-sr-only">{finalized?'Saved particulars (read only)':'Invoice particulars'}</legend><h3 className="invoice-sr-only">Invoice details</h3>
+ <div className="invoice-document-head">
+ <h2>{invoice.type==='export'?'Export invoice':'Tax invoice'}</h2>
+  <div id="invoice-particulars" className="invoice-grid">{input('meta','invoiceNumber','Invoice number')}{input('meta','invoiceDate','Invoice date','date')}{input('meta','dueDate','Due date (optional)','date')}{input('meta','poReference','Purchase order reference')}</div>
+ <div className="invoice-brand">
+ <label className="invoice-upload">
+ {invoice.seller.logo?<img alt="Business logo preview" src={invoice.seller.logo}/>:<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 5 5"/></svg>}
+ {invoice.seller.logo?'Change business logo':'+ Add business logo'}
+ <small>PNG or JPEG · Up to 250 KB</small>
+ <input aria-label="Business logo" type="file" className="invoice-sr-only" accept="image/png,image/jpeg" onChange={e=>run(()=>uploadImage(e,'logo','seller'))}/></label>
+ {invoice.seller.logo&&<button type="button" onClick={()=>set('seller','logo','')}>Remove logo</button>}
+ </div></div>
+ <div className="invoice-parties">
+ <details open id="invoice-seller" className="invoice-disclosure"><summary><span><small>YOUR BUSINESS</small><strong>{invoice.seller.companyName||'Add your business details'}</strong><span>{[invoice.seller.city,invoice.seller.state].filter(Boolean).join(', ')||'Address, GSTIN and contact details'}</span></span></summary><div className="invoice-disclosure-body"> {profiles.length>0&&<label>Use saved business profile<select aria-label="Use saved business profile" className="orbit-control" onChange={e=>{const p=profiles.find(p=>p.id===e.target.value);if(p)update(i=>({...i,seller:{...i.seller,companyName:p.name,gstin:p.gstin||'',address:p.address||'',upiId:p.upi_id||''}}));}}><option value="">Choose profile…</option>{profiles.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>}
+
  <AddressFields title="Seller" value={invoice.seller} seller onChange={seller=>update(i=>({...i,seller}))}/>
- <div className="invoice-grid"><label className="block text-xs">Seller PAN<input aria-label="Seller PAN" className="orbit-control w-full" value={invoice.seller.pan||''} readOnly placeholder="Derived from valid GSTIN"/><small>Automatically extracted from Seller GSTIN.</small></label>{input('seller','iec','Seller IEC')}{select('seller','turnoverBand','Preceding financial year turnover',[['upto5cr','Up to ₹5 crore'],['over5cr','Above ₹5 crore']])}{select('seller','einvoiceHistory','Maximum aggregate turnover in any financial year since 2017–18',[['upto5cr','Not above ₹5 crore'],['over5cr','Above ₹5 crore']])}<label>Business logo<input aria-label="Business logo" type="file" accept="image/png,image/jpeg" onChange={e=>run(()=>uploadImage(e,'logo','seller'))}/></label></div>
+ <button disabled={busy} onClick={()=>{if(!session){setSignIn(true);return;}run(async()=>{const {error}=await supabase.rpc('create_business_profile',{p_name:invoice.seller.companyName,p_type:'other',p_gstin:invoice.seller.gstin||null,p_state_code:GST_STATE_CODES[invoice.seller.state]||null,p_address:invoice.seller.address||null,p_upi_id:invoice.seller.upiId||null});if(error)throw new Error('Business profile could not be saved. Check the account configuration.');setMessage('Business profile saved with name, GSTIN, address, state code and UPI. Other invoice details remain in this draft.');});}}>Save seller as business profile</button>
+ <details className="seller-tax"><summary>PAN, IEC &amp; turnover</summary>
+ <div className="invoice-grid"><label className="block text-xs">Seller PAN<input aria-label="Seller PAN" className="orbit-control w-full" value={invoice.seller.pan||''} readOnly placeholder="Derived from valid GSTIN"/><small>Automatically extracted from Seller GSTIN.</small></label>{input('seller','iec','Seller IEC')}{select('seller','turnoverBand','Preceding financial year turnover',[['upto5cr','Up to ₹5 crore'],['over5cr','Above ₹5 crore']])}{select('seller','einvoiceHistory','Maximum aggregate turnover in any financial year since 2017–18',[['upto5cr','Not above ₹5 crore'],['over5cr','Above ₹5 crore']])}</div>
+ </details>
 </div></details>
- <details id="invoice-buyer" className="invoice-disclosure invoice-customer"><summary><span><small>CUSTOMER</small><strong>{invoice.buyer.name||'Add customer'}</strong><span>{invoice.buyer.city||'Billing address and GSTIN'}</span></span><span className="invoice-edit-label">Edit</span></summary><div className="invoice-disclosure-body"><AddressFields title="Buyer" value={invoice.buyer} foreign={invoice.type==='export'} onChange={buyer=>update(i=>({...i,buyer}))}/></div></details>
- <section id="invoice-items" className="invoice-items"><h3>Items</h3><div className="invoice-item-list">{invoice.items.map((item,index)=>{
- const edit=(key,value)=>{if(key==='qty'||key==='rate'){if(value.length>24||!/^\d*(?:\.\d{0,6})?$/.test(value))return;if(value.startsWith('.'))value='0'+value;}setClassification(null);update(i=>({...i,items:i.items.map((v,n)=>n===index?{...v,[key]:value}:v)}));};
- const selectClassification=(entry,fillDescription=false)=>{update(i=>({...i,items:i.items.map(v=>v.id===item.id?{...v,hsn:entry.code,kind:entry.kind,gstRate:'',...(fillDescription?{description:entry.description}:{})}:v)}));setClassification({itemId:item.id,entry});};
- return <div className="invoice-item" key={item.id}><div className="invoice-item-main">
- <label className="invoice-item-description">Product / service<ClassificationInput label={`Line ${index+1} description`} placeholder="Search product, service or HSN / SAC" value={item.description} onChange={v=>edit('description',v)} onSelect={entry=>selectClassification(entry,true)}/></label>
- <label>Qty<input aria-label={`Line ${index+1} quantity`} inputMode="decimal" maxLength={24} value={item.qty} onChange={e=>edit('qty',e.target.value)}/></label>
- <label>Rate<input aria-label={`Line ${index+1} rate`} inputMode="decimal" maxLength={24} value={item.rate} onChange={e=>edit('rate',e.target.value)}/></label>
- <label>GST %<input aria-label={`Line ${index+1} gstRate`} inputMode="decimal" value={item.gstRate} onChange={e=>edit('gstRate',e.target.value)}/></label>
- <div className="invoice-item-amount"><small>Amount</small><strong>{validation.totals?validation.totals.lines[index].total.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}</strong></div>
- </div><div className="invoice-item-actions"><details><summary>HSN, unit, discount & cess</summary><div className="invoice-grid">
- <ClassificationInput label={`Line ${index+1} HSN / SAC`} placeholder="HSN / SAC code" value={item.hsn} onChange={v=>edit('hsn',v)} onSelect={entry=>selectClassification(entry)}/>
- <label>Kind<select aria-label={`Line ${index+1} kind`} value={item.kind} onChange={e=>edit('kind',e.target.value)}>{['goods','services','charge'].map(k=><option key={k}>{k}</option>)}</select></label>
- <label>Unit<input aria-label={`Line ${index+1} unit`} value={item.unit} onChange={e=>edit('unit',e.target.value)}/></label>
- {['discount','cessRate'].map(k=><label key={k}>{k==='discount'?'Discount %':'Cess %'}<input aria-label={`Line ${index+1} ${k}`} inputMode="decimal" value={item[k]} onChange={e=>edit(k,e.target.value)}/></label>)}
- {item.kind==='charge'&&<label className="invoice-check"><input type="checkbox" checked={Boolean(item.taxTreatmentReviewed)} onChange={e=>edit('taxTreatmentReviewed',e.target.checked)}/>Tax treatment reviewed</label>}
- </div></details><button aria-label={`Remove line ${index+1}`} onClick={()=>update(i=>({...i,items:i.items.filter((_,n)=>n!==index)}))}>Remove</button></div></div>;
- })}</div><button className="invoice-add-item" onClick={()=>update(i=>({...i,items:[...i.items,{...newInvoice().items[0],id:crypto.randomUUID()}]}))}>+ Add line item</button>
- </section>
+ <details open id="invoice-buyer" className="invoice-disclosure invoice-customer"><summary><span><small>CUSTOMER</small><strong>{invoice.buyer.name||'Add customer'}</strong><span>{invoice.buyer.city||'Billing address and GSTIN'}</span></span></summary><div className="invoice-disclosure-body"><AddressFields title="Buyer" value={invoice.buyer} foreign={invoice.type==='export'} onChange={buyer=>update(i=>({...i,buyer}))}/></div></details>
+ </div>
  <details id="invoice-shipping" className="invoice-disclosure"><summary>Shipping & delivery</summary><div className="invoice-disclosure-body">
  <label className="invoice-check"><input type="checkbox" checked={invoice.shipping.sameAsBilling!==false} onChange={e=>set('shipping','sameAsBilling',e.target.checked)}/>Same as billing address</label>
  {invoice.shipping.sameAsBilling===false&&<AddressFields title="Ship to" value={invoice.shipping.address} foreign={invoice.type==='export'} onChange={address=>set('shipping','address',address)}/>}
@@ -182,6 +189,37 @@ export function InvoiceWorkspace(){
  {invoice.currency!=='INR'&&<><p>Reporting is separate from invoice currency. Rule 34: use Customs-notified exchange rate for goods, GAAP rate for services, for the time-of-supply date. No live conversion is inferred.</p><div className="invoice-grid">{input('export','inrRate','INR per invoice currency unit')}{input('export','timeOfSupply','Time of supply','date')}{input('export','rateSource','Conversion source / notification')}{check('export','conversionReviewed','I reviewed this conversion basis and time-of-supply date')}</div></>}
  {exportGoods&&<><div className="invoice-grid">{Object.entries({packages:'Packages',grossWeight:'Gross weight with unit',netWeight:'Net weight with unit',origin:'Country of origin',incoterms:'Incoterms and named place',portLoading:'Port of loading',portDischarge:'Port of discharge',transport:'Transport reference',deliveryTerms:'Delivery terms',freight:'Freight reference (charges go in the item table)',insurance:'Insurance reference (charges go in the item table)',iecExemption:'IEC exemption reason, if applicable'}).map(([key,label])=><span key={key}>{input('export',key,label)}</span>)}</div>{check('export','importerDifferent','Importer differs from recipient')}{invoice.export.importerDifferent&&<AddressFields title="Importer" value={invoice.export.importer||{}} foreign onChange={importer=>set('export','importer',importer)}/>}</>}
  </section>}
+ <section id="invoice-items" className={taxes.length===1?"invoice-items single-tax":"invoice-items"}><h3>Line items · {invoice.currency}</h3>
+ <div className="invoice-columns" aria-hidden="true">
+ {['Item','HSN / SAC','GST %','Qty','Rate','Taxable',...taxes.map(t=>t[1]),'Total'].map(label=><span key={label}>{label}</span>)}
+ </div><div className="invoice-item-list">{invoice.items.map((item,index)=>{
+ const edit=(key,value)=>{if(key==='qty'||key==='rate'){if(value.length>24||!/^\d*(?:\.\d{0,6})?$/.test(value))return;if(value.startsWith('.'))value='0'+value;}setClassification(null);update(i=>({...i,items:i.items.map((v,n)=>n===index?{...v,[key]:value}:v)}));};
+ const selectClassification=(entry,fillDescription=false)=>{update(i=>({...i,items:i.items.map(v=>v.id===item.id?{...v,hsn:entry.code,kind:entry.kind,gstRate:'',...(fillDescription?{description:entry.description}:{})}:v)}));setClassification({itemId:item.id,entry});};
+ return <div className="invoice-item" key={item.id}><div className="invoice-line-title">
+ <strong>Item {index+1}</strong>
+ <button type="button" aria-label={`Duplicate line ${index+1}`} onClick={()=>{
+   const copy={...item,id:crypto.randomUUID()};
+   update(i=>({...i,items:[...i.items.slice(0,index+1),copy,...i.items.slice(index+1)]}));
+ }}>Duplicate</button>
+ <button disabled={invoice.items.length===1} aria-label={`Remove line ${index+1}`} onClick={()=>update(i=>({...i,items:i.items.filter((_,n)=>n!==index)}))}>Remove</button></div>
+ <div className="invoice-item-main">
+ <label className="invoice-item-description">Product / service<ClassificationInput label={`Line ${index+1} description`} placeholder="Search product, service or HSN / SAC" value={item.description} onChange={v=>edit('description',v)} onSelect={entry=>selectClassification(entry,true)}/></label>
+ <label>HSN / SAC<ClassificationInput label={`Line ${index+1} HSN / SAC`} placeholder="Search" value={item.hsn} onChange={v=>edit('hsn',v)} onSelect={entry=>selectClassification(entry)}/></label>
+ <InvoiceGstRate line={index+1} value={item.gstRate} onChange={value=>edit('gstRate',value)}/>
+ <label>Qty<input aria-label={`Line ${index+1} quantity`} inputMode="decimal" maxLength={24} value={item.qty} onChange={e=>edit('qty',e.target.value)}/></label>
+ <label>Rate<input aria-label={`Line ${index+1} rate`} inputMode="decimal" maxLength={24} value={item.rate} onChange={e=>edit('rate',e.target.value)}/></label>
+
+ <InvoiceLineAmounts line={validation.totals?.lines[index]} taxes={taxes}/>
+ </div><div className="invoice-item-actions"><details><summary>Kind, unit, discount & cess</summary><div className="invoice-grid">
+
+ <label>Kind<select aria-label={`Line ${index+1} kind`} value={item.kind} onChange={e=>edit('kind',e.target.value)}>{['goods','services','charge'].map(k=><option key={k}>{k}</option>)}</select></label>
+ <label>Unit<input aria-label={`Line ${index+1} unit`} value={item.unit} onChange={e=>edit('unit',e.target.value)}/></label>
+ {['discount','cessRate'].map(k=><label key={k}>{k==='discount'?'Discount %':'Cess %'}<input aria-label={`Line ${index+1} ${k}`} inputMode="decimal" value={item[k]} onChange={e=>edit(k,e.target.value)}/></label>)}
+ {item.kind==='charge'&&<label className="invoice-check"><input type="checkbox" checked={Boolean(item.taxTreatmentReviewed)} onChange={e=>edit('taxTreatmentReviewed',e.target.checked)}/>Tax treatment reviewed</label>}
+ </div></details></div></div>;
+ })}</div><button className="invoice-add-item" onClick={()=>update(i=>({...i,items:[...i.items,{...newInvoice().items[0],id:crypto.randomUUID()}]}))}>+ Add line item</button>
+ </section>
+ <div className="invoice-bottom"><div className="invoice-options">
  {invoice.type!=='export'&&invoice.items.some(item=>item.kind==='goods')&&<details className="invoice-disclosure"><summary>Goods delivery details</summary><div className="invoice-disclosure-body"><div className="invoice-grid">{Object.entries({packages:'Packages',grossWeight:'Gross weight with unit',netWeight:'Net weight with unit',transport:'Transport reference',deliveryTerms:'Delivery terms',origin:'Country of origin'}).map(([key,label])=><span key={key}>{input('shipping',key,label)}</span>)}</div></div></details>}
  <details id="invoice-payment" className="invoice-disclosure"><summary>Payment details & UPI</summary><div className="invoice-disclosure-body">
  <div className="invoice-grid">{input('seller','bankName','Bank name')}{input('seller','accountNo','Account number')}{input('seller','ifsc','IFSC')}{input('seller','upiId','UPI ID')}<label>Payments received<input aria-label="Payments received" className="orbit-control" value={invoice.paid} onChange={e=>update(i=>({...i,paid:e.target.value}))}/></label></div>
@@ -192,6 +230,7 @@ export function InvoiceWorkspace(){
  <label>Signature method<select aria-label="Signature method" className="orbit-control" value={invoice.signatureMode} onChange={e=>update(i=>({...i,signatureMode:e.target.value}))}><option value="electronic">Electronic issue under IT Act exception</option><option value="image">Uploaded authorised signature</option></select></label>
  {invoice.signatureMode==='image'?<label>Signature PNG / JPEG<input aria-label="Signature image" type="file" accept="image/png,image/jpeg" onChange={e=>run(()=>uploadImage(e,'signatureImage'))}/></label>:check('meta','electronicIssueConfirmed','I confirm electronic issuance in accordance with the Information Technology Act; this is not IRN registration or a digital signing service.')}
  </div></details>
+ </div><InvoiceAmounts invoice={invoice} totals={validation.totals} taxes={taxes}/></div>
  <details id="invoice-compliance" className="invoice-disclosure" open={reviewed}><summary>Review tax & issuance requirements</summary><div className="invoice-disclosure-body">
  {select('meta','reverseCharge','Reverse charge',[['no','No — ordinary forward charge'],['yes','Yes — unsupported here']])}
  {invoice.type==='b2c'?select('meta','dynamicQrStatus','B2C statutory dynamic QR applicability',[['unknown','Not reviewed'],['not-required','Not required for this seller/supply'],['required','Required — integration unavailable']]):select('meta','einvoiceStatus','E-invoice / IRN applicability',[['unknown','Not reviewed'],['not-required','Not required'],['exempt','Statutorily exempt supplier/supply'],['required','Required — IRN registration unavailable']])}
@@ -200,7 +239,7 @@ export function InvoiceWorkspace(){
  {check('meta','complianceReviewed','I reviewed classification, recipient particulars, place of supply, forward charge, export treatment and e-invoice applicability for this invoice.')}
  </div></details>
  </fieldset>
- <button onClick={()=>setReviewed(true)}>Review invoice</button>
+ <button className="invoice-continue" onClick={()=>setReviewed(true)}>Review invoice</button>
  <section id="invoice-review-summary" className="invoice-review" aria-label="Invoice validation"><h3>Review before finalization</h3>{validation.totals&&<p>{invoice.currency} {validation.totals.total.toFixed(2)} total · {invoice.currency} {validation.totals.balance.toFixed(2)} balance due. Decimal half-up line rounding; INR final invoice rounds to whole rupees, foreign currency to minor units.</p>}{reviewed&&validation.errors.length?<ul>{validation.errors.map(e=><li key={e}><button type="button" onClick={()=>goToError(e)}>{e}</button></li>)}</ul>:<p>{reviewed?'Supported checks passed. Local GSTIN checks are not government verification.':'Complete the invoice, then review before finalizing.'}</p>}</section>
  </div><aside className="invoice-live-panel" aria-label="Live invoice preview"><div className="invoice-preview-toolbar"><strong>Live preview</strong><button onClick={()=>{setDesignOpen(v=>!v);setMobileView('edit');}}>Change design</button></div><p className="invoice-preview-caption">{TEMPLATES.find(t=>t.id===invoice.template)?.name} · Draft layout preview</p><InvoiceLivePreview invoice={invoice} validation={validation}/><p className="invoice-preview-caption">Use Preview PDF to check the exact downloaded document.</p></aside></div>
  {classification&&<dialog ref={rateDialog} className="invoice-rate-modal" aria-labelledby="invoice-rate-title" onCancel={e=>{e.preventDefault();setClassification(null);}}>
